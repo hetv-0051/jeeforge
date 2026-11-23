@@ -1,0 +1,54 @@
+/* v7.6 names/completed check: marker HTML is pushed through every untrusted input (name at sign-up, Google display name,
+   AI answer, admin-imported question, server error text) and the app must never turn it into elements.
+   Run: NODE_PATH=$(npm root -g) node tools/e2e_xss.js */
+const { chromium } = require('playwright'); const fs = require('fs');
+const ROOT = require('path').join(__dirname, '..');
+const P = '<b id="xss">X</b><img id="xss2" src="/nope.png">"\'><i id="xss3">';
+let fails = 0;
+const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (info !== undefined ? ' ' + JSON.stringify(info).slice(0, 600) : '')); if (!cond) fails++; };
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 412, height: 900 } });
+  const errs = [];
+  await ctx.route(/googleapis\.com|securetoken|identitytoolkit|firebaseapp\.com|gstatic\.com/, r => r.abort());
+  await ctx.route(/firebasedatabase\.app/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: 'null' }));
+  await ctx.route(/api\.jeeforge\.example/, r => { const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type,Authorization' };
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
+    const u = new URL(r.request().url());
+    if (u.pathname === '/plans') return r.fulfill({ headers: H, contentType: 'application/json', body: fs.readFileSync(ROOT + '/backend/plans.config.json') });
+    if (u.pathname === '/consent/status') return r.fulfill({ headers: H, contentType: 'application/json', body: '{"allowed":true,"dobSet":true,"minor":false,"consent":"none"}' });
+    if (u.pathname === '/ai/chat') return r.fulfill({ headers: H, contentType: 'application/json', body: JSON.stringify({ answer: 'Chapter: Test\n\n' + P + ' and $x<2$ ' + P, remaining: 2 }) });
+    if (u.pathname === '/usage/question') return r.fulfill({ status: 429, headers: H, contentType: 'application/json', body: JSON.stringify({ error: P, allowed: false }) });
+    return r.fulfill({ headers: H, contentType: 'application/json', body: '{"allowed":true}' }); });
+  await ctx.route(/^https:\/\/jeeforge\.test\//, r => { const u = new URL(r.request().url()); let f = u.pathname === '/' ? '/index.html' : u.pathname;
+    if (/vendor\/firebase\/firebase-app-compat/.test(f)) return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(ROOT + '/tools/fbmock.js', 'utf8') });
+    if (/vendor\/firebase\//.test(f)) return r.fulfill({ contentType: 'text/javascript', body: '' });
+    const fp = ROOT + f; if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' });
+    const ct = f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.css') ? 'text/css' : f.endsWith('.json') ? 'application/json' : 'application/octet-stream';
+    r.fulfill({ body: fs.readFileSync(fp), contentType: ct }); });
+  const p = await ctx.newPage(); p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('dialog', d => d.accept());
+  const R = (x, a) => p.evaluate(x, a);
+  await p.goto('https://jeeforge.test/'); await p.waitForTimeout(2500);
+  await p.click('#tab-signup'); await p.fill('#su-name', 'Names'); await p.fill('#su-username', 'namestest1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
+  await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
+  await R(() => { profile.exam = 'JEE_MAIN'; profile.level = 'class12'; profile.name = 'N'; finishOnboarding(); }); await p.waitForTimeout(9000);
+  await R(() => { document.querySelectorAll('.modal-overlay').forEach(o => o.remove()); LS.set('jf_series_done', { 'PYQ#JEE_MAIN_2021_Aug26_S1': { s: 120, m: 300 }, 'JM_FULL#1': { s: 59, m: 300 } }); });
+  await R(() => openMockSetup(null, 'JEE_MAIN')); await p.waitForTimeout(1500);
+  await R(() => jfToggleSeries('PYQ', true)); await p.waitForTimeout(800);
+  const pyq = await R(() => document.getElementById('jfst-PYQ').innerText);
+  check('mock sheet: papers named by year · date · shift', /2021 · 26 Aug · Shift 1/.test(pyq) && !/Test \d/.test(pyq), pyq.slice(0, 200));
+  check('mock sheet: year headings + newest year first', /^2024/.test(pyq.trim()), pyq.slice(0, 40));
+  check('mock sheet: done paper shows completed + best + retake', /2021 · 26 Aug · Shift 1\s*\d+ Q · ✓ Completed · Best 120\/300 · tap to retake/.test(pyq), (pyq.match(/2021 · 26 Aug · Shift 1[^\n]*\n[^\n]*/) || [''])[0]);
+  await R(() => jfToggleSeries('JM_FULL', true)); await p.waitForTimeout(500);
+  const full = await R(() => document.getElementById('jfst-JM_FULL').innerText);
+  check('series: done test marked completed, others not taken', /Test 1\s*✓ Completed · Best 59\/300 · tap to retake/.test(full) && /Test 2\s*Not taken/.test(full), full.slice(0, 160));
+  await R(() => { document.getElementById('mock-setup-overlay').remove(); openPYQScreen(); _selectPYQExam('JEE_MAIN'); }); await p.waitForTimeout(1200);
+  await R(() => { LS.set('jf_pyq_attempted', []); _selectPYQPaper('JEE_MAIN_2021_Aug26_S1'); }); await p.waitForTimeout(1500);
+  await R(() => _selectPYQPaper(null)); await p.waitForTimeout(800);
+  const scr = await R(() => document.getElementById('pyq-content').innerText);
+  check('PYQ screen: names + test completed + practice progress', /2021 · 26 Aug · Shift 1\s*✓ Test completed · Best 120\/300 · Practised 0\/90 · 90 questions · 180 min$/m.test(scr), (scr.match(/2021 · 26 Aug · Shift 1[^\n]*\n[^\n]*/) || [''])[0]);
+  const retake = await R(async () => { await jfConfirmTest('PYQ#JEE_MAIN_2021_Aug26_S1'); return !!document.querySelector('#mock-confirm, .jfx-confirm, [id*=confirm]'); });
+  check('completed paper can be retaken', retake);
+  check('no page errors', errs.length === 0, errs);
+  console.log(fails ? 'FAILED ' + fails : 'ALL PASS');
+  await b.close(); process.exit(fails ? 1 : 0);
+})();

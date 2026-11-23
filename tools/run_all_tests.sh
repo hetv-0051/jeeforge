@@ -13,5 +13,6 @@ run "e2e premium gate"      node tools/e2e_gate.js
 run "e2e CSP + actions"     node tools/e2e_csp.js
 run "e2e XSS"               node tools/e2e_xss.js
 run "e2e store mode"        node tools/e2e_store.js
+run "e2e paper names"       node tools/e2e_names.js
 run "e2e full sweep"        bash -c 'cd tools && node e2e_full_test.js > /tmp/jf_full.log 2>&1; s=$?; tail -5 /tmp/jf_full.log; exit $s'
 [[ $fail == 0 ]] && echo "ALL TESTS PASSED" || { echo "SOME TESTS FAILED"; exit 1; }

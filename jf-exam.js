@@ -551,6 +551,23 @@ function jfBuildPaperTest(paper) {
 }
 
 /* ── 8. MOCK SHEET (series → tests) ────────────────────────────── */
+/* v7.6.2: papers are named by their real date and shift, not "Test 1, Test 2". */
+function jfPaperName(p) {
+  if (!p) return '';
+  const m = /^(\d{1,2}) ([A-Za-z]+) (\d{4})$/.exec(String(p.date || '').trim());
+  const day = m ? m[1] + ' ' + m[2].slice(0, 3) : '', yr = p.year || (m && m[3]) || '';
+  const code = (/(Code \S+)/.exec(p.short || p.label || '') || [])[1];
+  if (p.exam === 'JEE_MAIN' && p.shift) return [yr, day, 'Shift ' + p.shift].filter(Boolean).join(' · ');
+  if (p.exam === 'JEE_ADV' && p.paper) return [yr, 'Paper ' + p.paper, day].filter(Boolean).join(' · ');
+  if (p.exam === 'NEET') return [yr, day, code].filter(Boolean).join(' · ');
+  return p.short || p.label || p.id;
+}
+function jfPaperOrder(a, b) { return b.year - a.year || (Date.parse(a.date) || 0) - (Date.parse(b.date) || 0) || (a.shift || a.paper || 0) - (b.shift || b.paper || 0) || String(a.id).localeCompare(String(b.id)); }
+function jfPaperProgress() { return LS.get('jf_paper_progress', {}) || {}; }
+/* "✓ Completed · Best 59/300 · tap to retake" for a finished test; plain text otherwise. */
+function jfDoneLine(d, notTaken) { return d ? '<em class="jfx-done-tag">✓ Completed</em> · Best ' + d.s + '/' + d.m + ' · tap to retake' : (notTaken || 'Not taken'); }
+/* Year headings between papers of different years (list must be sorted by year). */
+function jfYearHead(list, i) { return (i === 0 || list[i - 1].year !== list[i].year) ? '<div class="jfx-year-head">' + list[i].year + '</div>' : ''; }
 function jfSeriesDone() { return LS.get('jf_series_done', {}) || {}; }
 let _jfOpenSeries = null, _jfMockExam = null;
 const JF_EXAM_ICON = { JEE_MAIN: '📘', JEE_ADV: '🏆', NEET: '🩺' };
@@ -616,13 +633,13 @@ async function jfToggleSeries(id, forceOpen) {
   const done = jfSeriesDone();
   if (id === 'PYQ') {
     const idx = await jfPyqIndex();
-    const papers = (idx.papers || []).filter((p) => p.exam === (_jfMockExam || 'JEE_MAIN') && p.complete !== false).sort((a, b) => b.year - a.year || String(a.id).localeCompare(String(b.id)));
-    box.innerHTML = papers.map((p) => { const d = done['PYQ#' + p.id]; return '<button class="jfx-test' + (d ? ' done' : '') + '" data-onclick="jfConfirmTest(\'PYQ#' + p.id + '\')"><b>' + jfEsc(p.short || p.label) + '</b><span>' + p.count + ' Q · ' + (d ? 'Best ' + d.s + '/' + d.m : p.time + ' min') + '</span></button>'; }).join('');
+    const papers = (idx.papers || []).filter((p) => p.exam === (_jfMockExam || 'JEE_MAIN') && p.complete !== false).sort(jfPaperOrder);
+    box.innerHTML = papers.map((p, i) => { const d = done['PYQ#' + p.id]; return jfYearHead(papers, i) + '<button class="jfx-test' + (d ? ' done' : '') + '" data-onclick="jfConfirmTest(\'PYQ#' + p.id + '\')"><b>' + jfEsc(jfPaperName(p)) + '</b><span>' + p.count + ' Q · ' + jfDoneLine(d, p.time + ' min') + '</span></button>'; }).join('');
     return;
   }
   const s = jfSeries(id), n = jfSeriesPlan(s).nTests;
   let h = s.note ? '<div class="jfx-note">' + jfEsc(s.note) + '</div>' : '';
-  for (let i = 1; i <= n; i++) { const d = done[id + '#' + i]; h += '<button class="jfx-test' + (d ? ' done' : '') + '" data-onclick="jfConfirmTest(\'' + id + '#' + i + '\')"><b>Test ' + i + '</b><span>' + (d ? 'Best ' + d.s + '/' + d.m : 'Not taken') + '</span></button>'; }
+  for (let i = 1; i <= n; i++) { const d = done[id + '#' + i]; h += '<button class="jfx-test' + (d ? ' done' : '') + '" data-onclick="jfConfirmTest(\'' + id + '#' + i + '\')"><b>Test ' + i + '</b><span>' + jfDoneLine(d) + '</span></button>'; }
   box.innerHTML = h;
 }
 async function jfGetTest(key) {
@@ -920,10 +937,10 @@ async function renderPYQScreen() {
     return;
   }
   if (!_pyqPaper) {
-    const ps = papers.filter((p) => p.exam === _pyqExam).sort((a, b) => b.year - a.year || String(a.id).localeCompare(String(b.id)));
+    const ps = papers.filter((p) => p.exam === _pyqExam).sort(jfPaperOrder);
     const legacy = jfLegacyTagged(_pyqExam);
     content.innerHTML = '<button class="jfx-back" data-onclick="_selectPYQExam(null)">← Back</button><div class="jfx-h1">' + JF_EXAM_LABEL[_pyqExam] + '</div>' +
-      (ps.length ? ps.map((p) => { const d = done['PYQ#' + p.id]; return '<div class="jfx-card jfx-paper"><span class="jfx-sh-txt"><b>' + jfEsc(p.short || p.label) + '</b><span>' + p.count + ' questions' + (p.heldBack ? ' (' + p.heldBack + ' still being checked)' : '') + ' · ' + p.time + ' min' + (p.date ? ' · ' + jfEsc(p.date) : '') + (d ? ' · best ' + d.s + '/' + d.m : '') + '</span></span>' +
+      (ps.length ? ps.map((p, i) => { const d = done['PYQ#' + p.id], pr = jfPaperProgress()[p.id]; return jfYearHead(ps, i) + '<div class="jfx-card jfx-paper"><span class="jfx-sh-txt"><b>' + jfEsc(jfPaperName(p)) + '</b><span>' + (d ? '<em class="jfx-done-tag">✓ Test completed · Best ' + d.s + '/' + d.m + '</em> · ' : '') + (pr ? (pr.n >= pr.total ? '<em class="jfx-done-tag">✓ Practised</em> · ' : 'Practised ' + pr.n + '/' + pr.total + ' · ') : '') + p.count + ' questions' + (p.heldBack ? ' (' + p.heldBack + ' still being checked)' : '') + ' · ' + p.time + ' min' + '</span></span>' +
         '<span class="jfx-paper-btns"><button class="jfx-chip" data-onclick="_selectPYQPaper(\'' + p.id + '\')">Practise</button>' + (p.complete !== false ? '<button class="jfx-chip on" data-onclick="jfConfirmTest(\'PYQ#' + p.id + '\')">Full test</button>' : '<span class="jfx-badge" title="' + (p.heldBack || 0) + ' questions are held back until their answer is checked">Practice only</span>') + '</span></div>'; }).join('') :
         '<div class="jfx-sub" style="padding:16px 0;">No verified papers for this exam yet.</div>') +
       (legacy.length ? '<div class="jfx-h2">Exam-tagged practice</div><button class="jfx-card" data-onclick="_selectPYQPaper(\'LEGACY\')"><span class="jfx-sh-txt"><b>' + legacy.length + ' older bank questions tagged ' + JF_EXAM_LABEL[_pyqExam] + '</b><span>Source tag not yet checked against the official paper</span></span><span>›</span></button>' : '');
@@ -939,6 +956,7 @@ async function renderPYQScreen() {
   const sel = _pyqSubject ? pool.filter((q) => q.s === _pyqSubject) : pool;
   const attempted = new Set(LS.get('jf_pyq_attempted', []));
   const fresh = sel.filter((q) => !attempted.has(q.id));
+  if (_pyqPaper !== 'LEGACY') { const pp = jfPaperProgress(); pp[_pyqPaper] = { n: pool.filter((q) => attempted.has(q.id)).length, total: pool.length }; LS.set('jf_paper_progress', pp); }
   const types = {}; sel.forEach((q) => { const t = getQType(q); types[t] = (types[t] || 0) + 1; });
   const meta = (papers.find((p) => p.id === _pyqPaper) || {});
   content.innerHTML = '<button class="jfx-back" data-onclick="_selectPYQPaper(null)">← Back</button>' +

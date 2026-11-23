@@ -997,7 +997,7 @@ const USERNAME_EMAIL_DOMAIN = 'users.jeeforge.app'; // username logins map to <n
 const PLAN_ORDER = ['free', 'basic', 'pro', 'max'];
 const USER_DATA_KEYS = ['jf_stats','jf_streak','jf_subStats','jf_diffStats','jf_weak','jf_incorrect','jf_profile',
   'jf_mistake_book','jf_mistake_flags','jf_srs_queue','jf_pyq_attempted','jf_mock_history','jf_rank_history','jf_sessions',
-  'jf_activity','jf_chapter_time','jf_mistake_reasons','jf_study_plan','jf_upcoming_exams','jf_series_done','jf_daily_set'];
+  'jf_activity','jf_chapter_time','jf_mistake_reasons','jf_study_plan','jf_upcoming_exams','jf_series_done','jf_daily_set','jf_paper_progress'];
 
 let _jfFbReady = false;
 
