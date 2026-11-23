@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # After each deploy: confirm premium files are NOT downloadable without a Pro login, and public files still load.
 # Usage: bash tools/check_live_gate.sh [https://vjeeforge.netlify.app]
-SITE="${1:-https://vjeeforge.netlify.app}"
+SITE="${1:-https://jeeforge.netlify.app}"
 fail=0
 code() { curl -s -o /dev/null -w '%{http_code}' "$SITE$1"; }
 expect_blocked() { c=$(code "$1"); if [[ "$c" =~ ^(400|401|403|404|503)$ ]]; then echo "ok   $c  $1"; else echo "LEAK $c  $1"; fail=1; fi; }

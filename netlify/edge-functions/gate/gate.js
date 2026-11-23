@@ -32,7 +32,9 @@ export default async (request, context) => {
 };
 
 export const config = {
-  path: ['/data/pyq/*', '/api/gate'],
-  // The big public image folders skip the function entirely (fewer edge invocations). Everything else under /data/pyq is checked.
-  excludedPath: ['/data/pyq/img/main/*', '/data/pyq/img/neet/*']
+  // Every path: Netlify serves static files case-insensitively (/DATA/pyq/... = /data/pyq/...), so a lower-case path
+  // filter can be bypassed. classify() lower-cases and lets public paths through at once. Only the big public image
+  // folders skip the function (fewer edge invocations); an upper-case spelling of them still runs the check.
+  path: '/*',
+  excludedPath: ['/data/pyq/img/main/*', '/data/pyq/img/neet/*', '/vendor/*', '/icons/*', '/img/*', '/__/*']
 };
