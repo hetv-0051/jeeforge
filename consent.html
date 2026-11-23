@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parent approval — JEEForge</title><meta name="jf-api" content="https://api.jeeforge.example"><meta name="robots" content="noindex"><link rel="icon" href="/icons/favicon-32.png"><style>
+:root{--bg:#F6F8FC;--card:#fff;--text:#0F172A;--muted:#475569;--accent:#1D6AE5;--border:#E2E8F0}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1220;--card:#111A2E;--text:#E2E8F0;--muted:#94A3B8;--accent:#6EA0FF;--border:#1E293B}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 60px}.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 8px}p,li{color:var(--muted)}a{color:var(--accent)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-weight:800}.top img{width:36px;height:36px;border-radius:9px}
+small{color:var(--muted)}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}
+.btn{display:inline-block;background:var(--accent);color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+</style></head>
+<body><main><div class="top"><img src="/icons/icon-192.png" alt=""><span>JEEForge</span></div><div class="card">
+<h1>Parent approval</h1>
+<p>Your child has asked to use JEEForge, a JEE and NEET practice app. Because they are under 18, India's Digital Personal Data Protection Act needs your consent before we store their progress in the cloud or let them use the AI doubt solver.</p>
+<h2>What you are agreeing to</h2>
+<ul><li>We store your child's name, email, practice progress and plan in Google Firebase (servers in Asia/US). If they buy a plan we also store the student details they enter (mobile, class, exam, city, school board, and your name and mobile).</li>
+<li>Questions they type into the AI doubt solver are sent to our AI provider (Groq) to generate an answer. They are not used for advertising.</li>
+<li>We never sell data or show ads. You can withdraw consent or delete the account any time by writing to <a href="mailto:SUPPORT_EMAIL">SUPPORT_EMAIL</a>.</li></ul>
+<p>Read the full <a href="/privacy.html">Privacy Policy</a>.</p>
+<form id="f" style="margin-top:18px">
+<label>Your full name<br><input id="n" required minlength="2" maxlength="80" style="width:100%;padding:10px;margin:6px 0 12px;border:1px solid var(--border);border-radius:8px"></label>
+<label>Relationship to the student<br><select id="r" required style="width:100%;padding:10px;margin:6px 0 12px;border:1px solid var(--border);border-radius:8px"><option value="">Choose…</option><option>Mother</option><option>Father</option><option>Legal guardian</option></select></label>
+<label style="display:flex;gap:8px;align-items:flex-start;margin-bottom:14px"><input type="checkbox" id="c" required> <span>I am this student's parent or legal guardian and I give consent as described above.</span></label>
+<button class="btn" type="submit" style="border:none;cursor:pointer">I give consent</button>
+<p id="m" style="font-weight:700"></p></form>
+<script src="/consent.js"></script></div></main></body></html>

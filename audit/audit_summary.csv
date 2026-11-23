@@ -1,0 +1,17 @@
+metric,value
+total_questions,4323
+subject_physics,1115
+subject_chemistry,944
+subject_mathematics,1271
+subject_biology,993
+answer_A,2175 (50.3%)
+answer_B,1262 (29.2%)
+answer_C,657 (15.2%)
+answer_D,229 (5.3%)
+chapter_labels,674
+chapters_under_5,509
+duplicate_question,1
+duplicate_options,15
+short_solution,304
+bad_answer_index,0
+option_count,0

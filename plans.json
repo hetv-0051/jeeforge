@@ -1,0 +1,103 @@
+{
+ "currency": "INR",
+ "examPassEndsAt": "2027-05-31T23:59:59+05:30",
+ "plans": {
+  "free": {
+   "name": "Free",
+   "rank": 0,
+   "prices": {}
+  },
+  "basic": {
+   "name": "Basic",
+   "rank": 1,
+   "prices": {
+    "monthly": 7900,
+    "exam_pass": 34900,
+    "yearly": 59900
+   }
+  },
+  "pro": {
+   "name": "Pro",
+   "rank": 2,
+   "prices": {
+    "monthly": 14900,
+    "exam_pass": 69900,
+    "yearly": 119900
+   }
+  },
+  "max": {
+   "name": "Max",
+   "rank": 3,
+   "prices": {
+    "monthly": 29900,
+    "exam_pass": 129900,
+    "yearly": 219900
+   }
+  }
+ },
+ "durations": {
+  "monthly": 30,
+  "yearly": 365,
+  "exam_pass": "until examPassEndsAt"
+ },
+ "limits": {
+  "free": {
+   "questionsPerDay": 30,
+   "pyqPerDay": 10,
+   "mocksPerMonth": 1,
+   "aiDoubtsPerDay": 3,
+   "mistakeBookMax": 50
+  },
+  "basic": {
+   "questionsPerDay": null,
+   "pyqPerDay": null,
+   "mocksPerMonth": 2,
+   "aiDoubtsPerDay": 10,
+   "mistakeBookMax": null
+  },
+  "pro": {
+   "questionsPerDay": null,
+   "pyqPerDay": null,
+   "mocksPerMonth": null,
+   "aiDoubtsPerDay": 30,
+   "mistakeBookMax": null
+  },
+  "max": {
+   "questionsPerDay": null,
+   "pyqPerDay": null,
+   "mocksPerMonth": null,
+   "aiDoubtsPerDay": 100,
+   "mistakeBookMax": null
+  }
+ },
+ "features": {
+  "full_syllabus": "free",
+  "all_solutions": "free",
+  "formula_physics": "free",
+  "daily_practice": "free",
+  "topic_tests": "free",
+  "sectional_tests": "free",
+  "formula_all": "basic",
+  "pyq_jee_main_neet": "basic",
+  "chapter_analytics": "basic",
+  "pyq_jee_advanced": "pro",
+  "spaced_revision": "pro",
+  "weak_chapter_drills": "pro",
+  "exam_booster": "pro",
+  "full_analytics": "pro",
+  "weekly_adaptive_plan": "pro",
+  "concept_notes": "pro",
+  "mock_review_report": "max",
+  "percentile_estimate": "pro",
+  "college_list": "max",
+  "replan_after_mock": "max",
+  "parent_weekly_report": "max"
+ },
+ "trial": {
+  "planId": "pro",
+  "days": 7
+ },
+ "minExamPassDays": 14,
+ "_note": "Prices are in paise. null means unlimited. A feature value is the lowest plan that unlocks it. After editing, run node tools/sync_plans.js to refresh /plans.json.",
+ "_source": "static copy of backend/plans.config.json — display only"
+}

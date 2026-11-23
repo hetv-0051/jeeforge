@@ -1,0 +1,830 @@
+id,subject,chapter,issue,detail
+1,physics,Kinematics,short_solution,s=ut+½at²=0+½×2×25=25 m
+10,physics,Laws of Motion,short_solution,F=ma; a=20/5=4 m/s²
+14,physics,Laws of Motion,duplicate_options,mv/M | Mv/m | mv/(M-m) | (M+m)v/M
+20,physics,"Work, Energy & Power",short_solution,KE=½mv²=½×4×36=72 J
+21,physics,"Work, Energy & Power",short_solution,PE=½kx²=½×200×0.01=1 J
+100,physics,Atoms & Nuclei,short_solution,E₃=-13.6/9=-1.51 eV
+121,physics,Electromagnetic Induction & AC,short_solution,V_rms=V₀/√2≈0.707V₀
+222,chemistry,Atomic Structure,short_solution,Max electrons=2n²=2×9=18
+421,mathematics,Complex Numbers & Quadratic Equations,short_solution,|3+4i|=√(3²+4²)=√25=5
+430,mathematics,Matrices & Determinants,short_solution,2×4-1×3=8-3=5
+450,mathematics,Coordinate Geometry,short_solution,m=(6-2)/(3-1)=4/2=2
+460,mathematics,Sequence & Series,short_solution,S∞=a/(1-r)=1/(1-1/3)=3/2
+461,mathematics,Sequence & Series,short_solution,Σk²=n(n+1)(2n+1)/6
+491,mathematics,Binomial Theorem,short_solution,⁷C₃=7!/(3!4!)=35
+320,chemistry,Some Basic Concepts in Chemistry,short_solution,n=mass/M=44/44=1 mole
+514,mathematics,Binomial Theorem,short_solution,⁶C₂=6!/(2!4!)=15
+520,mathematics,Vector Algebra,short_solution,|v|=√(3²+4²)=√25=5
+1001,physics,Kinematics,short_solution,s=ut+½at²=0+½×2×16=16 m
+1013,physics,Laws of Motion,short_solution,f_s(max)=μₛN=0.5×20=10 N
+1020,physics,"Work, Energy & Power",short_solution,PE=½kx²=½×200×0.01=1 J
+1021,physics,"Work, Energy & Power",short_solution,KE=½mv²=½×4×9=18 J
+1022,physics,"Work, Energy & Power",short_solution,P=W/t=600/120=5 W
+1031,physics,Rotational Motion,short_solution,τ=Iα=2×3=6 N·m
+1072,physics,Electrostatics,short_solution,Parallel: C=2+3+6=11 μF
+1201,chemistry,Some Basic Concepts in Chemistry,short_solution,n=30/58.5=0.513 mol
+1281,chemistry,Solutions,short_solution,ΔTf=Kf×m=1.86×0.5=0.93 K
+1450,mathematics,Trigonometry,short_solution,cos0°=1; sin90°=1; sum=2
+1471,mathematics,Statistics & Probability,short_solution,P(A∪B)=0.4+0.3-0.1=0.6
+4010,mathematics,Binomial Theorem,short_solution,⁵C₂ = 5!/(2!3!) = 10.
+5030,biology,Principles of Inheritance & Variation,duplicate_options,Tt (all heterozygous) | TT | tt | 1TT:1tt
+8210,physics,Kinematics,short_solution,v=u+at=0+2×5=10 m/s.
+9027,mathematics,Trigonometry,short_solution,30° × π/180 = π/6
+9028,mathematics,Trigonometry,short_solution,45° × π/180 = π/4
+9029,mathematics,Trigonometry,short_solution,60° × π/180 = π/3
+9030,mathematics,Trigonometry,short_solution,90° × π/180 = π/2
+9031,mathematics,Trigonometry,short_solution,270° × π/180 = 3π/2
+9049,mathematics,Trigonometry,short_solution,cos(30°) = √3/2
+9050,mathematics,Trigonometry,short_solution,sin(45°) = 1/√2 = √2/2
+9051,mathematics,Trigonometry,short_solution,cos(60°) = 1/2
+9052,mathematics,Trigonometry,short_solution,sin(90°) = 1
+9053,mathematics,Trigonometry,short_solution,cos(180°) = −1
+9054,mathematics,Trigonometry,short_solution,sin(270°) = −1
+9060,mathematics,Trigonometry,short_solution,sin(π − x) = sin x
+9061,mathematics,Trigonometry,short_solution,cos(π − x) = −cos x
+9062,mathematics,Trigonometry,short_solution,sin(π + x) = −sin x
+9063,mathematics,Trigonometry,short_solution,cos(π/2 + x) = −sin x
+9064,mathematics,Trigonometry,short_solution,cos(2π − x) = cos x
+13077,chemistry,Organic Compounds (Nitrogen),duplicate_options,Chlorobenzene + CH₃CHO | p-chloro nitrobenzene + CH₃CHO | Chlorobenzene + CH₃CHO (both from Sandmeyer) | Chlorobenzene + CH₃CHO
+13102,mathematics,Straight Lines,short_solution,m=(9-3)/(5-2)=6/3=2
+13105,mathematics,Permutations & Combinations,short_solution,5! = 5×4×3×2×1 = 120
+13106,mathematics,Sequences & Series,short_solution,Sₙ=n(n+1)/2=10×11/2=55
+13108,mathematics,Matrices & Determinants,short_solution,det=2×4-3×1=8-3=5
+13110,mathematics,Probability,short_solution,P(H)=favorable/total=1/2
+20049,mathematics,Permutations & Combinations,short_solution,"C(10,2)-10=45-10=35"
+20052,physics,Magnetism,short_solution,qvB=mv²/r → r=mv/(qB)
+20055,physics,Modern Physics,short_solution,rₙ=0.529n² Å. r∝n².
+20070,mathematics,Binomial Theorem,short_solution,"T₄=C(8,3)x³. C(8,3)=56."
+14000,physics,Kinematics,short_solution,a=20/10=2 m/s²
+14001,physics,Kinematics,short_solution,v=0: t=30/10=3 s
+14002,physics,Kinematics,short_solution,s=½gt²=½×10×9=45 m
+14003,physics,Kinematics,short_solution,R_max at θ=45°: sin2θ=1
+14004,physics,Kinematics,short_solution,∫v dt = displacement
+14005,physics,Laws of Motion,short_solution,W=mg=16 N
+14006,physics,Laws of Motion,short_solution,R=√(9+16)=5 N
+14007,physics,Laws of Motion,short_solution,N=m(g+a)=60×12=720 N
+14010,physics,"Work, Energy & Power",short_solution,KE=½×2×36=36 J
+14011,physics,"Work, Energy & Power",short_solution,P=1200/240=5 W
+14012,physics,"Work, Energy & Power",short_solution,W=mgh=500 J
+14013,physics,"Work, Energy & Power",short_solution,PE=½kx²=1 J
+14014,physics,Gravitation,short_solution,v=√(2gR)≈11.2 km/s
+14015,physics,Gravitation,short_solution,v=√(gR)≈7.9 km/s
+14016,physics,Gravitation,short_solution,T²∝r³
+14017,physics,Gravitation,short_solution,T=24h
+14018,physics,Properties of Matter,short_solution,Y=Stress/Strain
+14019,physics,Properties of Matter,short_solution,γ=F/L; unit N/m
+14021,physics,Thermodynamics,short_solution,T=27+273=300 K
+14022,physics,Thermodynamics,short_solution,Q=mcΔT=4200 J
+14024,physics,Thermodynamics,short_solution,η=1-300/600=50%
+14025,physics,Waves,short_solution,λ=v/f=2 m
+14026,physics,Waves,short_solution,Beats=6 Hz
+14027,physics,Waves,short_solution,T=2π√(0.1)≈2 s
+14029,physics,Electrostatics,short_solution,e=1.6×10⁻¹⁹ C
+14030,physics,Electrostatics,short_solution,E=0 inside conductor
+14032,physics,Electrostatics,short_solution,U=½CV²
+14033,physics,Current Electricity,short_solution,I=V/R=3 A
+14034,physics,Current Electricity,short_solution,1/R=3/6=1/2; R=2 Ω
+14035,physics,Current Electricity,short_solution,P=V²/R=100/5=20 W
+14036,physics,Magnetic Effects,short_solution,B has unit Tesla
+14037,physics,Magnetic Effects,short_solution,ε=–dΦ/dt
+14041,physics,Optics,short_solution,P=1/0.2=5 D
+14043,physics,Optics,duplicate_options,λD/d | dλ/D | λd/D | D/λd
+14043,physics,Optics,short_solution,β=λD/d
+14044,physics,Modern Physics,short_solution,Planck's constant h
+14046,physics,Modern Physics,short_solution,"α=₄²He: A–4, Z–2"
+14047,physics,Modern Physics,short_solution,T₁/₂=0.693/λ
+14048,physics,Semiconductors,short_solution,Si: 1.1 eV; Ge: 0.7 eV
+14051,physics,Rotational Motion,short_solution,τ=0.5×10=5 N·m
+14052,physics,Rotational Motion,short_solution,L=2×5=10
+14053,physics,Rotational Motion,short_solution,Ring: I=MR²
+14054,physics,Rotational Motion,short_solution,I↓ → ω↑ (L=Iω=const)
+14056,physics,Properties of Matter,short_solution,P=1000×10×10=10⁵ Pa
+14057,physics,Properties of Matter,short_solution,v_t=2r²Δρg/9η ∝ r²
+14058,physics,Waves,short_solution,Ultrasonic: >20 kHz
+14061,physics,Current Electricity,short_solution,KCL: charge conservation
+14064,physics,Magnetic Effects,short_solution,B=μ₀I/2r
+14070,physics,Thermodynamics,short_solution,v_rms=√(3RT/M) ∝ √T
+14073,physics,Modern Physics,short_solution,A=Z+N (protons+neutrons)
+14076,physics,Kinematics,short_solution,a=dv/dt=–2 (constant)
+14077,physics,Kinematics,short_solution,tanθ=3/4; θ≈37°
+14078,physics,Laws of Motion,short_solution,a=3×10/5=6 m/s²
+14079,physics,Laws of Motion,short_solution,f_k=0.3×100=30 N
+14080,physics,Laws of Motion,short_solution,F=mv²/r=2×16/0.5=64 N
+14081,physics,Laws of Motion,short_solution,tanθ=400/1000=0.4
+14082,physics,"Work, Energy & Power",short_solution,KE=mgh=5×10×4=200 J
+14084,physics,"Work, Energy & Power",short_solution,e=√(h₂/H); h₂=e²H=H/2
+14085,physics,Gravitation,short_solution,g=GM/R²; M→2M: g→2g
+14087,physics,Rotational Motion,short_solution,α=τ/I=2/0.5=4
+14088,physics,Rotational Motion,short_solution,I=2MR²/5; ratio=2/7
+14091,physics,Properties of Matter,short_solution,Q∝r⁴; (r/2)⁴=r⁴/16
+14092,physics,Properties of Matter,short_solution,Two surfaces: ΔP=4γ/R
+14093,physics,Thermodynamics,short_solution,f=3; U=3nRT/2
+14094,physics,Thermodynamics,short_solution,η=0.4; W=400 J
+14099,physics,Waves,short_solution,A_tot=2A; I∝A²; I=4I₀
+14102,physics,Electrostatics,short_solution,τ=pEsinθ
+14103,physics,Electrostatics,short_solution,Field lines NEVER cross
+14104,physics,Current Electricity,short_solution,I=9/3=3A; V=9-3=6V
+14105,physics,Current Electricity,short_solution,P/Q=R/S; S=6
+14106,physics,Current Electricity,short_solution,Null method: true EMF
+14107,physics,Magnetic Effects,short_solution,ω≈9.6×10⁷≈10⁸
+14109,physics,Magnetic Effects,short_solution,r=mv/qB≈0.1m
+14113,physics,Optics,short_solution,v=c/n=2×10⁸
+14114,physics,Modern Physics,short_solution,E=13.6(1-1/9)=12.1 eV
+14115,physics,Modern Physics,short_solution,t=2T₁/₂; A=1000/4=250
+14116,physics,Modern Physics,short_solution,Δλ=h/m_ec=2.43 pm
+14117,physics,Semiconductors,short_solution,I_C=βI_B=1000μA=1mA
+14120,physics,Rotational Motion,short_solution,I=MR²+MR²=2MR²
+14122,physics,Properties of Matter,short_solution,ΔL=FL/AY; L→2L: ΔL→2ΔL
+14128,physics,Laws of Motion,short_solution,a_max=μg=4; F=(3m)×4=12m
+14129,physics,"Work, Energy & Power",short_solution,ΔKE=½×0.1×(100-36)=3.2 J
+14135,physics,Waves,short_solution,Beats=4Hz; time=0.25s
+14137,physics,Electrostatics,short_solution,kQ/a-kQ/2a=kQ/2a
+14139,physics,Electrostatics,duplicate_options,kQr/R³ | kQ/r² | kQ/R² | 0
+14146,physics,Modern Physics,short_solution,8.8×56=492.8≈493 MeV
+14147,physics,Semiconductors,short_solution,V_peak=220√2≈311V
+14152,physics,Properties of Matter,short_solution,Q∝r⁴; (r/2)⁴: Q/16
+14160,physics,Modern Physics,short_solution,2m_ec²=2×0.511=1.022 MeV
+14166,chemistry,Basic Concepts,short_solution,H:2+O:16=18
+14167,chemistry,Basic Concepts,short_solution,N_A=6.022×10²³ mol⁻¹
+14168,chemistry,Basic Concepts,short_solution,M=n/V (L)
+14169,chemistry,Basic Concepts,short_solution,STP: V=22.4 L
+14171,chemistry,Atomic Structure,short_solution,E_n=–13.6/n² eV
+14172,chemistry,Atomic Structure,short_solution,l=0:s; l=1:p; l=2:d
+14174,chemistry,Atomic Structure,short_solution,Fe: [Ar]3d⁶4s²
+14175,chemistry,Atomic Structure,short_solution,"a₀=0.529 Å (n=1, Z=1)"
+14176,chemistry,Chemical Bonding,short_solution,Na⁺Cl⁻: ionic
+14177,chemistry,Chemical Bonding,short_solution,2 LP in H₂O: 104.5°
+14182,chemistry,States of Matter,short_solution,PV=nRT
+14183,chemistry,Thermodynamics,short_solution,Heat released: ΔH<0
+14185,chemistry,Thermodynamics,short_solution,H is a state function
+14186,chemistry,Thermodynamics,short_solution,Spontaneous: ΔG<0
+14190,chemistry,Redox & Electrochemistry,short_solution,2(+1)+S+4(-2)=0; S=+6
+14192,chemistry,Redox & Electrochemistry,short_solution,F=N_A×e=96485 C/mol
+14193,chemistry,Redox & Electrochemistry,short_solution,SHE: E°=0 by definition
+14195,chemistry,Organic: Basic,short_solution,2C + OH: ethanol
+14196,chemistry,Organic: Basic,short_solution,Aldehyde: –C(=O)H
+14197,chemistry,Organic: Basic,short_solution,C₆H₆ (DoU=4)
+14199,chemistry,Organic: Basic,short_solution,DoU=(2×2+2-4)/2=1
+14209,chemistry,Solutions,short_solution,π=CRT=MRT
+14210,chemistry,Solutions,short_solution,NaCl→Na⁺+Cl⁻; i=2
+14211,chemistry,p-Block,short_solution,N+3(+1)=0; N=–3
+14212,chemistry,p-Block,short_solution,5 bond pairs: sp³d TBP
+14220,chemistry,Organic: Reactions,short_solution,Fischer esterification
+14223,chemistry,Solutions,short_solution,ΔTb=Kb×m (molality)
+14224,chemistry,Solutions,short_solution,ΔTf=2×1.86×1=3.72°C
+14225,chemistry,Thermodynamics,short_solution,2nd law: ΔS_universe>0
+14231,chemistry,Equilibrium,short_solution,pH=4.74+log10=5.74
+14233,chemistry,Solutions,short_solution,AB₂→A²⁺+2B⁻: n=3; i=1+2α
+14237,chemistry,Chemical Kinetics,short_solution,Second order: rate×4
+14239,chemistry,Atomic Structure,short_solution,ℏ/2=h/4π
+14242,chemistry,Thermodynamics,short_solution,ΔH=678-862=–184 kJ
+14243,chemistry,Equilibrium,short_solution,Δn=2-3=–1
+14244,chemistry,Redox & Electrochemistry,short_solution,Λ°m=ν₊λ₊+ν₋λ₋
+14246,chemistry,Surface Chemistry,short_solution,Colloid: 1-1000 nm
+14247,chemistry,Solutions,short_solution,C=k_H×P_gas
+14249,chemistry,d-Block & Coordination,short_solution,Tetrahedral: Δ_t≈4/9 Δ_o
+14263,chemistry,Chemical Kinetics,short_solution,2 half-lives: (½)²=0.25
+14276,chemistry,Surface Chemistry,short_solution,KP>>1: θ→1 (saturation)
+14281,mathematics,Sets & Relations,short_solution,"{1,2,3,4,5}"
+14282,mathematics,Sets & Relations,short_solution,2³=8
+14283,mathematics,Complex Numbers,short_solution,i=√(–1); i²=–1
+14284,mathematics,Complex Numbers,short_solution,√(9+16)=5
+14286,mathematics,Quadratic Equations,short_solution,(x–2)(x–3)=0
+14287,mathematics,Quadratic Equations,short_solution,D=1–4=–3 (complex roots)
+14288,mathematics,Sequences & Series,short_solution,Sₙ=n(n+1)/2
+14289,mathematics,Sequences & Series,short_solution,a₄=2×27=54
+14290,mathematics,Sequences & Series,short_solution,AM=24/3=8
+14291,mathematics,Trigonometric Functions,short_solution,sin30=1/2
+14292,mathematics,Trigonometric Functions,short_solution,cos60=1/2
+14293,mathematics,Trigonometric Functions,short_solution,tan45=1
+14294,mathematics,Trigonometric Functions,short_solution,sin x: period 2π
+14295,mathematics,Trigonometric Functions,short_solution,Pythagorean identity
+14296,mathematics,Trigonometric Functions,short_solution,Compound angle formula
+14298,mathematics,Permutations & Combinations,short_solution,5×4=20
+14299,mathematics,Permutations & Combinations,short_solution,10
+14300,mathematics,Permutations & Combinations,short_solution,⁸C₃=56
+14301,mathematics,Binomial Theorem,short_solution,Standard expansion
+14302,mathematics,Binomial Theorem,short_solution,⁵C₂=10
+14303,mathematics,Straight Lines,short_solution,y=mx+c; m=3
+14304,mathematics,Straight Lines,short_solution,d=|10|/√(9+16)=10/5=2
+14305,mathematics,Straight Lines,short_solution,Point-slope form
+14306,mathematics,Conic Sections,short_solution,x²+y²=r²=25
+14308,mathematics,Conic Sections,short_solution,Circle: e=0
+14309,mathematics,Limits,short_solution,(x+2)→4
+14310,mathematics,Limits,short_solution,Standard limit
+14312,mathematics,Differential Calculus,short_solution,Power rule
+14313,mathematics,Differential Calculus,short_solution,d/dx(sinx)=cosx
+14314,mathematics,Differential Calculus,short_solution,eˣ self-derivative
+14316,mathematics,Integral Calculus,short_solution,∫sinx=–cosx
+14317,mathematics,Integral Calculus,short_solution,[x²/2]₀¹=½
+14318,mathematics,Integral Calculus,short_solution,∫eˣ=eˣ+C
+14319,mathematics,Integral Calculus,short_solution,[–cosx]₀^π=1+1=2
+14320,mathematics,Matrices & Determinants,short_solution,2 rows × 3 cols
+14321,mathematics,Matrices & Determinants,short_solution,2×2 determinant
+14322,mathematics,Matrices & Determinants,short_solution,det(2A)=2³×3=24
+14323,mathematics,Matrices & Determinants,short_solution,Rows↔columns
+14324,mathematics,Probability,short_solution,0.4+0.5–0.2=0.7
+14326,mathematics,Probability,short_solution,Independence definition
+14327,mathematics,Probability,short_solution,6 ways/36=1/6
+14328,mathematics,Probability,short_solution,Complement rule
+14329,mathematics,Statistics,short_solution,30/5=6
+14331,mathematics,Statistics,short_solution,SD=√Variance
+14333,mathematics,3D Geometry,short_solution,√(9+9+9)=√27=3√3
+14334,mathematics,Vectors,short_solution,1×3+2×(–1)=1
+14335,mathematics,Vectors,short_solution,√(9+16)=5
+14337,mathematics,Differential Equations,short_solution,dy/y=dx; lny=x+C; y=Ceˣ
+14338,mathematics,Sequences & Series,short_solution,100×101/2=5050
+14339,mathematics,Sequences & Series,short_solution,a₁₀=5+9×4=41
+14341,mathematics,Limits,short_solution,Standard limit
+14342,mathematics,Differential Calculus,short_solution,Product rule
+14343,mathematics,Differential Calculus,short_solution,Chain rule: 2x×cos(x²)
+14345,mathematics,Integral Calculus,short_solution,∫₀¹(x–x²)dx=1/2–1/3=1/6
+14346,mathematics,Conic Sections,short_solution,c²=7; e=√7/4
+14347,mathematics,Conic Sections,short_solution,4a=8
+14349,mathematics,Vectors,short_solution,|a⃗×b⃗|=|a||b|sinθ
+14350,mathematics,3D Geometry,short_solution,n⃗·r⃗=0: x+2y+3z=0
+14353,mathematics,Quadratic Equations,short_solution,Vieta's: α+β=5/2; αβ=3/2
+14354,mathematics,Quadratic Equations,short_solution,(α+β)²–2αβ=p²–2q
+14355,mathematics,Sequences & Series,short_solution,S=6/(1–1/3)=9
+14356,mathematics,Sequences & Series,short_solution,GM²=AM×HM; HM=36/9=4
+14357,mathematics,Sequences & Series,short_solution,Σr(r+1)=n(n+1)(n+2)/3
+14358,mathematics,Permutations & Combinations,short_solution,7!/2!=2520
+14359,mathematics,Permutations & Combinations,short_solution,One fixed: (n–1)!
+14360,mathematics,Binomial Theorem,short_solution,⁵C₃×2²=10×4=40
+14363,mathematics,Conic Sections,short_solution,y=±(b/a)x=±(4/3)x
+14364,mathematics,Conic Sections,short_solution,c²=25-16=9; e=c/a=3/5
+14365,mathematics,Limits,short_solution,Using cosx≈1-x²/2
+14366,mathematics,Limits,short_solution,Definition of e
+14368,mathematics,Differential Calculus,short_solution,f'=3(x²–4)>0: |x|>2
+14369,mathematics,Differential Calculus,short_solution,lny=xlnx; y'=y(1+lnx)
+14370,mathematics,Integral Calculus,short_solution,u=x²+1; ½∫du/u
+14371,mathematics,Integral Calculus,short_solution,"IBP: u=lnx, dv=xdx"
+14372,mathematics,Integral Calculus,short_solution,"IBP: u=lnx,dv=dx; xlnx–x"
+14376,mathematics,Probability,short_solution,⁵C₃×(0.5)⁵=10/32
+14380,mathematics,Trigonometric Functions,short_solution,sin18°=(√5–1)/4
+14381,mathematics,Vectors,short_solution,cosθ=0→θ=90°
+14382,mathematics,Vectors,short_solution,|a×b|=area
+14383,mathematics,3D Geometry,short_solution,a⃗·b⃗=0→perpendicular
+14384,mathematics,Differential Equations,short_solution,dy/y=dx/x→y=Cx
+14385,mathematics,Differential Equations,short_solution,IF=e^{∫1/x dx}=e^{lnx}=x
+14386,mathematics,Statistics,short_solution,Variance=σ²=25
+14387,mathematics,Statistics,short_solution,Var=8; SD=√8=2√2
+14388,mathematics,Sequences & Series,short_solution,(1+i–1–i)×2=0
+14390,mathematics,Limits,short_solution,d(x)/d(sinx)|₀=1/1=1
+14395,mathematics,Conic Sections,short_solution,T=0: xx₁/a²+yy₁/b²=1
+14398,mathematics,Differential Equations,short_solution,"Char: m²–5m+6=0; m=2,3"
+14399,mathematics,Complex Numbers,duplicate_question,same text as 423
+14399,mathematics,Complex Numbers,short_solution,Sum of all cube roots=0
+14402,mathematics,Probability,short_solution,E=Σkp(1-p)^{k-1}=1/p
+14405,mathematics,Sets & Relations,short_solution,B₃=5 partitions
+14417,biology,Cell Biology,short_solution,ATP production
+14423,biology,Genetics,short_solution,Monohybrid: F1 all Tt
+14425,biology,Genetics,short_solution,Transcription: DNA→mRNA
+14429,biology,Human Physiology,short_solution,37°C (98.6°F)
+14430,biology,Human Physiology,short_solution,Acidic stomach (pH~2)
+14431,biology,Human Physiology,short_solution,Oviduct (fallopian tube)
+14442,biology,Reproduction,short_solution,Anemophily: wind
+14444,biology,Genetics,short_solution,Independent assortment
+14455,biology,Evolution,short_solution,q²=0.09
+14462,biology,Human Physiology,short_solution,SA node→atria: P wave
+14497,biology,Cell Biology,short_solution,α and β tubulin dimers
+14503,biology,Ecology,short_solution,Mutualism: both benefit
+14511,biology,Genetics,short_solution,Ribosome: mRNA→protein
+10745,chemistry,Molecular Orbital Theory,duplicate_options, |  |  | 
+10388,physics,Ampere's Law — Thick Wire (Inside),duplicate_options,mu0×I/(2pi×R) | mu0×I×r/(2pi×R²) | mu0×I/(2pi×r) | mu0×I×r²/(2pi×R³)
+10421,physics,LR Circuit — Time to Reach Fractional Current,duplicate_options, |  |  | 
+10444,physics,Power — Active and Reactive Components,duplicate_options, |  |  | 
+10450,physics,LCR — Impedance Phasor Analysis,duplicate_options, |  |  | 
+10032,physics,Kinematics,short_solution,v=omega*R=3*2=6 m/s.
+10039,physics,Kinematics,short_solution,h=0.5*10*16=80 m.
+10067,physics,Laws of Motion,short_solution,½mu²=mgh → h=u²/(2g).
+10081,physics,Laws of Motion,short_solution,T=m(g+a)=10×11=110 N.
+10083,physics,Laws of Motion,short_solution,F=Δp/Δt=0.2×5/0.02=50 N.
+10084,physics,Laws of Motion,short_solution,J=m|Δv|=1×(10+8)=18 N·s.
+10118,physics,Gravitational Field Inside a Shell,duplicate_options,GM/R² toward centre | GM/r² toward centre | Zero | Depends on r
+10202,physics,Work Energy Power,short_solution,KE = ½mv² = ½×2×9 = 9 J.
+10216,physics,Work Energy Power,duplicate_options,24 N | 36 N | 360 N | 36 N
+10234,physics,Rotational Motion,short_solution,I_rod (end) = ML²/3.
+12506,biology,Biological Classification,duplicate_options,Homo Sapiens | homo sapiens | Homo sapiens | HOMO SAPIENS
+11547,mathematics,Properties of Triangles,duplicate_options,4R | 2R | R | r
+21021,physics,Electromagnetic Induction & AC,short_solution,ε=−dΦ/dt (Faraday's law)
+21025,physics,Electromagnetic Induction & AC,short_solution,ε=M×(dI/dt)=2×3=6V
+21031,physics,Kinetic Theory of Gases,short_solution,v_rms=√(3RT/M) ∝ √T
+21056,physics,Waves,duplicate_options,λD/d | λd/D | dD/λ | d/λD
+21062,physics,Oscillations,short_solution,E=½mω²A²; E∝A²
+21105,chemistry,Chemical Kinetics,short_solution,First order: rate=k[A]¹
+21153,mathematics,"Sets, Relations and Functions",short_solution,Need x−2≥0 → x≥2
+21168,mathematics,Probability,short_solution,"P=C(3,2)/C(5,2)=3/10"
+21178,mathematics,Applications of Derivatives,short_solution,f=√2 sin(x+π/4); max=√2
+21184,mathematics,Binomial Theorem,short_solution,T_(r+1)=ⁿCᵣ x^(n-r) y^r
+21195,mathematics,Straight Lines,short_solution,d=√(3²+4²)=√25=5
+,chemistry,"P-Block, D&F Block, Coordination",small_chapter,2 question(s)
+,mathematics,Three Dimensional Geometry,small_chapter,4 question(s)
+,physics,Magnetic Effects of Current,small_chapter,4 question(s)
+,biology,Human Health & Disease,small_chapter,4 question(s)
+,chemistry,d and f Block Elements,small_chapter,3 question(s)
+,chemistry,"Alcohols, Phenols & Ethers",small_chapter,4 question(s)
+,chemistry,"Aldehydes, Ketones & Carboxylic Acids",small_chapter,3 question(s)
+,chemistry,Polymers,small_chapter,3 question(s)
+,physics,Units & Dimensions,small_chapter,3 question(s)
+,physics,Thermal Physics,small_chapter,3 question(s)
+,biology,The Living World,small_chapter,3 question(s)
+,biology,Cell Cycle & Cell Division,small_chapter,3 question(s)
+,biology,Excretory Products & Elimination,small_chapter,2 question(s)
+,biology,Biotechnology: Principles & Processes,small_chapter,1 question(s)
+,biology,Organisms & Populations,small_chapter,3 question(s)
+,biology,Biodiversity & Conservation,small_chapter,3 question(s)
+,biology,Environmental Issues,small_chapter,1 question(s)
+,chemistry,Organic Compounds (Nitrogen),small_chapter,4 question(s)
+,chemistry,Some Basic Principles of Organic Chemistry,small_chapter,1 question(s)
+,mathematics,Sets,small_chapter,2 question(s)
+,mathematics,Relations & Functions,small_chapter,1 question(s)
+,physics,Waves & Sound,small_chapter,3 question(s)
+,physics,Magnetism,small_chapter,2 question(s)
+,physics,Electromagnetic Induction,small_chapter,4 question(s)
+,chemistry,Chemical Equilibrium,small_chapter,1 question(s)
+,chemistry,Redox Reactions,small_chapter,1 question(s)
+,chemistry,Haloalkanes & Haloarenes,small_chapter,1 question(s)
+,chemistry,General Organic Chemistry,small_chapter,2 question(s)
+,chemistry,Coordination Chemistry,small_chapter,1 question(s)
+,biology,Cell: Structure & Function,small_chapter,2 question(s)
+,biology,Photosynthesis,small_chapter,2 question(s)
+,biology,Plant Growth & Development,small_chapter,1 question(s)
+,biology,Human Physiology — Digestion,small_chapter,1 question(s)
+,biology,Human Physiology — Circulation,small_chapter,1 question(s)
+,biology,Human Physiology — Excretion,small_chapter,1 question(s)
+,biology,Human Physiology — Neural Control,small_chapter,2 question(s)
+,biology,Reproduction in Organisms,small_chapter,1 question(s)
+,biology,Human Physiology — Respiration,small_chapter,1 question(s)
+,biology,Human Physiology — Reproduction,small_chapter,1 question(s)
+,chemistry,States of Matter,small_chapter,3 question(s)
+,chemistry,Periodic Table,small_chapter,4 question(s)
+,mathematics,Sets & Relations,small_chapter,3 question(s)
+,chemistry,Lewis Structures,small_chapter,1 question(s)
+,chemistry,Hydrogen Bonding,small_chapter,4 question(s)
+,chemistry,Formal Charge,small_chapter,3 question(s)
+,chemistry,Resonance,small_chapter,2 question(s)
+,chemistry,Ionic vs Covalent Bonding,small_chapter,2 question(s)
+,chemistry,VBT – Sigma and Pi Bonds,small_chapter,1 question(s)
+,chemistry,"Bond Order, Length and Strength",small_chapter,1 question(s)
+,chemistry,van der Waals Forces,small_chapter,1 question(s)
+,chemistry,Metallic Bonding,small_chapter,1 question(s)
+,chemistry,MOT vs VBT,small_chapter,1 question(s)
+,chemistry,VBT and Back-bonding,small_chapter,1 question(s)
+,chemistry,Hybridisation and Bond Angles,small_chapter,1 question(s)
+,chemistry,Boyle's Law,small_chapter,1 question(s)
+,chemistry,Graham's Law of Diffusion,small_chapter,2 question(s)
+,chemistry,Ideal Gas Law / Avogadro's Hypothesis,small_chapter,1 question(s)
+,chemistry,van der Waals Equation,small_chapter,2 question(s)
+,chemistry,Dalton's Law of Partial Pressures,small_chapter,2 question(s)
+,chemistry,Critical Constants,small_chapter,2 question(s)
+,chemistry,Work Done in Isothermal Reversible Expansion,small_chapter,1 question(s)
+,chemistry,Charles' Law,small_chapter,1 question(s)
+,chemistry,Avogadro's Hypothesis,small_chapter,1 question(s)
+,chemistry,Gay-Lussac's Law,small_chapter,1 question(s)
+,chemistry,Boyle Temperature / van der Waals,small_chapter,1 question(s)
+,chemistry,Compressibility Factor,small_chapter,1 question(s)
+,chemistry,Kinetic Theory / RMS Speed,small_chapter,1 question(s)
+,chemistry,Liquid State – Surface Tension,small_chapter,1 question(s)
+,chemistry,Liquid State – Viscosity,small_chapter,1 question(s)
+,chemistry,Combined Gas Law,small_chapter,1 question(s)
+,chemistry,First Law of Thermodynamics,small_chapter,1 question(s)
+,chemistry,Enthalpy,small_chapter,1 question(s)
+,chemistry,Hess's Law,small_chapter,3 question(s)
+,chemistry,Gibbs Free Energy / Spontaneity,small_chapter,2 question(s)
+,chemistry,Standard Enthalpy of Formation,small_chapter,1 question(s)
+,chemistry,Entropy,small_chapter,1 question(s)
+,chemistry,Bond Enthalpy,small_chapter,1 question(s)
+,chemistry,Bond Enthalpy Calculations,small_chapter,1 question(s)
+,chemistry,Born-Haber Cycle / Lattice Enthalpy,small_chapter,1 question(s)
+,chemistry,Relationship between ΔH and ΔU,small_chapter,1 question(s)
+,chemistry,Gibbs Free Energy – Temperature Dependence,small_chapter,1 question(s)
+,chemistry,Kirchhoff's Equation,small_chapter,2 question(s)
+,chemistry,Enthalpy of Combustion,small_chapter,1 question(s)
+,chemistry,Spontaneity Conditions,small_chapter,1 question(s)
+,chemistry,Enthalpy of Neutralisation,small_chapter,1 question(s)
+,chemistry,State Functions,small_chapter,1 question(s)
+,chemistry,Third Law of Thermodynamics,small_chapter,1 question(s)
+,chemistry,Heat Capacity – Ideal Gas,small_chapter,1 question(s)
+,chemistry,Gibbs Free Energy and Equilibrium,small_chapter,1 question(s)
+,chemistry,Born-Haber Cycle – NaCl,small_chapter,1 question(s)
+,chemistry,Hess's Law – Complex,small_chapter,1 question(s)
+,chemistry,Bond Enthalpy – Combustion,small_chapter,1 question(s)
+,chemistry,Gibbs Free Energy and Equilibrium Constant,small_chapter,2 question(s)
+,chemistry,Gibbs Free Energy – Crossover Temperature,small_chapter,1 question(s)
+,chemistry,Born-Haber Cycle – MgO,small_chapter,1 question(s)
+,chemistry,Kc – Law of Mass Action,small_chapter,2 question(s)
+,chemistry,Kp and Kc Relation,small_chapter,2 question(s)
+,chemistry,Reaction Quotient Q vs K,small_chapter,2 question(s)
+,chemistry,Le Chatelier's Principle – Pressure,small_chapter,1 question(s)
+,chemistry,Degree of Dissociation – Kc Calculation,small_chapter,1 question(s)
+,chemistry,Haber Process – Le Chatelier's Principle,small_chapter,1 question(s)
+,chemistry,Contact Process – Temperature Effect on K,small_chapter,1 question(s)
+,chemistry,Effect of Temperature on Equilibrium,small_chapter,1 question(s)
+,chemistry,Effect of Volume Change on Equilibrium,small_chapter,1 question(s)
+,chemistry,Degree of Dissociation – Kp,small_chapter,1 question(s)
+,chemistry,Effect of Catalyst,small_chapter,1 question(s)
+,chemistry,Combining Equilibria – Hess's Law Analogy,small_chapter,1 question(s)
+,chemistry,Kc from Degree of Association,small_chapter,1 question(s)
+,chemistry,Effect of Inert Gas Addition,small_chapter,1 question(s)
+,chemistry,Q vs K – Heterogeneous Equilibrium,small_chapter,1 question(s)
+,chemistry,Degree of Dissociation – Kp with Total Pressure,small_chapter,1 question(s)
+,chemistry,Multi-Step Equilibrium – Combining Reactions,small_chapter,1 question(s)
+,chemistry,ICE Table – Quadratic Simplification,small_chapter,1 question(s)
+,chemistry,Equilibrium Concentration – Small Kc Approximation,small_chapter,1 question(s)
+,chemistry,Kp from Partial Pressures / Mole Fractions,small_chapter,1 question(s)
+,chemistry,Kp to Kc – Heterogeneous Equilibrium,small_chapter,1 question(s)
+,chemistry,Optimising Equilibrium Yield – Combined Effects,small_chapter,1 question(s)
+,chemistry,pH of Strong Acid,small_chapter,1 question(s)
+,chemistry,Ka × Kb = Kw,small_chapter,1 question(s)
+,chemistry,Brønsted–Lowry Conjugate Pairs,small_chapter,1 question(s)
+,chemistry,Ksp to Molar Solubility,small_chapter,1 question(s)
+,chemistry,pH of Weak Acid,small_chapter,1 question(s)
+,chemistry,Henderson–Hasselbalch Equation – Buffer pH,small_chapter,1 question(s)
+,chemistry,Common Ion Effect – Solubility,small_chapter,1 question(s)
+,chemistry,Salt Hydrolysis – pH of Salt of Weak Acid,small_chapter,1 question(s)
+,chemistry,Ionic Product vs Ksp – Precipitation,small_chapter,1 question(s)
+,chemistry,Henderson–Hasselbalch – Required [A⁻]/[HA] Ratio,small_chapter,1 question(s)
+,chemistry,pH of Weak Base,small_chapter,1 question(s)
+,chemistry,Ksp – Common Ion Effect with AB₂ Salt,small_chapter,1 question(s)
+,chemistry,Lewis Acid–Base Theory,small_chapter,1 question(s)
+,chemistry,Salt Hydrolysis – pH of Salt of Weak Base,small_chapter,1 question(s)
+,chemistry,Buffer Capacity,small_chapter,1 question(s)
+,chemistry,Ksp to Molar Solubility – AB₂ Salt,small_chapter,1 question(s)
+,chemistry,Diprotic Acid – Concentration of S²⁻,small_chapter,1 question(s)
+,chemistry,Selective Precipitation – Ionic Product vs Ksp,small_chapter,1 question(s)
+,chemistry,Buffer pH After Addition of Strong Acid,small_chapter,1 question(s)
+,chemistry,Ksp – Solubility at Controlled pH,small_chapter,1 question(s)
+,chemistry,Degree of Hydrolysis,small_chapter,1 question(s)
+,chemistry,pH of Partial Neutralisation – Buffer Region,small_chapter,1 question(s)
+,chemistry,Ksp from Molar Solubility – AB₂ Type,small_chapter,1 question(s)
+,chemistry,Phosphate Buffer – Henderson–Hasselbalch + Addition of Base,small_chapter,1 question(s)
+,chemistry,Selective Precipitation – [Ba²⁺] When Second Salt Begins to Precipitate,small_chapter,1 question(s)
+,chemistry,Adsorption – Physisorption vs Chemisorption,small_chapter,1 question(s)
+,chemistry,Colloids – Tyndall Effect,small_chapter,1 question(s)
+,chemistry,Colloids – Lyophilic vs Lyophobic,small_chapter,1 question(s)
+,chemistry,Freundlich Adsorption Isotherm,small_chapter,1 question(s)
+,chemistry,Colloids – Hardy-Schulze Rule,small_chapter,1 question(s)
+,chemistry,Colloids – Brownian Motion,small_chapter,1 question(s)
+,chemistry,Emulsions,small_chapter,1 question(s)
+,chemistry,Catalysis – Heterogeneous,small_chapter,1 question(s)
+,chemistry,Colloids – Peptization,small_chapter,1 question(s)
+,chemistry,Adsorption vs Absorption,small_chapter,1 question(s)
+,chemistry,Micelles,small_chapter,1 question(s)
+,chemistry,Enzyme Catalysis – Lock-and-Key Model,small_chapter,1 question(s)
+,chemistry,Freundlich Isotherm – Calculation,small_chapter,1 question(s)
+,chemistry,Colloids – Hardy-Schulze Rule (Quantitative),small_chapter,1 question(s)
+,chemistry,Langmuir Adsorption Isotherm,small_chapter,1 question(s)
+,chemistry,Colloids – Gold Number,small_chapter,1 question(s)
+,chemistry,Catalysis – Promoters and Poisons,small_chapter,1 question(s)
+,chemistry,Colloids – Classification by Phases,small_chapter,1 question(s)
+,chemistry,Enzyme Catalysis – Saturation Kinetics,small_chapter,1 question(s)
+,chemistry,Colloids – Stability and Zeta Potential,small_chapter,1 question(s)
+,chemistry,Rate of Reaction,small_chapter,1 question(s)
+,chemistry,Half-life – First Order,small_chapter,1 question(s)
+,chemistry,Order vs Molecularity,small_chapter,1 question(s)
+,chemistry,Zero-Order Integrated Rate Law,small_chapter,1 question(s)
+,chemistry,Effect of Temperature – van't Hoff Rule,small_chapter,1 question(s)
+,chemistry,Determine Order from Initial Rate Data,small_chapter,1 question(s)
+,chemistry,First-Order Integrated Rate Law – Calculate k,small_chapter,1 question(s)
+,chemistry,Pseudo-First Order Reaction,small_chapter,1 question(s)
+,chemistry,Arrhenius Equation – Pre-exponential Factor,small_chapter,1 question(s)
+,chemistry,Second-Order Half-Life,small_chapter,1 question(s)
+,chemistry,Units of Rate Constant,small_chapter,1 question(s)
+,chemistry,Collision Theory,small_chapter,1 question(s)
+,chemistry,Transition State Theory,small_chapter,1 question(s)
+,chemistry,Temperature Coefficient,small_chapter,1 question(s)
+,chemistry,Second-Order Integrated Rate Law – Calculation,small_chapter,1 question(s)
+,chemistry,Rate Law from Mechanism,small_chapter,1 question(s)
+,chemistry,Effect of Catalyst on Activation Energy,small_chapter,1 question(s)
+,chemistry,First-Order Half-Life – Radioactive Decay,small_chapter,1 question(s)
+,chemistry,Units of Rate Constant – Second Order,small_chapter,1 question(s)
+,chemistry,Zero-Order Half-Life,small_chapter,1 question(s)
+,chemistry,Overall Order from Rate Expression,small_chapter,1 question(s)
+,chemistry,Activation Energy from Two Rate Constants,small_chapter,1 question(s)
+,chemistry,Determine Order from Half-Life Data,small_chapter,1 question(s)
+,chemistry,Rate Law from Initial Rate Data – Three Experiments,small_chapter,1 question(s)
+,chemistry,Arrhenius Equation – Calculate Ea from Two Temperatures,small_chapter,1 question(s)
+,chemistry,First-Order – Fraction Decomposed,small_chapter,1 question(s)
+,chemistry,Arrhenius Equation – Calculate k from A and Ea,small_chapter,1 question(s)
+,chemistry,First-Order Integrated Law – Find Time,small_chapter,1 question(s)
+,chemistry,Rate Law from Mechanism – H₂ + I₂,small_chapter,1 question(s)
+,chemistry,First-Order – Multiple Half-Lives,small_chapter,1 question(s)
+,chemistry,Colour – d-d Transitions,small_chapter,1 question(s)
+,chemistry,Electronic Configuration of Ions,small_chapter,1 question(s)
+,chemistry,Spin-Only Magnetic Moment,small_chapter,1 question(s)
+,chemistry,Oxidising Power in Acidic Medium,small_chapter,1 question(s)
+,chemistry,Catalytic Properties,small_chapter,1 question(s)
+,chemistry,Lanthanide Contraction,small_chapter,1 question(s)
+,chemistry,Alloys,small_chapter,1 question(s)
+,chemistry,Actinides vs Lanthanides,small_chapter,1 question(s)
+,chemistry,Spin-Only Magnetic Moment – Calculation,small_chapter,1 question(s)
+,chemistry,Oxidation States – Highest State vs Group Number,small_chapter,1 question(s)
+,chemistry,Lanthanide Contraction – Consequences,small_chapter,1 question(s)
+,chemistry,Variable Oxidation States – Stability,small_chapter,1 question(s)
+,chemistry,Magnetic Moment – Configuration Identification,small_chapter,1 question(s)
+,chemistry,Coordination Number and Geometry,small_chapter,1 question(s)
+,chemistry,Denticity of EDTA,small_chapter,1 question(s)
+,chemistry,Werner's Theory,small_chapter,1 question(s)
+,chemistry,Isomerism – Ionisation,small_chapter,1 question(s)
+,chemistry,Isomerism – Linkage,small_chapter,1 question(s)
+,chemistry,IUPAC Nomenclature – Anionic Complex,small_chapter,1 question(s)
+,chemistry,VBT – Hybridisation and Geometry,small_chapter,1 question(s)
+,chemistry,CFT – CFSE Octahedral High-Spin,small_chapter,1 question(s)
+,chemistry,Geometric Isomerism – Square Planar,small_chapter,1 question(s)
+,chemistry,Stability Constants – Chelate Effect,small_chapter,1 question(s)
+,chemistry,Optical Isomerism,small_chapter,1 question(s)
+,chemistry,VBT – Inner vs Outer Orbital Complexes,small_chapter,1 question(s)
+,chemistry,IUPAC Nomenclature – Mixed Ligand Complex,small_chapter,1 question(s)
+,chemistry,CFT – CFSE High-Spin vs Low-Spin d⁴ Octahedral,small_chapter,1 question(s)
+,chemistry,Geometric Isomerism – Octahedral MA₃B₃,small_chapter,1 question(s)
+,chemistry,Stability Constants,small_chapter,1 question(s)
+,chemistry,Optical Isomerism – cis Octahedral,small_chapter,1 question(s)
+,chemistry,CFT – Spectrochemical Series and Colour Change,small_chapter,1 question(s)
+,chemistry,VBT and Magnetic Moment – Ni Complexes,small_chapter,1 question(s)
+,chemistry,Grignard Reagent — Reaction with Aldehyde,small_chapter,1 question(s)
+,chemistry,Swarts Reaction,small_chapter,1 question(s)
+,chemistry,SN1 Reaction — Rate Comparison,small_chapter,1 question(s)
+,chemistry,Stereochemistry of SN2,small_chapter,1 question(s)
+,chemistry,E2 Elimination — Saytzeff's Rule,small_chapter,1 question(s)
+,chemistry,E2 vs SN2 — Reaction Conditions,small_chapter,1 question(s)
+,chemistry,Stereoisomerism — Meso Compounds,small_chapter,1 question(s)
+,chemistry,Reactivity with AgNO₃ — Allylic vs Vinyl vs Aryl,small_chapter,1 question(s)
+,chemistry,Grignard Reagent — Reaction with Ketone,small_chapter,1 question(s)
+,chemistry,Ambident Nucleophile — CN⁻,small_chapter,1 question(s)
+,chemistry,Stereochemistry of SN1 — Racemisation,small_chapter,1 question(s)
+,chemistry,Saytzeff vs Hofmann (Bulky Base) Elimination,small_chapter,1 question(s)
+,chemistry,Polyhalogen Compounds — Chloroform,small_chapter,1 question(s)
+,chemistry,Nucleophilic Aromatic Substitution (SNAr),small_chapter,1 question(s)
+,chemistry,Stereochemistry — Double SN2 on meso Compound,small_chapter,1 question(s)
+,chemistry,Lucas Test,small_chapter,1 question(s)
+,chemistry,Acidity — Alcohol vs Phenol vs Water,small_chapter,1 question(s)
+,chemistry,Victor Meyer Test,small_chapter,1 question(s)
+,chemistry,Kolbe Reaction,small_chapter,1 question(s)
+,chemistry,Reimer–Tiemann Reaction,small_chapter,1 question(s)
+,chemistry,Williamson Synthesis — Limitations,small_chapter,1 question(s)
+,chemistry,Acidity of Substituted Phenols,small_chapter,1 question(s)
+,chemistry,Azo Coupling of Phenol,small_chapter,1 question(s)
+,chemistry,Reactions of Ethers with HI,small_chapter,1 question(s)
+,chemistry,Oxidation of Primary Alcohol,small_chapter,1 question(s)
+,chemistry,Fischer Esterification — Role of H₂SO₄,small_chapter,1 question(s)
+,chemistry,Sulfonation of Phenol — Kinetic vs Thermodynamic Control,small_chapter,1 question(s)
+,chemistry,Dehydration with Carbocation Rearrangement,small_chapter,1 question(s)
+,chemistry,Conversion of Tertiary Alcohol to Alkyl Halide — Mechanism,small_chapter,1 question(s)
+,chemistry,Fries Rearrangement,small_chapter,1 question(s)
+,chemistry,Iodoform Test — Structural Requirement,small_chapter,1 question(s)
+,chemistry,Acidity — Phenol vs Cyclohexanol (Resonance Analysis),small_chapter,1 question(s)
+,chemistry,Kolbe Reaction — Mechanism and Regioselectivity,small_chapter,1 question(s)
+,chemistry,Periodic Acid Cleavage of Vicinal Diols,small_chapter,1 question(s)
+,physics,Ohm's Law — Basic,small_chapter,1 question(s)
+,physics,Resistivity,small_chapter,1 question(s)
+,physics,Power in Circuits,small_chapter,1 question(s)
+,physics,Cells in Series,small_chapter,1 question(s)
+,physics,Kirchhoff's Laws — Simple Loop,small_chapter,1 question(s)
+,physics,Wheatstone Bridge — Balance Condition,small_chapter,1 question(s)
+,physics,Internal Resistance from Terminal Voltage,small_chapter,1 question(s)
+,physics,Resistors in Parallel,small_chapter,1 question(s)
+,physics,Potentiometer — Comparing EMFs,small_chapter,1 question(s)
+,physics,Heating Effect — Energy Dissipated,small_chapter,1 question(s)
+,physics,Kirchhoff's Laws — Two-loop Network,small_chapter,1 question(s)
+,physics,Meter Bridge — Unknown Resistance,small_chapter,1 question(s)
+,physics,Cells in Parallel — Equivalent EMF,small_chapter,1 question(s)
+,physics,Colour Code — Resistor Value,small_chapter,1 question(s)
+,physics,Power — Maximum Transfer,small_chapter,1 question(s)
+,physics,Potentiometer — Internal Resistance,small_chapter,1 question(s)
+,physics,Drift Velocity,small_chapter,1 question(s)
+,physics,Kirchhoff's Laws — Complex Network,small_chapter,1 question(s)
+,physics,Wheatstone Bridge — Unbalanced (Galvanometer Current),small_chapter,1 question(s)
+,physics,Potentiometer — Sensitivity and Comparison,small_chapter,1 question(s)
+,physics,Complex Resistor Network — Infinite Ladder,small_chapter,1 question(s)
+,physics,Wheatstone Bridge — Sensitivity and Error,small_chapter,1 question(s)
+,physics,Temperature Effect on Resistance,small_chapter,1 question(s)
+,physics,Star-Delta Transformation,small_chapter,1 question(s)
+,physics,Kirchhoff's Laws — Three EMFs Network,small_chapter,1 question(s)
+,physics,Magnetic Force on Moving Charge,small_chapter,1 question(s)
+,physics,Magnetic Field due to Straight Wire,small_chapter,1 question(s)
+,physics,Force on Current-Carrying Conductor,small_chapter,1 question(s)
+,physics,Magnetic Field at Centre of Circular Loop,small_chapter,1 question(s)
+,physics,Radius of Circular Motion of Charged Particle,small_chapter,1 question(s)
+,physics,Force Between Two Parallel Current-Carrying Wires,small_chapter,1 question(s)
+,physics,Torque on Current Loop in Uniform Field,small_chapter,1 question(s)
+,physics,Biot-Savart Law — Field at Centre of Arc,small_chapter,1 question(s)
+,physics,Ampere's Circuital Law — Solenoid,small_chapter,1 question(s)
+,physics,Cyclotron — Frequency and Radius,small_chapter,1 question(s)
+,physics,Magnetic Moment of Current Loop,small_chapter,1 question(s)
+,physics,Lorentz Force — Velocity Selector,small_chapter,1 question(s)
+,physics,Ampere's Law — Thick Wire (Inside),small_chapter,1 question(s)
+,physics,Moving Galvanometer — Conversion to Ammeter,small_chapter,1 question(s)
+,physics,Biot-Savart Law — Field on Axis of Circular Loop,small_chapter,1 question(s)
+,physics,Galvanometer — Conversion to Voltmeter,small_chapter,1 question(s)
+,physics,Toroid — Magnetic Field,small_chapter,1 question(s)
+,physics,Biot-Savart Law — Field due to Finite Wire,small_chapter,1 question(s)
+,physics,Cyclotron — Maximum Energy,small_chapter,1 question(s)
+,physics,Force on Current Loop — Non-uniform Field,small_chapter,1 question(s)
+,physics,Motion of Charged Particle — Helical Path,small_chapter,1 question(s)
+,physics,Magnetic Field — Square Loop at Centre,small_chapter,1 question(s)
+,physics,Torque and Potential Energy — Current Loop in Field,small_chapter,1 question(s)
+,physics,Biot-Savart — Circular Loop + Straight Wire Combination,small_chapter,1 question(s)
+,physics,Moving Charges — Mass Spectrometer,small_chapter,1 question(s)
+,physics,Faraday's Law,small_chapter,1 question(s)
+,physics,Lenz's Law,small_chapter,1 question(s)
+,physics,Self-Inductance,small_chapter,1 question(s)
+,physics,Energy Stored in Inductor,small_chapter,1 question(s)
+,physics,Motional EMF — Rod on Rails,small_chapter,1 question(s)
+,physics,Motional EMF — Braking Force,small_chapter,1 question(s)
+,physics,LR Circuit — Time Constant,small_chapter,1 question(s)
+,physics,Mutual Inductance,small_chapter,1 question(s)
+,physics,EMF in Rotating Coil,small_chapter,1 question(s)
+,physics,Transformer Principle,small_chapter,1 question(s)
+,physics,LR Circuit — Current Decay,small_chapter,1 question(s)
+,physics,Eddy Currents,small_chapter,1 question(s)
+,physics,Motional EMF — Rotating Rod,small_chapter,1 question(s)
+,physics,Self-Inductance of Solenoid,small_chapter,1 question(s)
+,physics,Back-EMF in DC Motor,small_chapter,1 question(s)
+,physics,Transformer — Current Ratio,small_chapter,1 question(s)
+,physics,LR Circuit — Energy Dissipated After Switch-Off,small_chapter,1 question(s)
+,physics,EMF from Time-Varying Field,small_chapter,1 question(s)
+,physics,Coefficient of Coupling,small_chapter,1 question(s)
+,physics,Motional EMF — Power Dissipated,small_chapter,1 question(s)
+,physics,LR Circuit — Time to Reach Fractional Current,small_chapter,1 question(s)
+,physics,Inductance and Energy — Toroid,small_chapter,1 question(s)
+,physics,Transformer — Efficiency,small_chapter,1 question(s)
+,physics,Series Inductors with Mutual Coupling,small_chapter,1 question(s)
+,physics,EMF — Loop Moving Near Current-Carrying Wire,small_chapter,1 question(s)
+,physics,RMS Values,small_chapter,1 question(s)
+,physics,Purely Resistive Circuit,small_chapter,1 question(s)
+,physics,Inductive Reactance,small_chapter,1 question(s)
+,physics,Capacitive Reactance,small_chapter,1 question(s)
+,physics,Series LCR — Impedance,small_chapter,1 question(s)
+,physics,LCR Resonance — Frequency,small_chapter,1 question(s)
+,physics,Power Factor,small_chapter,1 question(s)
+,physics,Power Dissipation in LCR,small_chapter,1 question(s)
+,physics,LCR Resonance — Properties,small_chapter,1 question(s)
+,physics,Quality Factor,small_chapter,1 question(s)
+,physics,Wattless Current,small_chapter,1 question(s)
+,physics,Transformer — Power Transmission,small_chapter,1 question(s)
+,physics,Phase Angle — RL Circuit,small_chapter,1 question(s)
+,physics,LC Oscillations — Frequency,small_chapter,1 question(s)
+,physics,Voltage Magnification at Resonance,small_chapter,1 question(s)
+,physics,Phase Angle — RC Circuit,small_chapter,1 question(s)
+,physics,LC Oscillations — Peak Current,small_chapter,1 question(s)
+,physics,LCR — Bandwidth and Q Factor,small_chapter,1 question(s)
+,physics,Power — Active and Reactive Components,small_chapter,1 question(s)
+,physics,LC Oscillations — Charge as Function of Time,small_chapter,1 question(s)
+,physics,Transformer — Core and Copper Losses,small_chapter,1 question(s)
+,physics,Series vs Parallel Resonance,small_chapter,1 question(s)
+,physics,LCR — Half-Power Frequencies,small_chapter,1 question(s)
+,physics,AC Generator — EMF and Flux,small_chapter,1 question(s)
+,physics,LCR — Impedance Phasor Analysis,small_chapter,1 question(s)
+,physics,Photoelectric Effect – Work Function,small_chapter,1 question(s)
+,physics,Bohr Model – Ground State Radius,small_chapter,1 question(s)
+,physics,de Broglie Wavelength,small_chapter,1 question(s)
+,physics,Bohr Model – Energy Levels,small_chapter,1 question(s)
+,physics,Photoelectric Effect – Stopping Potential,small_chapter,1 question(s)
+,physics,Photoelectric Effect – Maximum KE,small_chapter,1 question(s)
+,physics,Bohr Model – Spectral Series,small_chapter,1 question(s)
+,physics,Bohr Model – Orbital Velocity,small_chapter,1 question(s)
+,physics,de Broglie Wavelength – Thermal Neutron,small_chapter,1 question(s)
+,physics,Bohr Model – Number of Lines,small_chapter,1 question(s)
+,physics,Photoelectric Effect – Two Frequencies,small_chapter,1 question(s)
+,physics,X-rays – Moseley's Law,small_chapter,1 question(s)
+,physics,Compton Effect,small_chapter,1 question(s)
+,physics,Bohr Model – Hydrogen-like Ions,small_chapter,1 question(s)
+,physics,de Broglie – Bohr Orbit Condition,small_chapter,1 question(s)
+,physics,Photoelectric Effect – Saturation Current,small_chapter,1 question(s)
+,physics,Bohr Model – Transition Wavelength (Hard),small_chapter,1 question(s)
+,physics,Compton Effect – Recoil Electron KE,small_chapter,1 question(s)
+,physics,Photoelectric Effect – Threshold and Stopping Potential,small_chapter,1 question(s)
+,physics,X-rays – Cut-off Wavelength,small_chapter,1 question(s)
+,physics,Bohr Model – Ionisation Energy of Li²⁺,small_chapter,1 question(s)
+,physics,de Broglie – Relativistic Electron,small_chapter,1 question(s)
+,physics,Bohr Model – Hydrogen Series Identification,small_chapter,1 question(s)
+,physics,Photoelectric Effect – Photo Current vs Voltage,small_chapter,1 question(s)
+,physics,Compton Wavelength Shift – General Angle,small_chapter,1 question(s)
+,physics,Nuclear Composition,small_chapter,1 question(s)
+,physics,Radioactive Decay – Half-Life,small_chapter,1 question(s)
+,physics,Binding Energy – Mass Defect,small_chapter,1 question(s)
+,physics,Alpha Decay – Product Identification,small_chapter,1 question(s)
+,physics,Radioactive Decay – Activity,small_chapter,1 question(s)
+,physics,Binding Energy Per Nucleon,small_chapter,1 question(s)
+,physics,Radioactive Dating,small_chapter,1 question(s)
+,physics,Beta Decay – Neutrino,small_chapter,1 question(s)
+,physics,Nuclear Radius,small_chapter,1 question(s)
+,physics,Q-value – Alpha Decay,small_chapter,1 question(s)
+,physics,Activity After n Half-Lives,small_chapter,1 question(s)
+,physics,Nuclear Fission – Energy Released,small_chapter,1 question(s)
+,physics,Decay Constant and Mean Lifetime,small_chapter,1 question(s)
+,physics,Nuclear Reactor – Moderator,small_chapter,1 question(s)
+,physics,Mass Defect – Helium-4,small_chapter,1 question(s)
+,physics,Radioactive Decay – N–t Relation,small_chapter,1 question(s)
+,physics,Q-value – Beta Decay,small_chapter,1 question(s)
+,physics,Binding Energy Per Nucleon – Fusion,small_chapter,1 question(s)
+,physics,Radioactive Decay – Two Isotopes,small_chapter,1 question(s)
+,physics,Nuclear Fission – Chain Reaction Criticality,small_chapter,1 question(s)
+,physics,Radioactive Decay – Successive Decays,small_chapter,1 question(s)
+,physics,Mass Defect – Binding Energy of ¹⁶O,small_chapter,1 question(s)
+,physics,Age of Sample – C-14 Dating,small_chapter,1 question(s)
+,physics,Nuclear Fusion – Threshold Temperature,small_chapter,1 question(s)
+,physics,Q-value – Complex Nuclear Reaction,small_chapter,1 question(s)
+,physics,Newton's Law of Gravitation,small_chapter,1 question(s)
+,physics,Variation of g with Altitude,small_chapter,1 question(s)
+,physics,Kepler's Third Law,small_chapter,1 question(s)
+,physics,Orbital Velocity,small_chapter,1 question(s)
+,physics,Escape Velocity,small_chapter,1 question(s)
+,physics,Gravitational Potential,small_chapter,1 question(s)
+,physics,Variation of g with Depth,small_chapter,1 question(s)
+,physics,Satellite Orbital Period,small_chapter,1 question(s)
+,physics,Total Energy of Satellite,small_chapter,1 question(s)
+,physics,Gravitational Field from Multiple Masses,small_chapter,1 question(s)
+,physics,Gravitational PE Change,small_chapter,1 question(s)
+,physics,Geostationary Satellite,small_chapter,1 question(s)
+,physics,Variation of g with Latitude,small_chapter,1 question(s)
+,physics,Escape vs Orbital Velocity,small_chapter,1 question(s)
+,physics,Satellite Orbit Transfer Energy,small_chapter,1 question(s)
+,physics,Satellite Energy Ratios,small_chapter,1 question(s)
+,physics,Binary Star System,small_chapter,1 question(s)
+,physics,Gravitational Field Inside a Shell,small_chapter,1 question(s)
+,physics,SHM Through Earth Tunnel,small_chapter,1 question(s)
+,physics,Escape from Orbit,small_chapter,1 question(s)
+,physics,Gravitational Neutral Point,small_chapter,1 question(s)
+,physics,Hohmann Transfer Orbit,small_chapter,1 question(s)
+,physics,Gravitational PE of a System,small_chapter,1 question(s)
+,physics,Binding Energy of Satellite,small_chapter,1 question(s)
+,physics,Kepler's Second Law,small_chapter,1 question(s)
+,physics,Pressure in Fluids,small_chapter,1 question(s)
+,physics,Pascal's Law,small_chapter,1 question(s)
+,physics,Archimedes' Principle,small_chapter,1 question(s)
+,physics,Equation of Continuity,small_chapter,1 question(s)
+,physics,Bernoulli's Theorem,small_chapter,1 question(s)
+,physics,Buoyancy – Floating Bodies,small_chapter,1 question(s)
+,physics,Torricelli's Theorem,small_chapter,1 question(s)
+,physics,Capillarity,small_chapter,1 question(s)
+,physics,Terminal Velocity,small_chapter,1 question(s)
+,physics,Stokes' Law,small_chapter,1 question(s)
+,physics,Excess Pressure – Surface Tension,small_chapter,1 question(s)
+,physics,Bernoulli – Venturimeter,small_chapter,1 question(s)
+,physics,Buoyancy – Two Immiscible Liquids,small_chapter,1 question(s)
+,physics,Surface Tension – Work Done,small_chapter,1 question(s)
+,physics,Capillarity – Contact Angle,small_chapter,1 question(s)
+,physics,Poiseuille's Equation,small_chapter,1 question(s)
+,physics,Hydraulic Lift,small_chapter,1 question(s)
+,physics,Bernoulli – Aerodynamic Lift,small_chapter,1 question(s)
+,physics,Poiseuille – Series Connection,small_chapter,1 question(s)
+,physics,Capillarity – Inclined Tube,small_chapter,1 question(s)
+,physics,Venturimeter – Flow Rate,small_chapter,1 question(s)
+,physics,Buoyancy – Two-Liquid Interface,small_chapter,1 question(s)
+,physics,Surface Tension – Drop Splitting,small_chapter,1 question(s)
+,physics,Stokes' Law – Terminal Velocity Ratio,small_chapter,1 question(s)
+,physics,Bernoulli – Siphon,small_chapter,1 question(s)
+,physics,First Law / Internal Energy,small_chapter,1 question(s)
+,physics,Isothermal Process,small_chapter,1 question(s)
+,physics,Heat Engine Efficiency,small_chapter,1 question(s)
+,physics,Isochoric Process,small_chapter,1 question(s)
+,physics,Isothermal Work,small_chapter,1 question(s)
+,physics,Carnot Cycle,small_chapter,1 question(s)
+,physics,Adiabatic Process,small_chapter,1 question(s)
+,physics,γ = Cₚ/Cᵥ,small_chapter,1 question(s)
+,physics,PV Diagram / Cycle Work,small_chapter,1 question(s)
+,physics,Cyclic Process / Internal Energy,small_chapter,1 question(s)
+,physics,Isobaric Heat,small_chapter,1 question(s)
+,physics,Second Law / Entropy,small_chapter,1 question(s)
+,physics,Carnot Refrigerator / COP,small_chapter,1 question(s)
+,physics,Adiabatic Work,small_chapter,1 question(s)
+,physics,First Law Application,small_chapter,1 question(s)
+,physics,Zeroth Law,small_chapter,1 question(s)
+,physics,Efficiency Limit,small_chapter,1 question(s)
+,physics,Entropy Change (Isochoric),small_chapter,1 question(s)
+,physics,Rectangular Cycle Efficiency,small_chapter,1 question(s)
+,physics,Adiabatic Final Pressure,small_chapter,1 question(s)
+,physics,Entropy / Mixing,small_chapter,1 question(s)
+,physics,Actual vs Carnot Efficiency,small_chapter,1 question(s)
+,physics,Two-Stage Carnot / Optimal T,small_chapter,1 question(s)
+,physics,PV Cycle Net Work,small_chapter,1 question(s)
+,physics,Clausius Equality,small_chapter,1 question(s)
+,physics,RMS Speed Formula,small_chapter,1 question(s)
+,physics,Average KE per Molecule,small_chapter,1 question(s)
+,physics,Degrees of Freedom,small_chapter,1 question(s)
+,physics,Pressure Formula,small_chapter,1 question(s)
+,physics,RMS Speed Calculation,small_chapter,1 question(s)
+,physics,Comparing RMS Speeds,small_chapter,1 question(s)
+,physics,Total KE of Gas,small_chapter,1 question(s)
+,physics,Cᵥ from Equipartition,small_chapter,1 question(s)
+,physics,Mean Free Path Formula,small_chapter,1 question(s)
+,physics,Speed Ordering,small_chapter,1 question(s)
+,physics,Translational KE Fraction,small_chapter,1 question(s)
+,physics,Van der Waals Equation,small_chapter,1 question(s)
+,physics,Pressure and KE Relation,small_chapter,1 question(s)
+,physics,Average Speed Calculation,small_chapter,1 question(s)
+,physics,Speed Ratios,small_chapter,1 question(s)
+,physics,Polyatomic DOF,small_chapter,1 question(s)
+,physics,RMS Speed & Temperature,small_chapter,1 question(s)
+,physics,γ of Gas Mixture,small_chapter,1 question(s)
+,physics,"Pressure from N, m, v_rms",small_chapter,1 question(s)
+,physics,Mean Free Path vs Pressure,small_chapter,1 question(s)
+,physics,Boyle Temperature,small_chapter,1 question(s)
+,physics,Graham's Law / Effusion,small_chapter,1 question(s)
+,physics,Compression: λ and z,small_chapter,1 question(s)
+,physics,Translational KE at STP,small_chapter,1 question(s)
+,physics,High-T Vibrational DOF,small_chapter,1 question(s)
+,biology,Locomotion & Movement,small_chapter,4 question(s)

@@ -1,0 +1,238 @@
+'use strict';
+/** Express app factory. server.js wires real deps; tests wire fakes. */
+const crypto = require('crypto');
+const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
+const rateLimit = require('express-rate-limit');
+const P = require('./lib/plans');
+const { createBilling, HttpError } = require('./lib/billing');
+const { createUsage, cleanChat } = require('./lib/usage');
+const { createConsent } = require('./lib/consent');
+const { createDetails } = require('./lib/details');
+const { createParentReport } = require('./lib/parentreport');
+const { createAdmin } = require('./lib/admin');
+
+function safeEqual(a, b) {
+  const A = Buffer.from(String(a)), B = Buffer.from(String(b));
+  return A.length === B.length && crypto.timingSafeEqual(A, B);
+}
+
+/** v7.6: never write tokens, emails, phone numbers or long ids to logs (client reports are untrusted text). */
+function scrubLog(v) {
+  return String(v)
+    .replace(/eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]*/g, '[token]')
+    .replace(/([?&](auth|token|key|code|t|access_token|id_token)=)[^&\s#]+/gi, '$1[x]')
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email]')
+    .replace(/\+?\d[\d\s-]{8,}\d/g, '[number]')
+    .replace(/\b[A-Za-z0-9_-]{32,}\b/g, '[id]');
+}
+
+function createApp(deps) {
+  const {
+    db, auth, rzp, config, now = () => Date.now(), log = console,
+    env: {
+      ALLOWED_ORIGINS = '', RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
+      GROQ_API_KEY, AI_MODEL = 'llama-3.3-70b-versatile', PUBLIC_SITE_URL = ''
+    } = {},
+    fetchImpl = (...a) => fetch(...a)
+  } = deps;
+  const billing = createBilling({ db, rzp, config, now, log });
+  const usage = createUsage({ db, config, now });
+  const consent = createConsent({ db, now, publicSiteUrl: PUBLIC_SITE_URL });
+  const details = createDetails({ db, now });
+  const parentReport = createParentReport({ db, config, now, publicSiteUrl: PUBLIC_SITE_URL });
+  const adminSvc = createAdmin({ db, config, now });
+  const DETAILS_NEEDED = { status: 428, error: 'Fill in student details before buying', code: 'details_required' };
+  const send = (res, r) => (r && r.status ? res.status(r.status).json({ error: r.error }) : res.json(r));
+
+  const app = express();
+  app.set('trust proxy', 1);
+  app.use(helmet());
+  const origins = ALLOWED_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean);
+  app.use(cors({
+    origin: (origin, cb) => cb(null, !origin || origins.includes(origin)),
+    methods: ['POST', 'GET'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+  }));
+
+  const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+  // Webhook needs the raw body for its signature – register BEFORE express.json().
+  app.post('/razorpay-webhook', express.raw({ type: 'application/json', limit: '100kb' }), wrap(async (req, res) => {
+    if (!RAZORPAY_WEBHOOK_SECRET) return res.status(503).end();
+    const expected = crypto.createHmac('sha256', RAZORPAY_WEBHOOK_SECRET).update(req.body).digest('hex');
+    if (!safeEqual(req.get('x-razorpay-signature') || '', expected)) return res.status(400).end();
+    const r = await billing.handleWebhook(JSON.parse(req.body.toString('utf8')));
+    res.json({ ok: true, result: r.result });
+  }));
+
+  app.use(express.json({ limit: '32kb' }));
+  app.use(rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false }));
+
+  const requireUser = wrap(async (req, res, next) => {
+    const m = /^Bearer (.+)$/.exec(req.get('authorization') || '');
+    if (!m) return res.status(401).json({ error: 'Sign in required' });
+    try { req.user = await auth.verifyIdToken(m[1], true); }
+    catch (e) { return res.status(401).json({ error: 'Session expired. Sign in again.' }); }
+    next();
+  });
+
+  const body = (req) => ({
+    planId: String((req.body || {}).planId || '').toLowerCase(),
+    term: String((req.body || {}).term || 'monthly').toLowerCase()
+  });
+
+  app.get('/health', (req, res) => res.json({ ok: true }));
+
+  // Client error reports: no auth, no personal data, tight rate limit.
+  app.post('/log', rateLimit({ windowMs: 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }), (req, res) => {
+    const b = req.body || {};
+    const clip = (v, n) => scrubLog(String(v == null ? '' : v).replace(/[\r\n]+/g, ' ')).slice(0, n);
+    log.error('[client]', clip(b.v, 10), clip(b.msg, 300), clip(b.src, 120) + ':' + (parseInt(b.line, 10) || 0), clip(b.ua, 60));
+    res.status(204).end();
+  });
+
+  app.get('/plans', (req, res) => {
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json(P.publicConfig(config, now()));
+  });
+
+  app.post('/quote', requireUser, wrap(async (req, res) => {
+    const { planId, term } = body(req);
+    const q = await billing.quoteFor(req.user.uid, planId, term);
+    res.json({ amount: q.amount, listAmount: q.listAmount, credit: q.credit, kind: q.kind });
+  }));
+
+  app.post('/create-order', requireUser, wrap(async (req, res) => {
+    const { planId, term } = body(req);
+    if (!(await details.isComplete(req.user.uid))) return res.status(428).json(DETAILS_NEEDED);
+    const o = await billing.createOrder(req.user.uid, planId, term);
+    res.json({ ...o, keyId: RAZORPAY_KEY_ID });
+  }));
+
+  app.post('/verify-payment', requireUser, wrap(async (req, res) => {
+    const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: sig } = req.body || {};
+    if (!orderId || !paymentId || !sig) return res.status(400).json({ error: 'Missing fields' });
+    const expected = crypto.createHmac('sha256', RAZORPAY_KEY_SECRET).update(`${orderId}|${paymentId}`).digest('hex');
+    if (!safeEqual(expected, sig)) return res.status(400).json({ error: 'Signature mismatch' });
+    const r = await billing.verifyAndFulfill(req.user.uid, orderId, paymentId);
+    res.status(r.pending ? 202 : 200).json(r);
+  }));
+
+  app.post('/trial', requireUser, wrap(async (req, res) => {
+    res.json(await billing.startTrial(req.user.uid));
+  }));
+
+  app.post('/parent-link', requireUser, wrap(async (req, res) => {
+    const { planId, term } = body(req);
+    const d = await details.get(req.user.uid);
+    if (!(await details.isComplete(req.user.uid))) return res.status(428).json(DETAILS_NEEDED);
+    res.json(await billing.createParentLink(req.user.uid, planId, term, { name: d.parentName, mobile: d.parentMobile, email: d.parentEmail }));
+  }));
+
+  // ── Student details (asked once before the first purchase) ──
+  app.get('/profile/details', requireUser, wrap(async (req, res) => {
+    const age = (await db.ref(`users/${req.user.uid}/age`).get()).val();
+    res.json({ details: await details.get(req.user.uid), complete: await details.isComplete(req.user.uid), known: { email: req.user.email || '', dob: age ? age.dob : '' } });
+  }));
+  app.post('/profile/details', requireUser, wrap(async (req, res) => {
+    const r = await details.save(req.user.uid, req.body);
+    if (r.status) return res.status(r.status).json({ error: r.error, fields: r.fields });
+    res.json(r);
+  }));
+
+  // ── Parent progress link (read-only, no parent login) ──
+  app.get('/parent-report/status', requireUser, wrap(async (req, res) => res.json(await parentReport.status(req.user.uid))));
+  app.post('/parent-report/link', requireUser, wrap(async (req, res) => send(res, await parentReport.createLink(req.user.uid))));
+  app.post('/parent-report/revoke', requireUser, wrap(async (req, res) => res.json(await parentReport.revoke(req.user.uid))));
+  app.post('/parent-report/view', rateLimit({ windowMs: 15 * 60 * 1000, limit: 60 }), wrap(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    send(res, await parentReport.view((req.body || {}).token));
+  }));
+
+  // ── Owner admin (claim admin) = everything; partner (claim role:'partner') = counts only ──
+  const isAdmin = (req) => req.user && req.user.admin === true;
+  const isTeam = (req) => isAdmin(req) || (req.user && req.user.role === 'partner');
+  app.get('/admin/users', requireUser, wrap(async (req, res) => {
+    if (!isAdmin(req)) return res.status(403).json({ error: 'Admin only' });
+    res.set('Cache-Control', 'no-store'); res.json(await adminSvc.users());
+  }));
+  app.get('/admin/users.csv', requireUser, wrap(async (req, res) => {
+    if (!isAdmin(req)) return res.status(403).json({ error: 'Admin only' });
+    res.set({ 'Cache-Control': 'no-store', 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="jeeforge-students.csv"' });
+    res.send('\ufeff' + await adminSvc.csv());
+  }));
+  app.get('/admin/summary', requireUser, wrap(async (req, res) => {
+    if (!isTeam(req)) return res.status(403).json({ error: 'Team only' });
+    res.set('Cache-Control', 'no-store'); res.json(await adminSvc.summary());
+  }));
+
+  // Google Play requires full account deletion. Payment records are kept (tax law).
+  app.post('/delete-account', requireUser, wrap(async (req, res) => {
+    const uid = req.user.uid;
+    await db.ref().update({ [`users/${uid}`]: null, [`new_users/${uid}`]: null, [`usage/${uid}`]: null, [`ai_usage/${uid}`]: null, [`consents/${uid}`]: null });
+    await parentReport.revoke(uid);
+    await auth.deleteUser(uid);
+    res.json({ success: true });
+  }));
+
+  // ── Age gate + parental consent (DPDP) ──
+  app.get('/consent/status', requireUser, wrap(async (req, res) => res.json(await consent.status(req.user.uid))));
+  app.post('/profile/dob', requireUser, wrap(async (req, res) => send(res, await consent.setDob(req.user.uid, (req.body || {}).dob))));
+  app.post('/consent/request', requireUser, wrap(async (req, res) => send(res, await consent.request(req.user.uid, (req.body || {}).parentContact))));
+  app.post('/consent/confirm', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 }), wrap(async (req, res) => {
+    const b = req.body || {};
+    send(res, await consent.confirm(b.token, b.parentName, b.relation));
+  }));
+
+  // ── Usage limits (IST day / IST month), enforced here, not in the browser ──
+  app.get('/usage/today', requireUser, wrap(async (req, res) => {
+    res.json(await usage.today(req.user.uid));
+  }));
+
+  app.post('/usage/question', requireUser, wrap(async (req, res) => {
+    const { mode, questionId } = req.body || {};
+    const r = await usage.question(req.user.uid, String(mode || 'practice'), questionId);
+    if (r.status) return res.status(r.status).json({ error: r.error });
+    res.status(r.allowed ? 200 : 429).json(r);
+  }));
+
+  app.post('/usage/mock', requireUser, wrap(async (req, res) => {
+    const r = await usage.mock(req.user.uid);
+    res.status(r.allowed ? 200 : 429).json(r);
+  }));
+
+  // ── AI doubt solver: system prompt is set here; client roles limited to user/assistant ──
+  // v7.6: per-account burst limit on top of the daily quota (the global limiter is per IP; many students share school/mobile IPs).
+  const aiBurst = rateLimit({ windowMs: 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false,
+    keyGenerator: (req) => 'u:' + req.user.uid, message: { error: 'Too many doubts at once. Wait a minute.' } });
+  app.post('/ai/chat', requireUser, aiBurst, wrap(async (req, res) => {
+    if (!GROQ_API_KEY) return res.status(503).json({ error: 'AI not configured' });
+    const cs = await consent.status(req.user.uid);
+    if (!cs.allowed) return res.status(451).json({ error: cs.dobSet ? 'A parent needs to approve AI use first.' : 'Add your date of birth first.', consent: cs });
+    const messages = cleanChat((req.body || {}).messages);
+    if (!messages) return res.status(400).json({ error: 'Send your doubt as the last message' });
+    const q = await usage.aiDoubt(req.user.uid);
+    if (!q.allowed) return res.status(429).json({ error: 'Daily AI doubt limit reached', plan: q.plan, remaining: 0 });
+    const r = await fetchImpl('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${GROQ_API_KEY}` },
+      body: JSON.stringify({ model: AI_MODEL, messages, max_tokens: 800, temperature: 0.3 })
+    });
+    if (!r.ok) { await usage.aiRefund(req.user.uid); throw new HttpError(502, 'AI provider error'); }
+    const j = await r.json();
+    res.json({ answer: (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '', remaining: q.remaining });
+  }));
+
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    if (err instanceof HttpError) return res.status(err.status).json({ error: err.message });
+    log.error(err);
+    res.status(500).json({ error: 'Server error' });
+  });
+
+  return app;
+}
+
+module.exports = { scrubLog, createApp };

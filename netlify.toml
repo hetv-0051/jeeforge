@@ -1,0 +1,73 @@
+[build]
+  # v7.6: publish only the public site (dist/), never the repo root — the root also holds backend/, tools/, android/, docs.
+  command = "node tools/build_site.js"
+  publish = "dist"
+  edge_functions = "netlify/edge-functions"   # gate/ = premium PYQ gate (needs env var JF_GATE_SECRET)
+
+# Same-origin Firebase Auth handler — required for Google sign-in inside the Android app.
+# Firebase project: jeeforge-v-8bf02 (change both lines if you move projects).
+[[redirects]]
+  from = "/__/auth/*"
+  to = "https://jeeforge-v-8bf02.firebaseapp.com/__/auth/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/__/firebase/*"
+  to = "https://jeeforge-v-8bf02.firebaseapp.com/__/firebase/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/.well-known/assetlinks.json"
+  [headers.values]
+    Content-Type = "application/json"
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/app.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/questions.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/styles.css"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Every response (incl. the proxied /__/auth/* pages, which must stay frameable by our own origin).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(self \"https://checkout.razorpay.com\" \"https://api.razorpay.com\"), usb=(), interest-cohort=()"
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+    X-Frame-Options = "SAMEORIGIN"
+
+# Our own pages: strict CSP (no inline scripts), never framed. Not applied to /__/auth/* (Firebase's own pages).
+# Keep in sync with the <meta> CSP in index.html. tools/e2e_csp.js reads this value.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://checkout.razorpay.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://jeeforge-v-8bf02-default-rtdb.asia-southeast1.firebasedatabase.app wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.jeeforge.example https://lumberjack.razorpay.com; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://jeeforge-v-8bf02.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"

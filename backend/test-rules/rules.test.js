@@ -1,0 +1,102 @@
+/* Realtime Database rules tests (Firebase emulator).
+   Run: cd backend && npm run test:rules   (needs Java + firebase-tools; starts the emulator itself) */
+const test = require('node:test');
+const assert = require('node:assert');
+
+const HOST = 'http://' + (process.env.FIREBASE_DATABASE_EMULATOR_HOST || '127.0.0.1:9000');
+const PROJECT = 'demo-jeeforge';
+const NS = PROJECT + '-default-rtdb';   // emulators:exec loads database.rules.json for this namespace
+
+// The emulator accepts unsigned JWTs, so tests can act as any uid.
+function tok(uid, claims) {
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  return b64({ alg: 'none', typ: 'JWT' }) + '.' + b64(Object.assign({
+    iss: 'https://securetoken.google.com/' + PROJECT, aud: PROJECT, iat: now, exp: now + 3600, auth_time: now,
+    sub: uid, user_id: uid, firebase: { sign_in_provider: 'password', identities: {} }
+  }, claims || {})) + '.';
+}
+async function req(method, path, body, uid) {
+  const q = new URLSearchParams({ ns: NS });
+  if (uid) q.set('auth', tok(uid));
+  const opts = { method, headers: uid === 'owner' ? { Authorization: 'Bearer owner' } : {} };
+  if (uid === 'owner') q.delete('auth');
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const r = await fetch(HOST + '/' + path + '.json?' + q, opts);
+  return { status: r.status, body: await r.json().catch(() => null) };
+}
+const TS = { '.sv': 'timestamp' };
+const ok = (r) => assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+const denied = (r) => assert.ok(r.status === 401 || r.status === 403, 'expected denied, got ' + r.status + ' ' + JSON.stringify(r.body));
+
+test.beforeEach(async () => { ok(await req('PUT', '', null, 'owner')); });
+
+test('exam: owner can create once with changes 0', async () => {
+  ok(await req('PUT', 'users/u1/exam', { exam: 'JEE_MAIN', changes: 0, setAt: TS }, 'u1'));
+  const r = await req('GET', 'users/u1/exam', undefined, 'u1');
+  ok(r); assert.strictEqual(r.body.exam, 'JEE_MAIN'); assert.strictEqual(r.body.changes, 0);
+});
+
+test('exam: cannot write another user\'s record, or without auth', async () => {
+  denied(await req('PUT', 'users/u2/exam', { exam: 'NEET', changes: 0, setAt: TS }, 'u1'));
+  denied(await req('PUT', 'users/u1/exam', { exam: 'NEET', changes: 0, setAt: TS }));
+});
+
+test('exam: other users cannot read it', async () => {
+  ok(await req('PUT', 'users/u1/exam', { exam: 'NEET', changes: 0, setAt: TS }, 'u1'));
+  denied(await req('GET', 'users/u1/exam', undefined, 'u2'));
+});
+
+test('exam: bad values are rejected', async () => {
+  denied(await req('PUT', 'users/u1/exam', { exam: 'GUJCET', changes: 0, setAt: TS }, 'u1'));
+  denied(await req('PUT', 'users/u1/exam', { exam: 'JEE_MAIN', changes: 2, setAt: TS }, 'u1'));
+  denied(await req('PUT', 'users/u1/exam', { exam: 'JEE_MAIN', changes: -1, setAt: TS }, 'u1'));
+  denied(await req('PUT', 'users/u1/exam', { exam: 'JEE_MAIN', changes: '0', setAt: TS }, 'u1'));
+  denied(await req('PUT', 'users/u1/exam', { exam: 'JEE_MAIN', changes: 0 }, 'u1'));
+  denied(await req('PUT', 'users/u1/exam', { exam: 'JEE_MAIN', changes: 0, setAt: TS, plan: 'max' }, 'u1'));
+  denied(await req('PUT', 'users/u1/exam', { exam: 'JEE_MAIN', changes: 0, setAt: Date.now() + 86400000 }, 'u1'));
+});
+
+test('exam: exactly one change, 0 -> 1', async () => {
+  ok(await req('PUT', 'users/u1/exam', { exam: 'JEE_MAIN', changes: 0, setAt: TS }, 'u1'));
+  denied(await req('PUT', 'users/u1/exam', { exam: 'JEE_ADV', changes: 0, setAt: TS }, 'u1'));   // must count the change
+  ok(await req('PUT', 'users/u1/exam', { exam: 'JEE_ADV', changes: 1, setAt: TS }, 'u1'));
+  denied(await req('PUT', 'users/u1/exam', { exam: 'NEET', changes: 1, setAt: TS }, 'u1'));      // no second change
+  denied(await req('PUT', 'users/u1/exam', { exam: 'NEET', changes: 0, setAt: TS }, 'u1'));      // no reset
+  denied(await req('PUT', 'users/u1/exam/exam', 'NEET', 'u1'));                                  // no child-path sneak
+  denied(await req('PATCH', 'users/u1', { exam: { exam: 'NEET', changes: 1, setAt: TS } }, 'u1'));
+  denied(await req('PATCH', 'users/u1', { 'exam/exam': 'NEET' }, 'u1'));
+  const r = await req('GET', 'users/u1/exam', undefined, 'u1');
+  assert.strictEqual(r.body.exam, 'JEE_ADV'); assert.strictEqual(r.body.changes, 1);
+});
+
+test('exam: child-path write cannot change the exam while changes stays 0', async () => {
+  ok(await req('PUT', 'users/u1/exam', { exam: 'JEE_MAIN', changes: 0, setAt: TS }, 'u1'));
+  denied(await req('PUT', 'users/u1/exam/exam', 'NEET', 'u1'));
+  denied(await req('PATCH', 'users/u1/exam', { exam: 'NEET' }, 'u1'));
+});
+
+test('exam: cannot be deleted by the user', async () => {
+  ok(await req('PUT', 'users/u1/exam', { exam: 'JEE_MAIN', changes: 0, setAt: TS }, 'u1'));
+  denied(await req('DELETE', 'users/u1/exam', undefined, 'u1'));
+  denied(await req('PUT', 'users/u1/exam', null, 'u1'));
+});
+
+test('exam: pre-v7.6 account with a used correction is created already locked', async () => {
+  ok(await req('PUT', 'users/u1/exam', { exam: 'NEET', changes: 1, setAt: TS }, 'u1'));
+  denied(await req('PUT', 'users/u1/exam', { exam: 'JEE_MAIN', changes: 1, setAt: TS }, 'u1'));
+});
+
+test('plan / details / usage stay server-only', async () => {
+  denied(await req('PUT', 'users/u1/plan', { plan: 'max', planExpiresAt: 9e15 }, 'u1'));
+  denied(await req('PATCH', 'users/u1', { plan: { plan: 'max' } }, 'u1'));
+  denied(await req('PUT', 'users/u1/details', { x: 1 }, 'u1'));
+  denied(await req('PUT', 'usage/u1', { q: 0 }, 'u1'));
+  denied(await req('PUT', 'payments/p1', { ok: true }, 'u1'));
+});
+
+test('profile: owner can write valid profile, email must match token', async () => {
+  ok(await req('PATCH', 'users/u1/profile', { name: 'A', lastLoginAt: Date.now() - 1000 }, 'u1'));
+  denied(await req('PATCH', 'users/u1/profile', { name: 'A', lastLoginAt: Date.now() - 1000, email: 'x@y.z' }, 'u1'));
+  denied(await req('PATCH', 'users/u1/profile', { name: 'A', lastLoginAt: Date.now() - 1000, isAdmin: true }, 'u1'));
+});

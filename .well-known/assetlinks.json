@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.jeeforge.app",
+      "sha256_cert_fingerprints": [
+        "7F:67:64:51:01:EB:6C:F6:05:BE:EC:CC:A3:07:98:AE:40:B6:F5:6A:30:0E:E9:B4:D2:19:FD:06:E9:C0:52:D4"
+      ]
+    }
+  }
+]

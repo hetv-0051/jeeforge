@@ -1,0 +1,25 @@
+{
+  "name": "jeeforge-api",
+  "version": "6.0.0",
+  "private": true,
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "set-admin": "node scripts/set-admin.js",
+    "migrate:plus-to-basic": "node scripts/migrate-plus-to-basic.js",
+    "test:rules": "firebase emulators:exec --only database --project demo-jeeforge --config ../firebase.json \"node --test test-rules/*.test.js\""
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.4.1",
+    "firebase-admin": "^12.7.0",
+    "helmet": "^8.0.0",
+    "razorpay": "^2.9.5"
+  }
+}
