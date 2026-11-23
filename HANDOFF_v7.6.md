@@ -43,7 +43,7 @@ Older history: `HANDOFF_v7.5.2.md`, `HANDOFF_v7.0.md`, `PHASE11_NOTES.md`. Full 
 
 ## 4. Next phase
 - **A. Website redesign** — wait for the owner's design inspiration. Keep: strict CSP (no inline JS), `data-onclick`, store mode rules (§6 of HANDOFF_v7.5.2), the allowlist in `build_site.js`.
-- **B. Backend:** upgrade `firebase-admin` 12 → 14 (clears 8 moderate `npm audit` items), test against the emulator, deploy.
+- **B. Backend:** firebase-admin 14 done (v7.6.1, audit clean). Next: deploy it (step 9).
 - **C. Play phase 2 (when paid demand grows):** User Choice Billing (India) + Play Billing Library + backend verification of Play purchase tokens.
 - **D. Optional:** move `style-src` off `'unsafe-inline'`; server-side question/day counting already exists once the backend is live.
 

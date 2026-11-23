@@ -19,12 +19,14 @@ async function migrate(db, { dryRun = false, log = console } = {}) {
 }
 
 if (require.main === module) {
-  const admin = require('firebase-admin');
-  admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON)),
+  const { initializeApp, cert } = require('firebase-admin/app');
+const { getAuth } = require('firebase-admin/auth');
+const { getDatabase } = require('firebase-admin/database');
+  initializeApp({
+    credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON)),
     databaseURL: process.env.FIREBASE_DB_URL
   });
-  migrate(admin.database(), { dryRun: process.argv.includes('--dry-run') })
+  migrate(getDatabase(), { dryRun: process.argv.includes('--dry-run') })
     .then(() => process.exit(0))
     .catch((e) => { console.error(e.message); process.exit(1); });
 }
