@@ -54,7 +54,10 @@ const JF_CONFIG = {
   firebaseApiKey:   'AIzaSyDuUJ8r1yG5TO92JTJVR9ssbRHW-2bZSzU',
   // On your live site, auth runs through your own domain (Netlify proxies /__/auth/* to Firebase).
   // Required for Google sign-in inside the Android app (third-party cookies are blocked there).
-  firebaseAuthDomain: (location.protocol === 'https:' && !/firebaseapp\.com$|web\.app$/.test(location.hostname))
+  // Google sign-in uses Firebase's own handler (already registered with Google). To use this site's own
+  // /__/auth/handler instead, register https://<site>/__/auth/handler on OAuth client 886813888833-3mq3ir7q… and
+  // set JF_SAME_ORIGIN_AUTH = true.
+  firebaseAuthDomain: (typeof JF_SAME_ORIGIN_AUTH !== 'undefined' && JF_SAME_ORIGIN_AUTH && location.protocol === 'https:')
                         ? location.host : 'jeeforge-v-8bf02.firebaseapp.com',
   firebaseProjectId:  'jeeforge-v-8bf02',
   // Razorpay key id is now returned by the backend with each order.
