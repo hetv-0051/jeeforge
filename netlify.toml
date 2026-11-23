@@ -1,8 +1,21 @@
 [build]
   # v7.6: publish only the public site (dist/), never the repo root — the root also holds backend/, tools/, android/, docs.
-  command = "node tools/build_site.js"
+  # v7.6.1: also installs the backend so it can run as a Netlify Function (/v1/*).
+  command = "cd backend && npm ci --omit=dev --no-audit --no-fund && cd .. && node tools/build_site.js"
   publish = "dist"
   edge_functions = "netlify/edge-functions"   # gate/ = premium PYQ gate (needs env var JF_GATE_SECRET)
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  included_files = ["backend/plans.config.json"]
+
+# The API (backend/app.js) runs as the Netlify Function "api" at /v1/* (payments, quotas, AI, consent, admin).
+[[redirects]]
+  from = "/v1/*"
+  to = "/.netlify/functions/api/v1/:splat"
+  status = 200
+  force = true
 
 # Same-origin Firebase Auth handler — required for Google sign-in inside the Android app.
 # Firebase project: jeeforge-v-8bf02 (change both lines if you move projects).

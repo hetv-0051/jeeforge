@@ -14,7 +14,10 @@ Older history: `HANDOFF_v7.5.2.md`, `HANDOFF_v7.0.md`, `PHASE11_NOTES.md`. Full 
 - **New (v7.6):** no inline scripts or `onclick=` — use `data-onclick="fn('a')"` (runs via `jf-actions.js`). New public files must be added to `tools/build_site.js`. New premium files must be gated (`netlify/edge-functions/gate/core.mjs`). Vendor changes: `node tools/build_site.js --write-vendor-hashes`.
 - **Website design:** owner will send design inspiration. Do not redesign before that.
 
-## 1. State (v7.6)
+## 1. State (v7.6.1)
+- **Live:** jeeforge.netlify.app via GitHub `hetv-0051/jeeforge` (auto-deploy on push). Old vjeeforge project still shows a very old build — owner must pick the final address (A keep jeeforge / B rename to vjeeforge).
+- **Gate:** edge function runs on all paths (Netlify static paths are case-insensitive). Live check ALL OK.
+- **Backend:** firebase-admin 14 (audit clean); runs as Netlify Function `api` at `/v1` (`backend/netlify-handler.js`); client uses `location.origin + '/v1'`.
 - **Content:** unchanged: 14,362 questions = 4,323 practice + 10,039 verified PYQs (JEE Main 8,078 · JEE Advanced 808 · NEET 1,153), 116 papers (94 timed), 10,033 PYQ images.
 - **Files moved/split:** `practice_JEE.json` → `practice_MAIN.json` (public) + `practice_ADV.json` (gated). Advanced images `img/a20xx_*` → `img/adv/`. `tools/pyq/build_practice.py` writes the split files.
 - **Security (details in SECURITY_AND_DEPLOY.md):**
@@ -37,7 +40,7 @@ Older history: `HANDOFF_v7.5.2.md`, `HANDOFF_v7.0.md`, `PHASE11_NOTES.md`. Full 
 2. Netlify env var `JF_GATE_SECRET`; deploy with Git or `npx netlify-cli deploy --build --prod` (not drag-and-drop); run `check_live_gate.sh`.
 3. Google OAuth origin + redirect; Firebase authorized domain; email enumeration protection; remove unused providers.
 4. API key restrictions (referrer + Android SHA-1); App Check (reCAPTCHA Enterprise web, Play Integrity Android).
-5. Deploy `backend/` with real `.env`; set `JF_CONFIG.backendUrl` + CSP; Razorpay webhook; `set-admin.js`.
+5. Backend now runs as a Netlify Function at `/v1` (v7.6.1): add the keys in Netlify env vars (Functions scope), Razorpay webhook to `/v1/razorpay-webhook`, then `set-admin.js`.
 6. Play: build/sign AAB, add app-signing SHA-256 to `assetlinks.json`, Data safety (updated table in PLAY_STORE_LAUNCH.md), content rating, 13+ with parental consent, privacy + deletion URLs, internal testing → pre-launch report → Android 8–15 phones.
 7. Re-check Google Play Payments policy before release.
 

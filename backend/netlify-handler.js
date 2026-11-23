@@ -1,0 +1,59 @@
+'use strict';
+/** v7.6.1: the same Express API (app.js) running as a Netlify Function at /v1/* — no second hosting service.
+ *  Set these in Netlify → Environment variables (scope: Functions), marked secret:
+ *    RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, GROQ_API_KEY,
+ *    FIREBASE_SERVICE_ACCOUNT_JSON  (or FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY if the JSON is too long)
+ *  Optional: FIREBASE_DB_URL, AI_MODEL, PUBLIC_SITE_URL, ALLOWED_ORIGINS (default: this site's own URL). */
+const serverless = require('serverless-http');
+const express = require('express');
+const { createApp } = require('./app');
+const config = require('./plans.config.json');
+
+const DB_DEFAULT = 'https://jeeforge-v-8bf02-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+function envWithDefaults(env) {
+  const site = env.URL || env.PUBLIC_SITE_URL || '';
+  return Object.assign({}, env, {
+    FIREBASE_DB_URL: env.FIREBASE_DB_URL || DB_DEFAULT,
+    PUBLIC_SITE_URL: env.PUBLIC_SITE_URL || site,
+    ALLOWED_ORIGINS: env.ALLOWED_ORIGINS || [site, env.DEPLOY_PRIME_URL].filter(Boolean).join(',')
+  });
+}
+
+function makeHandler(deps) {
+  const api = createApp(deps);
+  const outer = express();
+  outer.set('trust proxy', 1);
+  outer.use('/v1', api);
+  outer.use('/.netlify/functions/api', api);
+  return serverless(outer);
+}
+
+let _handler = null;
+function realDeps() {
+  const env = envWithDefaults(process.env);
+  const missing = ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET'].filter((k) => !env[k]);
+  if (!env.FIREBASE_SERVICE_ACCOUNT_JSON && !(env.FIREBASE_CLIENT_EMAIL && env.FIREBASE_PRIVATE_KEY)) missing.push('FIREBASE_SERVICE_ACCOUNT_JSON');
+  if (missing.length) { const e = new Error('Missing env: ' + missing.join(', ')); e.missing = missing; throw e; }
+  const { initializeApp, cert, getApps } = require('firebase-admin/app');
+  const { getAuth } = require('firebase-admin/auth');
+  const { getDatabase } = require('firebase-admin/database');
+  const Razorpay = require('razorpay');
+  const sa = env.FIREBASE_SERVICE_ACCOUNT_JSON ? JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON)
+    : { projectId: 'jeeforge-v-8bf02', clientEmail: env.FIREBASE_CLIENT_EMAIL, privateKey: env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n') };
+  const app = getApps()[0] || initializeApp({ credential: cert(sa), databaseURL: env.FIREBASE_DB_URL });
+  return { db: getDatabase(app), auth: getAuth(app), rzp: new Razorpay({ key_id: env.RAZORPAY_KEY_ID, key_secret: env.RAZORPAY_KEY_SECRET }), config, env };
+}
+
+async function handler(event, context) {
+  if (!_handler) {
+    try { _handler = makeHandler(realDeps()); }
+    catch (e) {   // never print values, only which names are missing
+      console.error('[api] not configured:', e.missing ? e.missing.join(', ') : e.message);
+      return { statusCode: 503, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: JSON.stringify({ error: 'Backend not configured yet' }) };
+    }
+  }
+  return _handler(event, context);
+}
+
+module.exports = { handler, makeHandler, envWithDefaults };

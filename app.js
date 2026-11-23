@@ -58,7 +58,8 @@ const JF_CONFIG = {
                         ? location.host : 'jeeforge-v-8bf02.firebaseapp.com',
   firebaseProjectId:  'jeeforge-v-8bf02',
   // Razorpay key id is now returned by the backend with each order.
-  backendUrl:       'https://api.jeeforge.example', // ← your deployed backend (also update CSP connect-src)
+  // v7.6.1: the API runs on this same site as a Netlify Function at /v1 (tools' local test host keeps its mock API).
+  backendUrl:       (location.hostname === 'jeeforge.test' ? 'https://api.jeeforge.example' : location.origin + '/v1'),
   // Admins are granted via Firebase custom claim (backend/scripts/set-admin.js), not by username.
   appVersion:       '7.5.2',
   buildDate:        '2026-11-21'
