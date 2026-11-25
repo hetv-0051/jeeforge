@@ -58,7 +58,7 @@ Proposal and market check: `PRICING_PROPOSAL.md`. What is now in `backend/plans.
   `netlify.toml`, Android manifest / `DelegationService.java` / `build.gradle` / `twa-manifest.json`.
 
 ## 4. Tests
-`bash tools/run_all_tests.sh`: see the result in the commit message / chat (19 groups). Backend unit tests 77, DB rules 12.
+`bash tools/run_all_tests.sh`: **ALL TESTS PASSED**, 19 groups (backend unit 77, DB rules 12, new: e2e pricing v7.9, e2e next steps v7.9).
 In this cloud sandbox the DB-rules group needs firebase-tools 13 first on `PATH` (firebase-tools 15 ignores `NO_PROXY`).
 
 ## 5. Owner to-do
