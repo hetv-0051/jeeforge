@@ -68,6 +68,10 @@ const JF_CONFIG = {
   // v7.9 daily reminders (Firebase Cloud Messaging). All three are public values from the Firebase console; the reminder
   // row stays hidden until they are filled. Project settings → General → Your apps (web app): appId; Project number =
   // firebaseSenderId. Project settings → Cloud Messaging → Web Push certificates → Generate key pair: fcmVapidKey.
+  // v8.0 Android app: Google sign-in uses the phone's account picker and needs the Web client ID (Firebase console →
+  // Authentication → Sign-in method → Google → Web SDK configuration → "Web client ID"; it ends in .apps.googleusercontent.com).
+  // Public value. Until it is set, the app offers email sign-in only.
+  googleWebClientId:  '',
   firebaseAppId:      '',
   firebaseSenderId:   '',
   fcmVapidKey:        '',
@@ -308,7 +312,7 @@ function showPaymentSuccess(plan) {
    UPGRADE SHEET
    ═══════════════════════════════════════════════════ */
 function showUpgradeSheet(featureName) {
-  if (JF_IS_PLAY_BUILD) { showToast('This feature isn\'t available in the app yet.', 'info'); return; }
+  if (JF_IS_PLAY_BUILD && !JF_NATIVE_APP) { showToast('This feature isn\'t available in the app yet.', 'info'); return; }
   const overlay = document.getElementById('upgrade-sheet-overlay');
   const banner  = document.getElementById('upgrade-feature-banner');
   const cards   = document.getElementById('upgrade-plan-cards');
@@ -1040,11 +1044,14 @@ let _jfFbReady = false;
 /* Running inside the Google Play (TWA) app? The Android wrapper opens /?src=twa */
 /* Play Store build (store mode, see jf-store.js). v7.6: kept in sessionStorage, not localStorage — the Android app (TWA)
    shares Chrome's storage with the website, so a localStorage flag also hid prices on the website after one app launch. */
+/* v8.0: the Android app (android/project) gives its pages JFNativeBridge (only on https://jeeforge.netlify.app). In the app,
+   free files come from inside the APK and plans are bought with Google Play Billing (jf-native.js). */
+const JF_NATIVE_APP = !!(window.JFNativeBridge && typeof window.JFNativeBridge.postMessage === 'function');
 const JF_IS_PLAY_BUILD = (function () {
   try {
     localStorage.removeItem('jf_play_build');   // pre-v7.6 flag
     const p = new URLSearchParams(location.search);
-    if (p.get('src') === 'twa' || p.get('src') === 'play' || document.referrer.indexOf('android-app://') === 0) sessionStorage.setItem('jf_store_build', '1');
+    if (JF_NATIVE_APP || p.get('src') === 'twa' || p.get('src') === 'play' || p.get('src') === 'app' || document.referrer.indexOf('android-app://') === 0) sessionStorage.setItem('jf_store_build', '1');
     return sessionStorage.getItem('jf_store_build') === '1';
   } catch (e) { return false; }
 })();
@@ -4685,7 +4692,9 @@ function migrateV28ToV29() {
 // ═══════════════════════════════════════════════════════════════
 window.addEventListener('DOMContentLoaded',()=>{
   // Register service worker — inlined as Blob so it works in single-file deployments
-  if ('serviceWorker' in navigator) {
+  // v8.0: the Android app serves its files from inside the APK, so it needs no service worker (and must not keep one).
+  if (JF_NATIVE_APP && 'serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
+  else if ('serviceWorker' in navigator) {
     // v7.7: only remove stray workers that are not /sw.js. (The old check unregistered our own worker on every load,
     // so the app could not open offline.)
     navigator.serviceWorker.getRegistrations().then(regs=>{

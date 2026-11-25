@@ -1,1 +1,19 @@
-<shortcuts xmlns:android='http://schemas.android.com/apk/res/android' />
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: jump straight into today's 10, a mini mock or the mistake book. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="today10" android:enabled="true" android:icon="@drawable/ic_sc_today"
+        android:shortcutShortLabel="@string/sc_today" android:shortcutLongLabel="@string/sc_today_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.jeeforge.app"
+            android:targetClass="com.jeeforge.app.MainActivity" android:data="https://jeeforge.netlify.app/?go=today10" />
+    </shortcut>
+    <shortcut android:shortcutId="mini" android:enabled="true" android:icon="@drawable/ic_sc_mini"
+        android:shortcutShortLabel="@string/sc_mini" android:shortcutLongLabel="@string/sc_mini_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.jeeforge.app"
+            android:targetClass="com.jeeforge.app.MainActivity" android:data="https://jeeforge.netlify.app/?go=mini" />
+    </shortcut>
+    <shortcut android:shortcutId="mistakes" android:enabled="true" android:icon="@drawable/ic_sc_mistakes"
+        android:shortcutShortLabel="@string/sc_mistakes" android:shortcutLongLabel="@string/sc_mistakes_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.jeeforge.app"
+            android:targetClass="com.jeeforge.app.MainActivity" android:data="https://jeeforge.netlify.app/?go=mistakes" />
+    </shortcut>
+</shortcuts>

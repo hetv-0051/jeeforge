@@ -3,7 +3,9 @@
  *  Set these in Netlify → Environment variables (scope: Functions), marked secret:
  *    RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, GROQ_API_KEY,
  *    FIREBASE_SERVICE_ACCOUNT_JSON  (or FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY if the JSON is too long)
- *  Optional: FIREBASE_DB_URL, AI_MODEL, PUBLIC_SITE_URL, ALLOWED_ORIGINS (default: this site's own URL). */
+ *  Optional: FIREBASE_DB_URL, AI_MODEL, PUBLIC_SITE_URL, ALLOWED_ORIGINS (default: this site's own URL).
+ *  v8.0 Google Play (Android app): PLAY_SERVICE_ACCOUNT_JSON (else the Firebase service account is used; either must be
+ *  invited in Play Console → Users and permissions with "View financial data" + "Manage orders"), PLAY_RTDN_TOKEN. */
 const serverless = require('serverless-http');
 const express = require('express');
 const { createApp } = require('./app');
@@ -42,7 +44,7 @@ function realDeps() {
   const sa = env.FIREBASE_SERVICE_ACCOUNT_JSON ? JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON)
     : { projectId: 'jeeforge-v-8bf02', clientEmail: env.FIREBASE_CLIENT_EMAIL, privateKey: env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n') };
   const app = getApps()[0] || initializeApp({ credential: cert(sa), databaseURL: env.FIREBASE_DB_URL });
-  return { db: getDatabase(app), auth: getAuth(app), rzp: new Razorpay({ key_id: env.RAZORPAY_KEY_ID, key_secret: env.RAZORPAY_KEY_SECRET }), config, env };
+  return { db: getDatabase(app), auth: getAuth(app), rzp: new Razorpay({ key_id: env.RAZORPAY_KEY_ID, key_secret: env.RAZORPAY_KEY_SECRET }), config, env, serviceAccount: sa };
 }
 
 async function handler(event, context) {

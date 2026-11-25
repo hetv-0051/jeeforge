@@ -126,6 +126,10 @@
       ".read": false,
       ".write": false
     },
+    "playPurchases": {
+      ".read": false,
+      ".write": false
+    },
     "pyqSolutions": {
       ".read": "auth != null",
       ".write": false

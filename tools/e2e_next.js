@@ -84,7 +84,11 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
 
   // ── Daily reminder ──
   await p.evaluate(() => { switchTab('profile'); renderProfile(); }); await p.waitForTimeout(300);
-  check('reminder: hidden until the Firebase web-push values are filled', await p.evaluate(() => getComputedStyle(document.getElementById('jf-remind-row')).display === 'none'));
+  // v8.0: the row always shows; without web push it points to the Android app (where reminders run on the phone).
+  check('reminder: row visible before web push is set up, says "In the JEEForge Android app"', /In the JEEForge Android app/.test(await p.textContent('#jf-remind-row')));
+  await p.click('#jf-remind-open'); await p.waitForTimeout(300);
+  check('reminder: tapping it explains reminders work in the Android app', /Reminders work in the JEEForge Android app/.test(await p.textContent('#jf-remind-sheet')));
+  await p.evaluate(() => document.getElementById('jf-remind-sheet').remove());
   await p.evaluate(() => {
     JF_CONFIG.fcmVapidKey = 'BTestVapidKey'; JF_CONFIG.firebaseAppId = '1:1:web:1'; JF_CONFIG.firebaseSenderId = '1';
     firebase.messaging = () => ({ getToken: async (o) => (o && o.vapidKey === 'BTestVapidKey' ? 'fcm_tok_' + 'z'.repeat(40) : null) });

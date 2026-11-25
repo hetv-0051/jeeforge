@@ -1,0 +1,150 @@
+'use strict';
+/* v8.0 Google Play Billing: token checked with Google, account binding, grant like a website payment, consume,
+   idempotent retries, refusals left unconsumed (Google refunds), upgrade credit as extra days, add-on, refunds (RTDN). */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('crypto');
+const config = require('../plans.config.json');
+const { createPlay, sha } = require('../lib/play');
+const { createApp } = require('../app');
+const { FakeDb, FakeRazorpay, FakeAuth } = require('./fakes');
+
+const T0 = Date.parse('2026-12-01T10:00:00+05:30');
+const DAY = 86400000;
+const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048, privateKeyEncoding: { type: 'pkcs8', format: 'pem' }, publicKeyEncoding: { type: 'spki', format: 'pem' } });
+const SA = { client_email: 'play@example.iam.gserviceaccount.com', private_key: privateKey };
+const tok = (n) => 'play-token-' + n + '-' + 'x'.repeat(30);
+
+/** Fake Google: OAuth token endpoint + purchases.products get/consume. */
+function fakeGoogle(purchases) {
+  const calls = [];
+  const fetchImpl = async (url, opt = {}) => {
+    calls.push({ url, method: opt.method || 'GET' });
+    const json = (status, body) => ({ ok: status < 300, status, json: async () => body });
+    if (url === 'https://oauth2.googleapis.com/token') {
+      assert.match(String(opt.body), /grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=ey/);
+      return json(200, { access_token: 'g-access', expires_in: 3600 });
+    }
+    assert.equal(opt.headers.Authorization, 'Bearer g-access');
+    const m = /applications\/com\.jeeforge\.app\/purchases\/products\/([^/]+)\/tokens\/([^/:]+)(:consume)?$/.exec(url);
+    if (!m) return json(404, {});
+    const p = purchases[decodeURIComponent(m[2])];
+    if (!p || p.productId !== decodeURIComponent(m[1])) return json(404, {});
+    if (m[3]) { p.consumptionState = 1; return json(200, {}); }
+    return json(200, p);
+  };
+  return { fetchImpl, calls };
+}
+const bought = (uid, productId, extra) => Object.assign({ productId, purchaseState: 0, consumptionState: 0, orderId: 'GPA.1234', obfuscatedExternalAccountId: sha(uid), purchaseType: undefined }, extra || {});
+
+test('verify: real purchase → plan granted like the website, consumed, retry is idempotent', async () => {
+  const db = new FakeDb(); const G = fakeGoogle({ [tok(1)]: bought('u1', 'plus_pass') });
+  const play = createPlay({ db, config, now: () => T0, fetchImpl: G.fetchImpl, serviceAccount: SA });
+  const r = await play.verify('u1', { productId: 'plus_pass', purchaseToken: tok(1) });
+  assert.deepEqual(r, { success: true, plan: 'basic' });
+  const plan = db._get(['users', 'u1', 'plan']);
+  assert.equal(plan.plan, 'basic'); assert.equal(plan.term, 'exam_pass'); assert.equal(plan.source, 'play');
+  assert.equal(plan.planExpiresAt, Date.parse(config.examPassEndsAt)); assert.equal(plan.amountPaid, 69900);
+  const rec = db._get(['playPurchases', sha(tok(1))]);
+  assert.equal(rec.status, 'granted'); assert.equal(rec.consumed, true); assert.equal(rec.uid, 'u1');
+  assert.ok(G.calls.some((c) => /:consume$/.test(c.url) && c.method === 'POST'), 'consumed so it can be bought again next season');
+  assert.deepEqual(await play.verify('u1', { productId: 'plus_pass', purchaseToken: tok(1) }), { result: 'already' });
+});
+
+test('verify: refuses tokens for other accounts, unknown products, pending and cancelled purchases', async () => {
+  const db = new FakeDb();
+  const G = fakeGoogle({ [tok(2)]: bought('someone-else', 'pro_month'), [tok(3)]: bought('u1', 'pro_month', { purchaseState: 2 }), [tok(4)]: bought('u1', 'pro_month', { purchaseState: 1 }), [tok(5)]: bought('u1', 'pro_month') });
+  const play = createPlay({ db, config, now: () => T0, fetchImpl: G.fetchImpl, serviceAccount: SA });
+  await assert.rejects(play.verify('u1', { productId: 'pro_month', purchaseToken: tok(2) }), (e) => e.status === 409 && e.code === 'other_account');
+  await assert.rejects(play.verify('u1', { productId: 'gold_forever', purchaseToken: tok(5) }), (e) => e.status === 400 && e.code === 'bad_product');
+  await assert.rejects(play.verify('u1', { productId: 'pro_month', purchaseToken: 'short' }), (e) => e.code === 'bad_token');
+  await assert.rejects(play.verify('u1', { productId: 'plus_month', purchaseToken: tok(5) }), (e) => e.status === 400, 'token is for pro_month, not plus_month');
+  assert.deepEqual(await play.verify('u1', { productId: 'pro_month', purchaseToken: tok(3) }), { pending: true });
+  await assert.rejects(play.verify('u1', { productId: 'pro_month', purchaseToken: tok(4) }), (e) => e.code === 'cancelled');
+  assert.equal(db._get(['users', 'u1', 'plan']), null, 'nothing granted');
+  await play.verify('u1', { productId: 'pro_month', purchaseToken: tok(5) });
+  await assert.rejects(play.verify('u2', { productId: 'pro_month', purchaseToken: tok(5) }), (e) => e.code === 'other_account', 'one purchase, one account');
+});
+
+test('verify: a lower plan than the active one is refused and NOT consumed (Google refunds it)', async () => {
+  const db = new FakeDb({ users: { u1: { plan: { plan: 'pro', term: 'exam_pass', planActivatedAt: T0 - DAY, planExpiresAt: T0 + 100 * DAY, amountPaid: 119900 } } } });
+  const G = fakeGoogle({ [tok(6)]: bought('u1', 'plus_month') });
+  const play = createPlay({ db, config, now: () => T0, fetchImpl: G.fetchImpl, serviceAccount: SA });
+  await assert.rejects(play.verify('u1', { productId: 'plus_month', purchaseToken: tok(6) }), (e) => e.status === 409 && /refunds this purchase within 3 days/.test(e.message));
+  assert.equal(db._get(['users', 'u1', 'plan', 'plan']), 'pro', 'Pro untouched');
+  assert.equal(db._get(['playPurchases', sha(tok(6)), 'status']), 'refused');
+  assert.ok(!G.calls.some((c) => /:consume$/.test(c.url)), 'not consumed');
+  await assert.rejects(play.verify('u1', { productId: 'plus_month', purchaseToken: tok(6) }), (e) => e.code === 'refused', 'retry gives the same answer');
+});
+
+test('verify: Plus → Pro upgrade turns the unused Plus value into extra Pro days', async () => {
+  const start = T0 - 10 * DAY;
+  const db = new FakeDb({ users: { u1: { plan: { plan: 'basic', term: 'monthly', planActivatedAt: start, planExpiresAt: start + 30 * DAY, amountPaid: 9900 } } } });
+  const G = fakeGoogle({ [tok(7)]: bought('u1', 'pro_month') });
+  const play = createPlay({ db, config, now: () => T0, fetchImpl: G.fetchImpl, serviceAccount: SA });
+  await play.verify('u1', { productId: 'pro_month', purchaseToken: tok(7) });
+  const p = db._get(['users', 'u1', 'plan']);
+  assert.equal(p.plan, 'pro');
+  const base = 30 * DAY, credit = Math.floor(9900 * 20 / 30);
+  assert.equal(p.planExpiresAt - T0, base + Math.floor(base * credit / 19900), 'about 10 extra days');
+});
+
+test('verify: Parent add-on needs a paid plan; granted on top of Plus', async () => {
+  const db = new FakeDb();
+  const G = fakeGoogle({ [tok(8)]: bought('u1', 'parent_month'), [tok(9)]: bought('u2', 'parent_pass') });
+  const play = createPlay({ db, config, now: () => T0, fetchImpl: G.fetchImpl, serviceAccount: SA });
+  await assert.rejects(play.verify('u1', { productId: 'parent_month', purchaseToken: tok(8) }), (e) => e.code === 'refused', 'free plan cannot add the parent add-on');
+  db._set(['users', 'u2', 'plan'], { plan: 'basic', term: 'exam_pass', planActivatedAt: T0, planExpiresAt: T0 + 100 * DAY, amountPaid: 69900 });
+  assert.deepEqual(await play.verify('u2', { productId: 'parent_pass', purchaseToken: tok(9) }), { success: true, addon: 'parent' });
+  const a = db._get(['users', 'u2', 'addons', 'parent']);
+  assert.equal(a.expiresAt, Date.parse(config.examPassEndsAt)); assert.equal(a.source, 'play');
+});
+
+test('rtdn: a refund revokes the plan from that purchase; other notifications are ignored', async () => {
+  const db = new FakeDb(); const G = fakeGoogle({ [tok(10)]: bought('u1', 'pro_pass') });
+  const play = createPlay({ db, config, now: () => T0, fetchImpl: G.fetchImpl, serviceAccount: SA });
+  await play.verify('u1', { productId: 'pro_pass', purchaseToken: tok(10) });
+  const push = (o) => ({ message: { data: Buffer.from(JSON.stringify(o)).toString('base64') } });
+  assert.equal((await play.rtdn(push({ packageName: 'com.jeeforge.app', testNotification: {} }))).result, 'test');
+  assert.equal((await play.rtdn(push({ packageName: 'com.other', voidedPurchaseNotification: { purchaseToken: tok(10) } }))).result, 'ignored');
+  assert.equal((await play.rtdn({ message: { data: '%%%' } })).result, 'ignored');
+  assert.equal((await play.rtdn(push({ packageName: 'com.jeeforge.app', voidedPurchaseNotification: { purchaseToken: tok(10), orderId: 'GPA.1234' } }))).result, 'revoked');
+  assert.equal(db._get(['users', 'u1', 'plan', 'plan']), 'free');
+  assert.equal(db._get(['playPurchases', sha(tok(10)), 'status']), 'revoked');
+  await assert.rejects(play.verify('u1', { productId: 'pro_pass', purchaseToken: tok(10) }), (e) => e.code === 'revoked');
+});
+
+test('without a service account the server says Play is not set up (503)', async () => {
+  const play = createPlay({ db: new FakeDb(), config, now: () => T0, fetchImpl: async () => { throw new Error('no network'); } });
+  await assert.rejects(play.verify('u1', { productId: 'plus_month', purchaseToken: tok(11) }), (e) => e.status === 503 && e.code === 'play_not_configured');
+});
+
+test('every Play product maps to a priced plan or add-on term', () => {
+  const ids = Object.keys(config.play.products);
+  assert.equal(ids.length, 9);
+  for (const id of ids) {
+    const p = config.play.products[id];
+    const price = p.addon ? config.addons[p.addon].prices[p.term] : config.plans[p.plan].prices[p.term];
+    assert.ok(Number.isInteger(price) && price > 0, id + ' has a website price');
+    assert.match(id, /^[a-z0-9_]{1,40}$/, 'valid Play product id');
+  }
+});
+
+test('HTTP: /play/verify needs sign-in; /play/rtdn needs the push token', async () => {
+  const db = new FakeDb(); const G = fakeGoogle({ [tok(12)]: bought('u5', 'plus_month') });
+  const app = createApp({ db, auth: new FakeAuth(), rzp: new FakeRazorpay(), config, now: () => T0, log: { log() {}, error() {} },
+    env: { PLAY_RTDN_TOKEN: 'secret-rtdn-token' }, serviceAccount: SA, fetchImpl: G.fetchImpl });
+  const srv = app.listen(0); const base = `http://127.0.0.1:${srv.address().port}`;
+  const H = { 'Content-Type': 'application/json', Authorization: 'Bearer tok_u5' };
+  try {
+    assert.equal((await fetch(base + '/play/verify', { method: 'POST' })).status, 401);
+    const bad = await fetch(base + '/play/verify', { method: 'POST', headers: H, body: JSON.stringify({ productId: 'nope', purchaseToken: tok(12) }) });
+    assert.equal(bad.status, 400); assert.equal((await bad.json()).code, 'bad_product');
+    const ok = await (await fetch(base + '/play/verify', { method: 'POST', headers: H, body: JSON.stringify({ productId: 'plus_month', purchaseToken: tok(12) }) })).json();
+    assert.deepEqual(ok, { success: true, plan: 'basic' });
+    assert.equal((await fetch(base + '/play/rtdn?token=wrong', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 403);
+    assert.equal((await fetch(base + '/play/rtdn?token=secret-rtdn-token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 200);
+    const pub = await (await fetch(base + '/plans')).json();
+    assert.equal(pub.play.products.pro_pass.plan, 'pro', 'the app learns product ids from GET /plans');
+  } finally { srv.close(); }
+});

@@ -19,12 +19,23 @@ function jfTermMonths(cfg, t) {
   if (t === 'exam_pass' || t === 'exam_pass_next') return Math.max(1, Math.round((jfPassEnd(t, cfg) - Date.now()) / (30.44 * 86400000)));
   return JF_TERM_MONTHS[t] || 1;
 }
+/* v8.0: a price to show. Website: from plans.config.json (paise). Android app: from Google Play (jf-native.js sets
+   window.jfPlayPrice). Returns { text, value, fmt } (value in rupees, fmt(n) formats rupees), { loading: true }, or null
+   (not sold here). */
+function jfPriceOf(pid, term, paise) {
+  if (typeof window.jfPlayPrice === 'function') return window.jfPlayPrice(pid, term);
+  return paise ? { text: jfRupees(paise), value: paise / 100, fmt: (v) => jfRupees(Math.round(v * 100)) } : null;
+}
+function jfPriceBtn(label, pr) {
+  return !pr ? '<button class="jfx-plan-cta ghost" disabled>Not available in the app yet</button>'
+    : pr.loading ? '<button class="jfx-plan-cta ghost" disabled>Loading price…</button>' : null;
+}
 function jfTillDate(t, cfg) { return new Date(jfPassEnd(t, cfg)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
 /* Parent add-on card: weekly parent report + college list, bought on top of Plus or Pro. */
 function jfAddonHTML(cfg, term) {
   const id = 'parent', a = (cfg.addons || {})[id];
   if (!a) return '';
-  const price = (a.prices || {})[term];
+  const price = (a.prices || {})[term], pr = price ? jfPriceOf(id, term, price) : null;
   const plan = _jfPlanCur, need = a.requires || 'basic';
   const included = (a.includedWith || []).includes(plan);
   const eligible = !included && jfPlanRank(plan) >= jfPlanRank(need) && !(typeof _jfPlan !== 'undefined' && _jfPlan && _jfPlan.term === 'trial');
@@ -32,14 +43,15 @@ function jfAddonHTML(cfg, term) {
   let cta;
   if (included) cta = '<div class="jfx-plan-free">✓ Included in your ' + jfEsc(jfPlanName(plan)) + ' plan</div>';
   else if (jfAddonActive(id)) cta = '<div class="jfx-plan-free">✓ Active until ' + new Date(_jfAddons[id].expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '</div>' +
-    (price && eligible ? '<button class="jfx-plan-parent" data-onclick="initiateRazorpayPayment(\'' + id + '\',\'' + term + '\')">Extend · ' + jfRupees(price) + '</button>' : '');
+    (price && eligible && pr && !pr.loading ? '<button class="jfx-plan-parent" data-onclick="initiateRazorpayPayment(\'' + id + '\',\'' + term + '\')">Extend · ' + pr.text + '</button>' : '');
   else if (!price) cta = '<div class="jfx-plan-free">Not sold for this option. Pick monthly or an exam pass.</div>';
-  else if (eligible) cta = '<button class="jfx-plan-cta" style="background:#0F766E" id="jfx-addon-buy" data-onclick="initiateRazorpayPayment(\'' + id + '\',\'' + term + '\')">Add for ' + jfRupees(price) + '</button>' +
+  else if (eligible && jfPriceBtn('', pr)) cta = jfPriceBtn('', pr);
+  else if (eligible) cta = '<button class="jfx-plan-cta" style="background:#0F766E" id="jfx-addon-buy" data-onclick="initiateRazorpayPayment(\'' + id + '\',\'' + term + '\')">Add for ' + pr.text + '</button>' +
     '<button class="jfx-plan-parent" data-onclick="jfAskParent(\'' + id + '\',\'' + term + '\')">Ask a parent to pay</button>';
   else cta = '<button class="jfx-plan-cta ghost" disabled>Needs ' + jfEsc(jfPlanName(need)) + ' or Pro first</button>';
   return '<div class="jfx-plan jfx-addon" id="jfx-addon-parent" style="--pc:#0F766E"><div class="jfx-plan-top" style="background:linear-gradient(135deg,#CCFBF1,#99F6E4)">' +
     '<div class="jfx-plan-name">👪 ' + jfEsc(a.name) + '</div><div class="jfx-plan-tag2">For parents: add to Plus or Pro</div>' +
-    (price ? '<div class="jfx-plan-price">+' + jfRupees(price) + '<small> / ' + (term === 'monthly' ? 'month' : 'till ' + jfTillDate(term, cfg)) + '</small></div>' : '') +
+    (price && pr ? '<div class="jfx-plan-price">+' + (pr.loading ? '…' : pr.text) + '<small> / ' + (term === 'monthly' ? 'month' : 'till ' + jfTillDate(term, cfg)) + '</small></div>' : '') +
     '</div><ul class="jfx-plan-list">' + feats.map((x) => '<li>' + jfEsc(x) + '</li>').join('') + '</ul>' + cta + '</div>';
 }
 function jfPlanPerks(cfg, pid) {
@@ -73,20 +85,22 @@ function jfPlansHTML(cur) {
     const isCur = pid === _jfPlanCur, lower = p.rank < curRank;
     const own = Object.keys(cfg.features).filter((f) => cfg.features[f] === pid && JF_FEATURE_LABEL[f] && !JF_FEATURE_NOT_BUILT.has(f)).map((f) => JF_FEATURE_LABEL[f]);
     const prev = i > 0 ? cfg.plans[ids[i - 1]].name : null;
-    const monthly = p.prices && p.prices.monthly;
-    const save = (!isFree && monthly && term !== 'monthly') ? Math.round((1 - price / (monthly * months)) * 100) : 0;
+    const pr = isFree ? null : jfPriceOf(pid, term, price);
+    const mpr = (!isFree && term !== 'monthly' && p.prices && p.prices.monthly) ? jfPriceOf(pid, 'monthly', p.prices.monthly) : null;
+    const save = (pr && pr.value && mpr && mpr.value) ? Math.round((1 - pr.value / (mpr.value * months)) * 100) : 0;
     let cta;
     if (isCur) cta = '<button class="jfx-plan-cta ghost" disabled>✓ Your current plan</button>';
     else if (isFree) cta = '<div class="jfx-plan-free">Free forever · no card needed</div>';
     else if (lower) cta = '<button class="jfx-plan-cta ghost" disabled>Included in your plan</button>';
-    else cta = '<button class="jfx-plan-cta" style="background:' + st.color + '" data-onclick="initiateRazorpayPayment(\'' + pid + '\',\'' + term + '\')">Get ' + jfEsc(p.name) + ' · ' + jfRupees(price) + '</button>' +
+    else if (jfPriceBtn('', pr)) cta = jfPriceBtn('', pr);
+    else cta = '<button class="jfx-plan-cta" style="background:' + st.color + '" data-onclick="initiateRazorpayPayment(\'' + pid + '\',\'' + term + '\')">Get ' + jfEsc(p.name) + ' · ' + pr.text + '</button>' +
       '<button class="jfx-plan-parent" data-onclick="jfAskParent(\'' + pid + '\',\'' + term + '\')">Ask a parent to pay</button>';
     return '<div class="jfx-plan' + (pid === 'pro' ? ' pop' : '') + (isCur ? ' cur' : '') + '" style="--pc:' + st.color + '">' +
       (pid === 'pro' && !isCur ? '<div class="jfx-plan-tag">Most complete</div>' : '') +
       '<div class="jfx-plan-top" style="background:' + st.bg + '"><div class="jfx-plan-name">' + st.icon + ' ' + jfEsc(p.name) + '</div>' + jfPlanTagline(pid) +
       (isFree ? '<div class="jfx-plan-price">₹0</div><div class="jfx-plan-sub">forever</div>'
-        : '<div class="jfx-plan-price">' + jfRupees(price) + '<small> / ' + (term === 'exam_pass' || term === 'exam_pass_next' ? 'till ' + jfTillDate(term, cfg) : term === 'yearly' ? 'year' : 'month') + '</small></div>' +
-          '<div class="jfx-plan-sub">' + (months > 1 ? '≈ ' + jfRupees(Math.round(price / months)) + ' a month' : 'billed once') + (save > 0 ? ' · <b>save ' + save + '%</b>' : '') + '</div>') +
+        : '<div class="jfx-plan-price">' + (!pr ? '—' : pr.loading ? '…' : pr.text) + '<small> / ' + (term === 'exam_pass' || term === 'exam_pass_next' ? 'till ' + jfTillDate(term, cfg) : term === 'yearly' ? 'year' : 'month') + '</small></div>' +
+          '<div class="jfx-plan-sub">' + (months > 1 && pr && pr.value ? '≈ ' + pr.fmt(pr.value / months) + ' a month' : 'billed once') + (save > 0 ? ' · <b>save ' + save + '%</b>' : '') + '</div>') +
       '</div><ul class="jfx-plan-list">' +
       (prev && !isFree ? '<li class="all">Everything in ' + jfEsc(prev) + ', plus:</li>' : '') +
       jfPlanPerks(cfg, pid).map((x) => '<li>' + jfEsc(x) + '</li>').join('') +
@@ -103,8 +117,10 @@ function jfPlansHTML(cur) {
   const compare = '<details class="jfx-compare"><summary>Compare all features</summary><div class="jfx-compare-wrap"><table><thead><tr><th></th>' +
     ids.map((id) => '<th style="color:' + (JF_PLAN_STYLE[id] || {}).color + '">' + jfEsc(cfg.plans[id].name) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div></details>';
   return '<div id="jfx-plans" class="jfx-plans">' + tabs + '<div class="jfx-plan-grid">' + cards + '</div>' + jfAddonHTML(cfg, term) + compare +
-    '<p class="jfx-plan-note">One-time payment, no auto-renewal. An exam pass lasts until the date shown. Upgrading from Plus to Pro credits your unused days.' +
-    (cfg._static ? ' The amount is confirmed at checkout.' : '') + '</p></div>';
+    '<p class="jfx-plan-note">' + (typeof window.jfPlayPrice === 'function'
+      ? 'Paid through Google Play. One payment, no auto-renewal: monthly gives 30 days, an exam pass lasts until the date shown. Upgrading from Plus to Pro turns your unused days into extra Pro days.'
+      : 'One-time payment, no auto-renewal. An exam pass lasts until the date shown. Upgrading from Plus to Pro credits your unused days.' +
+        (cfg._static ? ' The amount is confirmed at checkout.' : '')) + '</p></div>';
 }
 /* What each plan means for the student's exam (same prices; Pro is the 'Main + Advanced' plan for JEE). */
 function jfPlanTagline(pid) {

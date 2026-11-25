@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'dist');
 const PAGES = ['index', 'plans', 'refund', 'contact', 'consent', 'parent', 'delete-account', 'privacy', 'terms', 'offline'];
 const FILES = [...PAGES.map((p) => p + '.html'), 'styles.css', 'site.css', 'site.js', 'manifest.json', 'plans.json', 'sw.js',
-  'jf-actions.js', 'bank-loader.js', 'app.js', 'jf-exam.js', 'jf-ui.js', 'jf-store.js', 'jf-access.js', 'jf-xp.js', 'jf-features.js', 'jf-start.js', 'jf-remind.js', 'jf-motion.js', 'consent.js', 'parent.js',
+  'jf-actions.js', 'bank-loader.js', 'app.js', 'jf-exam.js', 'jf-ui.js', 'jf-store.js', 'jf-access.js', 'jf-xp.js', 'jf-features.js', 'jf-start.js', 'jf-remind.js', 'jf-motion.js', 'jf-native.js', 'consent.js', 'parent.js',
   'questions.js', 'questions-jee.js', 'questions-neet.js'];
 const DIRS = ['data', 'img', 'icons', 'vendor', '.well-known'];
 const NEVER = /(^|\/)(backend|tools|android|audit|store-listing|netlify|node_modules|\.git)(\/|$)|\.(md|py|jks|keystore|env|pem|aab|apk)$|(^|\/)(firebase\.json|database\.rules\.json|PATCH_FILES.*)$/i;
@@ -55,4 +55,7 @@ fs.writeFileSync(path.join(OUT, '_headers'), headers);
 // The <meta> CSP in index.html must not be looser than the header (it also applies when the page comes from the service worker cache).
 const meta = (/http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')) || [])[1] || '';
 if (/script-src[^;]*'unsafe-inline'/.test(meta)) throw new Error('index.html meta CSP allows inline scripts');
+// v8.0: the Android app's update manifest (tools/app_manifest.js): sha256 of every free file the app packs.
+const { manifest } = require('./app_manifest');
+fs.writeFileSync(path.join(OUT, 'app-manifest.json'), JSON.stringify(manifest(OUT)));
 console.log('dist/ ready:', n, 'files');

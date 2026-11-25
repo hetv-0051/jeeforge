@@ -13,7 +13,8 @@
   async createUserWithEmailAndPassword(e,p){if(users[e])throw {code:'auth/email-already-in-use'};users[e]=p;localStorage.setItem('__mock_users',JSON.stringify(users));
     cur=mk({uid:'uid_'+e.replace(/\W/g,''),email:e,fresh:true});save(cur);setTimeout(emit,50);return {user:cur}},
   async signInWithEmailAndPassword(e,p){if(users[e]!==p)throw {code:'auth/invalid-credential'};cur=mk({uid:'uid_'+e.replace(/\W/g,''),email:e,displayName:e.split('@')[0]});save(cur);emit();return {user:cur}},
+  async signInWithCredential(c){if(!c||!c.idToken)throw {code:'auth/invalid-credential'};const e='g_'+c.idToken.slice(0,8)+'@gmail.com';cur=mk({uid:'uid_google_'+c.idToken.replace(/\W/g,'').slice(0,12),email:e,displayName:'Google User',fresh:true});save(cur);setTimeout(emit,50);return {user:cur}},
   async signOut(){console.log("MOCK signOut "+new Error().stack.split("\n")[2]);cur=null;localStorage.removeItem(K);emit()},async sendPasswordResetEmail(){}};
- const authFn=()=>auth;authFn.Auth={Persistence:{LOCAL:'local'}};authFn.GoogleAuthProvider=function(){this.setCustomParameters=()=>{}};
+ const authFn=()=>auth;authFn.Auth={Persistence:{LOCAL:'local'}};authFn.GoogleAuthProvider=function(){this.setCustomParameters=()=>{}};authFn.GoogleAuthProvider.credential=(idToken)=>({providerId:'google.com',idToken});
  window.firebase={initializeApp(){},auth:authFn};
 })();

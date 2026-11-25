@@ -4,14 +4,20 @@
      - this file asks for notification permission, gets an FCM token for this device and saves token + time (POST /reminder);
      - sw.js shows the push and opens the app; netlify/functions/remind.js sends it every 15 minutes (backend/lib/remind.js);
      - after the first answer each day the app pings /reminder/active, so nobody is reminded after they practised.
-   Hidden until the owner fills JF_CONFIG.firebaseAppId, firebaseSenderId and fcmVapidKey (Firebase console values). */
+   Website push needs JF_CONFIG.firebaseAppId, firebaseSenderId and fcmVapidKey (Firebase console values).
+   v8.0: in the Android app the reminder is a notification scheduled on the phone itself (android: Reminders.java) — no
+   server and no Firebase keys, works offline. The row is always shown to signed-in users; where reminders cannot work
+   (a website browser without push set up) the sheet says so. */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
   const esc = (s) => (typeof jfEsc === 'function' ? jfEsc(s) : String(s == null ? '' : s));
   const cfgOk = () => typeof JF_CONFIG !== 'undefined' && !!(JF_CONFIG.fcmVapidKey && JF_CONFIG.firebaseAppId && JF_CONFIG.firebaseSenderId);
-  const supported = () => cfgOk() && 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window &&
+  const native = () => !!(window.JFNative && JFNative.call);
+  const webPush = () => cfgOk() && 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window &&
     typeof _jfBackendConfigured === 'function' && _jfBackendConfigured();
+  const supported = () => native() || webPush();
+  const localDay = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const local = () => { try { return LS.get('jf_remind', null); } catch (e) { return null; } };
   const TIMES = []; for (let m = 6 * 60; m <= 23 * 60; m += 30) TIMES.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
   const label = (t) => { const [h, m] = String(t).split(':').map(Number); return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'am' : 'pm'); };
@@ -39,15 +45,21 @@
   window.jfRenderRemindRow = function () {
     const el = $('jf-remind-row');
     if (!el) return;
-    if (!supported() || typeof _jfUser === 'undefined' || !_jfUser) { el.innerHTML = ''; el.style.display = 'none'; return; }
-    const r = local();
+    if (typeof _jfUser === 'undefined' || !_jfUser) { el.innerHTML = ''; el.style.display = 'none'; return; }
+    const r = supported() ? local() : null;
     el.style.display = '';
     el.innerHTML = '<button id="jf-remind-open" data-onclick="jfOpenReminder()" style="display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:none;border:none;border-bottom:1px solid var(--border);cursor:pointer;text-align:left;">' +
       '<span style="font-size:18px;">🔔</span><div><div style="font-size:14px;font-weight:600;color:var(--text);">Daily reminder</div>' +
-      '<div style="font-size:12px;color:var(--text3);">' + (r && r.on ? 'On at ' + esc(label(r.time)) : 'Off · a nudge for today\'s 10') + '</div></div>' +
+      '<div style="font-size:12px;color:var(--text3);">' + (r && r.on ? 'On at ' + esc(label(r.time)) : supported() ? 'Off · a nudge for today\'s 10' : 'In the JEEForge Android app') + '</div></div>' +
       '<span style="margin-left:auto;color:var(--text3);">›</span></button>';
   };
   window.jfOpenReminder = function () {
+    if (!supported()) {
+      _jfSheet('jf-remind-sheet', '<div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:6px;">🔔 Daily reminder</div>' +
+        '<div style="font-size:13.5px;color:var(--text3);line-height:1.6;margin-bottom:14px;">Reminders work in the JEEForge Android app: one notification a day at the time you pick, only on days you have not practised. This browser cannot send them yet.</div>' +
+        '<button class="btn-primary" style="width:100%;" data-onclick="document.getElementById(\'jf-remind-sheet\').remove()">OK</button>');
+      return;
+    }
     const r = local() || {};
     const cur = TIMES.includes(r.time) ? r.time : '19:00';
     _jfSheet('jf-remind-sheet',
@@ -65,6 +77,15 @@
     if (!TIMES.includes(t)) return;
     if (btn) { btn.disabled = true; btn.textContent = 'Turning on…'; }
     try {
+      if (native()) {
+        const res = await JFNative.call('reminderSet', { time: t }, 60000);
+        if (!res || !res.granted) throw new Error('Notifications are blocked. Allow them for JEEForge in your phone settings, then try again.');
+        LS.set('jf_remind', { on: true, time: t });
+        const sh0 = $('jf-remind-sheet'); if (sh0) sh0.remove();
+        showToast('🔔 Reminder set for ' + label(t) + '.', 'success');
+        jfRenderRemindRow();
+        return;
+      }
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') throw new Error('Notifications are blocked. Allow them for JEEForge in your phone settings, then try again.');
       const tok = await deviceToken();
@@ -80,7 +101,7 @@
     }
   };
   window.jfReminderOff = async function () {
-    try { await jfApi('/reminder/off', {}); }
+    try { if (native()) await JFNative.call('reminderOff', {}); else await jfApi('/reminder/off', {}); }
     catch (e) { const err = $('jf-remind-err'); if (err) err.textContent = 'Could not turn it off. Check your internet and try again.'; return; }
     LS.set('jf_remind', { on: false, time: (local() || {}).time || null });
     const sh = $('jf-remind-sheet'); if (sh) sh.remove();
@@ -94,7 +115,9 @@
     const out = origStats.apply(this, arguments);
     try {
       const r = local(), day = typeof jfISTDate === 'function' ? jfISTDate() : new Date().toDateString();
-      if (r && r.on && supported() && LS.get('jf_remind_ping', '') !== day) {
+      if (native()) {   // the phone decides at reminder time whether today was practised (its own date)
+        if (LS.get('jf_remind_ping', '') !== 'n' + localDay()) { LS.set('jf_remind_ping', 'n' + localDay()); JFNative.call('practised', { day: localDay() }).catch(() => LS.set('jf_remind_ping', '')); }
+      } else if (r && r.on && webPush() && LS.get('jf_remind_ping', '') !== day) {
         LS.set('jf_remind_ping', day);
         jfApi('/reminder/active', {}).catch(() => LS.set('jf_remind_ping', ''));
       }

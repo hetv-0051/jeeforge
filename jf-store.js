@@ -10,6 +10,32 @@
   document.documentElement.classList.add('jf-store');
   if (typeof JF_CONFIG !== 'undefined') JF_CONFIG.storeBuild = true;
 
+  /* v8.0 Android app (not the old web wrapper): plans are sold with Google Play Billing (jf-native.js), which Play
+     allows. Only website-payment things stay out of the app: Razorpay, "Ask a parent to pay" links and .jf-web-only.
+     Prices shown come from Google Play; any other ₹ amount (website prices) is removed from the text. */
+  if (typeof JF_NATIVE_APP !== 'undefined' && JF_NATIVE_APP) {
+    document.documentElement.classList.add('jf-native');
+    const st = document.createElement('style');
+    st.textContent = '.jf-native [data-onclick*="jfAskParent"],.jf-native .jf-web-only{display:none!important}';
+    document.head.appendChild(st);
+    window.jfAskParent = function () { if (typeof showToast === 'function') showToast('Buy in the app with Google Play.', 'info'); };
+    const rupees = /₹\s?[\d,]+(\.\d+)?(\s*\/\s*(month|mo|year|yr))?/g;
+    const strip = (root) => {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        if (n.nodeValue.indexOf('₹') < 0 || !n.parentElement || n.parentElement.closest('script,style,textarea,input,#jfx-plans,.jf-play-price')) continue;
+        n.nodeValue = n.nodeValue.replace(rupees, '');
+      }
+    };
+    const go = () => {
+      strip(document.body);
+      new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType === 1) strip(n); else if (n.nodeType === 3 && n.parentElement) strip(n.parentElement); } })
+        .observe(document.body, { childList: true, subtree: true });
+    };
+    if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+    return;
+  }
+
   function planName(arg) {
     try {
       const C = JF_PLAN_CONFIG; if (!C) return 'Pro';
@@ -51,7 +77,7 @@
 
   // Text that would point at buying (prices, "upgrade", "see plans", trials) is rewritten wherever it appears.
   const RULES = [
-    [/₹\s?[\d,]+(\.\d+)?(\s*\/\s*(mo|month|yr|year))?/gi, ''],
+    [/₹\s?[\d,]+(\.\d+)?(\s*\/\s*(month|mo|year|yr))?/gi, ''],
     [/\b(Upgrade( now)?|See plans|View plans|Compare plans|Buy now|Renew( now)?|Subscribe)\b[^.!\n]*[.!]?/gi, 'Included in Pro'],
     [/\b(Start )?(your )?7-day (free )?Pro trial( — free)?\b/gi, 'Free to start'],
     [/\bAsk (a|your) parent to pay\b/gi, ''],

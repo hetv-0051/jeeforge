@@ -14,6 +14,7 @@ const { createParentReport } = require('./lib/parentreport');
 const { createPyqSol } = require('./lib/pyqsol');
 const { createAdmin } = require('./lib/admin');
 const { createReminders } = require('./lib/remind');
+const { createPlay } = require('./lib/play');
 
 function safeEqual(a, b) {
   const A = Buffer.from(String(a)), B = Buffer.from(String(b));
@@ -35,8 +36,10 @@ function createApp(deps) {
     db, auth, rzp, config, now = () => Date.now(), log = console,
     env: {
       ALLOWED_ORIGINS = '', RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
-      GROQ_API_KEY, AI_MODEL = 'llama-3.3-70b-versatile', AI_VISION_MODEL = '', PUBLIC_SITE_URL = ''
+      GROQ_API_KEY, AI_MODEL = 'llama-3.3-70b-versatile', AI_VISION_MODEL = '', PUBLIC_SITE_URL = '',
+      PLAY_SERVICE_ACCOUNT_JSON = '', PLAY_RTDN_TOKEN = ''
     } = {},
+    serviceAccount = null,
     fetchImpl = (...a) => fetch(...a)
   } = deps;
   const billing = createBilling({ db, rzp, config, now, log });
@@ -46,6 +49,10 @@ function createApp(deps) {
   const parentReport = createParentReport({ db, config, now, publicSiteUrl: PUBLIC_SITE_URL });
   const reminders = createReminders({ db, now, siteUrl: PUBLIC_SITE_URL });   // v7.9 daily reminder (sending: netlify/functions/remind.js)
   const adminSvc = createAdmin({ db, config, now });
+  // v8.0 Google Play Billing (Android app). Its own service account if given, else the Firebase one (add it in Play Console).
+  let playSa = serviceAccount;
+  try { if (PLAY_SERVICE_ACCOUNT_JSON) playSa = JSON.parse(PLAY_SERVICE_ACCOUNT_JSON); } catch (e) { log.error('PLAY_SERVICE_ACCOUNT_JSON is not valid JSON'); }
+  const play = createPlay({ db, config, now, fetchImpl, serviceAccount: playSa, log });
   const pyqSol = createPyqSol({ db, now, fetchImpl, siteUrl: PUBLIC_SITE_URL, apiKey: GROQ_API_KEY, model: AI_VISION_MODEL || undefined });
   const DETAILS_NEEDED = { status: 428, error: 'Fill in student details before buying', code: 'details_required' };
   const send = (res, r) => (r && r.status ? res.status(r.status).json({ error: r.error }) : res.json(r));
@@ -122,6 +129,18 @@ function createApp(deps) {
     if (!safeEqual(expected, sig)) return res.status(400).json({ error: 'Signature mismatch' });
     const r = await billing.verifyAndFulfill(req.user.uid, orderId, paymentId);
     res.status(r.pending ? 202 : 200).json(r);
+  }));
+
+  // v8.0 Google Play purchase from the Android app → plan (server checks the token with Google).
+  const playLimit = rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false });
+  app.post('/play/verify', requireUser, playLimit, wrap(async (req, res) => {
+    try { res.json(await play.verify(req.user.uid, req.body || {})); }
+    catch (e) { if (e.status) return res.status(e.status).json({ error: e.message, code: e.code }); throw e; }
+  }));
+  // Play Real-time developer notifications (Pub/Sub push subscription URL: <site>/v1/play/rtdn?token=<PLAY_RTDN_TOKEN>).
+  app.post('/play/rtdn', wrap(async (req, res) => {
+    if (!PLAY_RTDN_TOKEN || !safeEqual(String(req.query.token || ''), PLAY_RTDN_TOKEN)) return res.status(403).json({ error: 'Forbidden' });
+    res.json(await play.rtdn(req.body));
   }));
 
   app.post('/trial', requireUser, wrap(async (req, res) => {

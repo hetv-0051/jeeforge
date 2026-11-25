@@ -115,5 +115,47 @@
     "days": 7
   },
   "minExamPassDays": 14,
-  "_note": "Prices are in paise. null means unlimited. A feature value is the lowest plan that unlocks it, or an add-on id (addons.<id>.features). Plans with no prices are not sold any more but stay valid for people who bought them (Max = legacy). exam_pass ends at examPassEndsAt, exam_pass_next at examPassNextEndsAt. After editing, run node tools/sync_plans.js to refresh /plans.json."
+  "_note": "Prices are in paise. null means unlimited. A feature value is the lowest plan that unlocks it, or an add-on id (addons.<id>.features). Plans with no prices are not sold any more but stay valid for people who bought them (Max = legacy). exam_pass ends at examPassEndsAt, exam_pass_next at examPassNextEndsAt. After editing, run node tools/sync_plans.js to refresh /plans.json.",
+  "play": {
+    "_note": "v8.0 Google Play one-time products for the Android app. Create these product ids in Play Console (Monetize → Products → In-app products) at the same prices as the website. The server maps id → plan/term; the app shows the price Google returns.",
+    "packageName": "com.jeeforge.app",
+    "products": {
+      "plus_month": {
+        "plan": "basic",
+        "term": "monthly"
+      },
+      "plus_pass": {
+        "plan": "basic",
+        "term": "exam_pass"
+      },
+      "plus_pass_next": {
+        "plan": "basic",
+        "term": "exam_pass_next"
+      },
+      "pro_month": {
+        "plan": "pro",
+        "term": "monthly"
+      },
+      "pro_pass": {
+        "plan": "pro",
+        "term": "exam_pass"
+      },
+      "pro_pass_next": {
+        "plan": "pro",
+        "term": "exam_pass_next"
+      },
+      "parent_month": {
+        "addon": "parent",
+        "term": "monthly"
+      },
+      "parent_pass": {
+        "addon": "parent",
+        "term": "exam_pass"
+      },
+      "parent_pass_next": {
+        "addon": "parent",
+        "term": "exam_pass_next"
+      }
+    }
+  }
 }
