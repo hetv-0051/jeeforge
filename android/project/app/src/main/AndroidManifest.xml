@@ -30,6 +30,9 @@
 
     
 
+    <!-- v7.9 daily study reminders: web push is delegated to the app (Android 13+ asks for this permission). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name="Application"
         android:allowBackup="true"
@@ -167,6 +170,8 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/filepaths" />
         </provider>
+
+        <activity android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity" />
 
         <service
             android:name=".DelegationService"

@@ -1,5 +1,6 @@
-# JEEForge pricing proposal (v7.9 draft, 2026-11-25)
-Owner decides. Nothing here is live until you pick an option and I change `backend/plans.config.json`.
+# JEEForge pricing proposal (v7.9, 2026-11-25)
+**Decided:** Option A plus a higher Pro tier — Free · Plus ₹99/mo, ₹699, ₹1,199 · Pro ₹199/mo, ₹1,199, ₹1,999 · Parent add-on +₹49/mo, +₹299, +₹499. Built in v7.9 (see HANDOFF_v7.9.md §1).
+The text below is the original proposal.
 IMPROVEMENTS.md #3 asked for: **Free · Pro · Exam Pass, with Max as a parent add-on.**
 
 ## 1. What we sell today

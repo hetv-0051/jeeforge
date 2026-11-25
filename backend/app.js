@@ -13,6 +13,7 @@ const { createDetails } = require('./lib/details');
 const { createParentReport } = require('./lib/parentreport');
 const { createPyqSol } = require('./lib/pyqsol');
 const { createAdmin } = require('./lib/admin');
+const { createReminders } = require('./lib/remind');
 
 function safeEqual(a, b) {
   const A = Buffer.from(String(a)), B = Buffer.from(String(b));
@@ -43,6 +44,7 @@ function createApp(deps) {
   const consent = createConsent({ db, now, publicSiteUrl: PUBLIC_SITE_URL });
   const details = createDetails({ db, now });
   const parentReport = createParentReport({ db, config, now, publicSiteUrl: PUBLIC_SITE_URL });
+  const reminders = createReminders({ db, now, siteUrl: PUBLIC_SITE_URL });   // v7.9 daily reminder (sending: netlify/functions/remind.js)
   const adminSvc = createAdmin({ db, config, now });
   const pyqSol = createPyqSol({ db, now, fetchImpl, siteUrl: PUBLIC_SITE_URL, apiKey: GROQ_API_KEY, model: AI_VISION_MODEL || undefined });
   const DETAILS_NEEDED = { status: 428, error: 'Fill in student details before buying', code: 'details_required' };
@@ -204,6 +206,12 @@ function createApp(deps) {
     const b = req.body || {};
     send(res, await consent.confirm(b.token, b.parentName, b.relation));
   }));
+
+  // ── v7.9 daily study reminder: save this device's push token + time; "practised today" ping ──
+  app.get('/reminder', requireUser, wrap(async (req, res) => res.json(await reminders.status(req.user.uid))));
+  app.post('/reminder', requireUser, wrap(async (req, res) => send(res, await reminders.set(req.user.uid, req.body))));
+  app.post('/reminder/off', requireUser, wrap(async (req, res) => res.json(await reminders.off(req.user.uid))));
+  app.post('/reminder/active', requireUser, wrap(async (req, res) => res.json(await reminders.active(req.user.uid))));
 
   // ── Usage limits (IST day / IST month), enforced here, not in the browser ──
   app.get('/usage/today', requireUser, wrap(async (req, res) => {

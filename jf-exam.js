@@ -334,6 +334,11 @@ function jfNeetSecs(parts, n) {
 const JF_PCM = ['physics', 'chemistry', 'mathematics'];
 const JF_ADV_NOTE = 'Single-correct (+3/−1) and numerical (+4/0) sections. Multi-correct and matching questions are in the real JEE Advanced papers under Previous Year Papers.';
 const JF_SERIES = [
+  // v7.9 mini mocks: 15 questions in 30 minutes with the real marking. Not counted as full mocks; on the Free plan the
+  // 15 questions count toward the daily question limit (server-checked in startMockTest).
+  { id: 'JM_MINI', track: 'JEE', exam: 'JEE_MAIN', mini: true, icon: '⚡', color: '#0EA5E9', title: 'Mini Mocks', pattern: '15 Q · 60 marks · 30 min · NTA marking', time: 30, max: 30, sections: jfMainSecs(JF_PCM, 4, 1) },
+  { id: 'JA_MINI', track: 'JEE', exam: 'JEE_ADV', mini: true, icon: '⚡', color: '#0EA5E9', title: 'Mini Mocks (Adv)', pattern: '15 Q · hard + extreme · 45 min', time: 45, diff: ['hard', 'extreme'], max: 30, sections: jfAdvSecs(JF_PCM, 3, 2) },
+  { id: 'NT_MINI', track: 'NEET', exam: 'NEET', mini: true, icon: '⚡', color: '#0EA5E9', title: 'Mini Mocks', pattern: '15 Q · 60 marks · 30 min · NTA marking', time: 30, max: 30, sections: jfNeetSecs(['physics', 'chemistry', 'botany', 'zoology'], 4).map((x, i) => Object.assign(x, { count: i === 3 ? 3 : 4 })) },
   { id: 'JM_PYQ', track: 'JEE', exam: 'JEE_MAIN', pyq: 'JEE_MAIN', icon: '📜', color: '#B45309', title: 'PYQ Mix Tests — JEE Main', pattern: '75 real JEE Main PYQs from different shifts · 300 marks · 3 h', time: 180, max: 30, sections: jfMainSecs(JF_PCM, 20, 5) },
   { id: 'JA_PYQ', track: 'JEE', exam: 'JEE_ADV', pyq: 'JEE_ADV', icon: '📜', color: '#B45309', title: 'PYQ Mix Tests — JEE Advanced', pattern: 'Real JEE Advanced / IIT-JEE PYQs (2007–2025) · 42 Q · 3 h', time: 180, max: 20, sections: jfAdvSecs(JF_PCM, 8, 6) },
   { id: 'NT_PYQ', track: 'NEET', exam: 'NEET', pyq: 'NEET', icon: '📜', color: '#B45309', title: 'PYQ Mix Tests — NEET', pattern: '180 real NEET PYQs (2020–2025) · 720 marks · 3 h', time: 180, max: 10, sections: jfNeetSecs(['physics', 'chemistry', 'botany', 'zoology'], 45) },
@@ -678,7 +683,8 @@ async function jfConfirmTest(key) {
 
 /* ── 9. MOCK RUNTIME ───────────────────────────────────────────── */
 async function startMockTest(key, resume) {
-  if (!resume && _jfBackendConfigured() && _jfUser && !isPlanAtLeast('pro')) {
+  const _mini = !!(key && (jfSeries(String(key).split('#')[0]) || {}).mini);
+  if (!resume && !_mini && _jfBackendConfigured() && _jfUser && !isPlanAtLeast('pro')) {
     try { await jfApi('/usage/mock', {}); }
     catch (e) { if (e.status === 429) { showToast('You have used this month\'s full mock tests.', 'warn'); showUpgradeSheet('all_mocks'); return; } }
   }
@@ -686,6 +692,13 @@ async function startMockTest(key, resume) {
   let t;
   try { t = await jfGetTest(key); } catch (e) { showToast(e.message || 'Could not load test', 'warn'); return; }
   if (!t) return;
+  if (_mini && !resume && !isPlanAtLeast('basic') && typeof jfCountQuestion === 'function') {
+    // Free plan: a mini mock's questions use the daily free questions (the server counts each once a day).
+    for (const q of t.questions) {
+      const r = await jfCountQuestion('practice', q._origId || q.id);
+      if (r && r.allowed === false) { ['mock-setup-overlay', 'mock-confirm'].forEach((id) => { const el = document.getElementById(id); if (el) el.remove(); }); showPracticeLimitWall(); return; }
+    }
+  }
   ['mock-setup-overlay', 'mock-confirm'].forEach((id) => { const el = document.getElementById(id); if (el) el.remove(); });
   _mock = {
     config: { label: t.label, sections: t.sections, rankable: t.rankable, exam: t.exam, real: !!t.real }, configKey: key, test: t,
@@ -862,6 +875,7 @@ function _showMockResult(R, pct, air, timeTaken, maxScore) {
     (air != null && !can('percentile_estimate') ? '<button class="jfx-lockcard" data-onclick="showUpgradeSheet(\'percentile_estimate\')"><b>🔒 Estimated AIR & percentile</b><span>See where this score would rank you — included in Pro and above.</span></button>' :
      air != null ? '<div class="jfx-air"><div>Estimated AIR</div><b>' + air.toLocaleString('en-IN') + '</b><span>~' + (Math.round(pct * 10) / 10) + ' percentile</span><small>⚠️ Rough estimate from a practice curve, not official NTA data.</small></div>' :
       (_mock.config.real ? '<div class="jfx-note">Original paper with its original marking. Compare with the real cut-offs for that year on the official site.</div>' : '')) +
+    jfNextThreeHTML(_mock._rv || []) +
     '<div class="jfx-h2">Subject-wise</div><table class="jfx-table"><thead><tr><th>Subject</th><th>✓</th><th>✗</th><th>—</th><th>Marks</th></tr></thead><tbody>' + subjRows + '</tbody></table>' +
     '<div class="jfx-h2">Section-wise</div>' + R.sections.map((s) => { const p = s.maxScore ? Math.round(Math.max(0, s.score) / s.maxScore * 100) : 0; return '<div class="jfx-secrow"><div><b>' + jfEsc(s.name) + '</b><span>✓ ' + s.correct + (s.partial ? ' · ◐ ' + s.partial : '') + ' · ✗ ' + s.wrong + ' · — ' + s.skip + '</span></div><b>' + s.score + '/' + s.maxScore + '</b><div class="jfx-bar sm"><i style="width:' + p + '%"></i></div></div>'; }).join('') +
     (hist.length > 1 ? '<div class="jfx-h2">Your last ' + hist.length + ' tests in this series</div>' + hist.map((h) => '<div class="jfx-secrow"><div><b>' + jfEsc(h.examLabel || '') + '</b><span>' + jfEsc(h.date || '') + '</span></div><b>' + h.score + '/' + (h.maxScore || '') + '</b></div>').join('') : '') +
@@ -881,6 +895,49 @@ function _showMockResult(R, pct, air, timeTaken, maxScore) {
       const rv = document.createElement('div'); rv.innerHTML = jfMockReviewHTML(_mock._rv);
       content.insertBefore(rv, content.querySelector('.btn-primary'));
     } catch (e) {}
+  });
+}
+/* v7.9 "Do these 3 things next": one-tap follow-ups from this test (wrong answers, weakest chapter, slowest chapter). */
+function jfNextThree(rv) {
+  const by = {};
+  rv.forEach((x) => { const q = x.q || {}; const k = q.s + '|' + q.ch; const c = by[k] || (by[k] = { s: q.s, ch: q.ch, w: 0, sk: 0, n: 0, ms: 0 }); c.n++; c.ms += x.ms || 0; if (!x.attempted) c.sk++; else if (!x.correct) c.w++; });
+  const enc = (ch) => encodeURIComponent(ch).replace(/'/g, '%27');
+  const chs = Object.values(by).filter((c) => c.ch && c.s).sort((a, b) => (b.w * 2 + b.sk) - (a.w * 2 + a.sk) || b.n - a.n);
+  const out = [];
+  const wrong = rv.filter((x) => x.attempted && !x.correct).length;
+  if (wrong) out.push({ icon: '🔁', t: 'Redo the ' + wrong + ' you got wrong', s: 'Same questions, solution after each', fn: 'jfRedoMockWrong()' });
+  const weak = chs.filter((c) => c.w + c.sk > 0);
+  weak.slice(0, out.length ? 1 : 2).forEach((c) => out.push({ icon: '📚', t: 'Practise ' + c.ch, s: c.w + ' wrong · ' + c.sk + ' skipped in this test', fn: "closeMockResult();jfTopicPractice('" + c.s + "','" + enc(c.ch) + "')" }));
+  const slow = Object.values(by).filter((c) => c.n >= 2 && c.ch && !out.some((o) => o.t === 'Practise ' + c.ch)).sort((a, b) => b.ms / b.n - a.ms / a.n)[0];
+  if (slow && slow.ms / slow.n >= 60000) out.push({ icon: '⏱️', t: 'Speed up ' + slow.ch, s: 'About ' + Math.round(slow.ms / slow.n / 1000) + ' s a question here · timed topic test', fn: "closeMockResult();jfTopicTest('" + slow.s + "','" + enc(slow.ch) + "')" });
+  weak.filter((c) => !out.some((o) => o.t === 'Practise ' + c.ch)).forEach((c) => { if (out.length < 3) out.push({ icon: '📚', t: 'Practise ' + c.ch, s: c.w + ' wrong · ' + c.sk + ' skipped in this test', fn: "closeMockResult();jfTopicPractice('" + c.s + "','" + enc(c.ch) + "')" }); });
+  if (out.length < 3) out.push({ icon: '⚡', t: 'Take a mini mock tomorrow', s: '15 questions · 30 minutes · real marking', fn: 'closeMockResult();jfStartMini()' });
+  return out.slice(0, 3);
+}
+function jfNextThreeHTML(rv) {
+  const items = jfNextThree(rv);
+  return '<div class="jfx-h2">Do these 3 things next</div><div class="jfx-next3" id="jfx-next3">' + items.map((x, i) =>
+    '<button class="jfx-next" data-onclick="' + x.fn + '"><span class="jfx-next-n">' + (i + 1) + '</span><span class="jfx-next-i">' + x.icon + '</span>' +
+    '<span class="jfx-next-t"><b>' + jfEsc(x.t) + '</b><span>' + jfEsc(x.s) + '</span></span><span class="jfx-next-go">›</span></button>').join('') + '</div>';
+}
+function jfRedoMockWrong() {
+  const ids = new Set((_mock && _mock._rv || []).filter((x) => x.attempted && !x.correct).map((x) => x.q._origId || x.q.id));
+  const pool = Q.filter((q) => ids.has(q.id));
+  if (!pool.length) { showToast('Nothing to redo.', 'info'); return; }
+  closeMockResult();
+  jfStartQuizSet(pool.map(shuffleQuestion), 'topicp');
+}
+function jfStartMini() {
+  const exam = jfExamNow();
+  const sid = exam === 'NEET' ? 'NT_MINI' : (exam === 'JEE_ADV' && jfAdvUnlocked() ? 'JA_MINI' : 'JM_MINI');
+  const s = jfSeries(sid);
+  return jfEnsureTrackBank(s.track).then((ok) => {
+    if (!ok) { showToast('Could not load the questions. Check your internet and try again.', 'warn'); return; }
+    const n = jfSeriesPlan(s).nTests, done = jfSeriesDone();
+    if (!n) { showToast('Not enough questions for a mini mock yet.', 'warn'); return; }
+    let k = 1; while (k <= n && done[sid + '#' + k]) k++;
+    ['jfx-testpick', 'mock-setup-overlay'].forEach((id) => { const el = document.getElementById(id); if (el) el.remove(); });
+    return jfConfirmTest(sid + '#' + (k > n ? 1 + Math.floor(Math.random() * n) : k));
   });
 }
 function jfOpenReview(filter) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <!-- JEEForge v6.0 — security rebuild -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://checkout.razorpay.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://jeeforge-v-8bf02-default-rtdb.asia-southeast1.firebasedatabase.app wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.jeeforge.example https://lumberjack.razorpay.com; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://jeeforge-v-8bf02.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://checkout.razorpay.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://jeeforge-v-8bf02-default-rtdb.asia-southeast1.firebasedatabase.app wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://api.jeeforge.example https://lumberjack.razorpay.com; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://jeeforge-v-8bf02.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
@@ -784,6 +784,7 @@
           <div><div style="font-size:14px;font-weight:600;color:var(--text);">Edit Weak Chapters</div><div style="font-size:12px;color:var(--text3);">Update priority topics</div></div>
           <span style="margin-left:auto;color:var(--text3);">›</span>
         </button>
+        <div id="jf-remind-row" style="display:none;"></div>
         <button data-onclick="jfOpenTour(0)" id="jf-tour-row" style="display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:none;border:none;border-bottom:1px solid var(--border);cursor:pointer;text-align:left;">
           <span style="font-size:18px;">✨</span>
           <div><div style="font-size:14px;font-weight:600;color:var(--text);">What can JEEForge do?</div><div style="font-size:12px;color:var(--text3);">Take the 30-second tour</div></div>
@@ -935,6 +936,7 @@
 <script src="/jf-xp.js"></script>
 <script src="/jf-features.js"></script>
 <script src="/jf-start.js"></script>
+<script src="/jf-remind.js"></script>
 <script src="/jf-motion.js"></script>
 
 <!-- ══ MISTAKE BOOK SCREEN ══ -->

@@ -219,6 +219,8 @@ function jfRenderPracticeHub() {
   const streak = (() => { const st = jfDailyState(); let n = 0; for (let i = 0; i < 60; i++) { const d = jfISTDate(Date.now() - i * 86400000); const x = st[d]; if (x && x.done.length >= x.ids.length) n++; else if (i > 0) break; } return n; })();
   const pct = Math.round(doneN / total * 100);
   const tile = (icon, title, sub, onclick, cls) => '<button class="jfx-tile ' + (cls || '') + '" data-onclick="' + onclick + '"><span class="jfx-tile-ico">' + icon + '</span><b>' + title + '</b><span>' + sub + '</span></button>';
+  const big = (icon, title, sub, onclick, id) => '<button class="jfx-big" id="' + id + '" data-onclick="' + onclick + '"><span class="jfx-big-ico">' + icon + '</span><span class="jfx-big-t"><b>' + title + '</b><span>' + jfEsc(sub) + '</span></span><span class="jfx-next-go">›</span></button>';
+  const mistakes = (typeof getMistakeBook === 'function' ? getMistakeBook() : []).length;
   const c = jfBankCounts();
   pe.style.textAlign = 'left'; pe.style.padding = '4px 0 20px';
   pe.innerHTML =
@@ -229,17 +231,66 @@ function jfRenderPracticeHub() {
       '<div class="jfx-daily-txt"><span class="jfx-daily-k">DAILY PRACTICE · ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + '</span>' +
       '<b>' + (doneN >= total ? 'Done for today ✓' : doneN ? 'Continue today\'s 10' : 'Today\'s 10 questions') + '</b>' +
       '<span>Same set for every ' + JF_TRACKS[track].short + ' student today' + (streak ? ' · 🔥 ' + streak + '-day streak' : '') + '</span></div><span class="jfx-daily-go">›</span></button>' +
-    '<div class="jfx-h2">Choose how to practise</div><div class="jfx-tiles">' +
+    // v7.9 (IMPROVEMENTS "Next"): three big choices; everything else under "More".
+    '<div class="jfx-search"><input id="jfx-search" type="search" autocomplete="off" placeholder="Search a chapter or topic, e.g. projectile" aria-label="Search a chapter or topic" data-oninput="jfPracticeSearch(this.value)"/><div id="jfx-search-res" aria-live="polite"></div></div>' +
+    '<div class="jfx-h2">What do you want to do?</div><div class="jfx-big3">' +
+      big('📚', 'Practise a chapter', 'Any chapter · untimed, answer after each', 'jfOpenTopicPicker()', 'jfx-big-ch') +
+      big('📝', 'Take a test', 'Mini mock (15 Q · 30 min), full mocks, papers', 'jfOpenTestPicker()', 'jfx-big-test') +
+      big('🔁', 'Revise mistakes', mistakes ? mistakes + ' question' + (mistakes === 1 ? '' : 's') + ' to fix' : 'Nothing yet. Wrong answers land here', 'openMistakeBook()', 'jfx-big-mb') +
+    '</div><details class="jfx-more"><summary>More ways to practise</summary><div class="jfx-tiles">' +
       tile('🎯', 'Adaptive practice', 'Difficulty grows with you', 'openDiffModal()') +
       tile('💪', 'Weak-chapter drill', 'Your 3 weakest chapters', 'jfWeakDrill()') +
-      tile('📚', 'Topic test', 'Any chapter · timed or untimed', 'jfOpenTopicPicker()') +
       tile('🧩', 'Sectional test', 'One subject, exam pattern', 'jfOpenSectional()') +
-      tile('📝', 'Full mock test', 'Real pattern · instant analysis', 'openMockSetup(null,\'' + exam + '\')') +
       tile('📜', 'Previous year papers', 'Practise or take as a test', 'openPYQScreen()') +
       tile('🔥', 'Most asked topics', 'Chapters PYQs repeat most', 'jfOpenMostAsked()') +
       tile('🃏', 'Flashcards', 'Flip-to-recall formulas', 'jfOpenFlashPicker()') +
-      tile('🔁', 'Mistake book', 'Retry what you got wrong', 'openMistakeBook()') +
-    '</div>';
+    '</div></details>';
+}
+/* "Take a test": mini mock first, then the longer formats. */
+function jfOpenTestPicker() {
+  const exam = jfExamNow();
+  const row = (icon, t, sub, fn, id) => '<button class="jfx-next" id="' + id + '" data-onclick="' + fn + '"><span class="jfx-next-i">' + icon + '</span><span class="jfx-next-t"><b>' + t + '</b><span>' + sub + '</span></span><span class="jfx-next-go">›</span></button>';
+  jfSheet('jfx-testpick', '<div class="jfx-h1">📝 Take a test</div><div class="jfx-sub" style="margin-bottom:12px;">Timed, with the real marking. Results show what to do next.</div><div class="jfx-next3">' +
+    row('⚡', 'Mini mock', '15 questions · ' + (exam === 'JEE_ADV' && jfAdvUnlocked() ? '45' : '30') + ' minutes · real marking', 'jfStartMini()', 'tp-mini') +
+    row('📘', 'Full mock test', 'Full length, real exam pattern', "document.getElementById('jfx-testpick').remove();openMockSetup(null,'" + exam + "')", 'tp-full') +
+    row('🧩', 'Sectional test', 'One subject, exam pattern', "document.getElementById('jfx-testpick').remove();jfOpenSectional()", 'tp-sec') +
+    row('📚', 'Topic test', 'One chapter · 15 questions', "document.getElementById('jfx-testpick').remove();jfOpenTopicPicker()", 'tp-topic') +
+    row('📜', 'Previous year paper', 'Real papers · official answers', "document.getElementById('jfx-testpick').remove();openPYQScreen()", 'tp-pyq') +
+    '</div><button class="jfx-btn2" data-onclick="document.getElementById(\'jfx-testpick\').remove()">Close</button>').style.zIndex = 8000;
+}
+/* Search: chapter names, and questions whose text or key idea mentions the words (a "topic"). */
+let _jfSearchT = null;
+function jfPracticeSearch(v) {
+  clearTimeout(_jfSearchT);
+  _jfSearchT = setTimeout(() => jfPracticeSearchNow(v), 180);
+}
+async function jfPracticeSearchNow(v) {
+  const box = document.getElementById('jfx-search-res'); if (!box) return;
+  const qy = String(v || '').trim().toLowerCase();
+  if (qy.length < 2) { box.innerHTML = ''; return; }
+  const exam = jfExamNow(), track = jfExamTrack(exam);
+  if (!window.JF_BANKS[track]) { box.innerHTML = '<div class="jfx-sub">Loading questions…</div>'; await jfEnsureTrackBank(track); }
+  const words = qy.split(/\s+/).filter(Boolean);
+  const has = (t) => { t = String(t || '').toLowerCase(); return words.every((w) => t.includes(w)); };
+  const chs = [];
+  JF_TRACKS[track].subjects.forEach((subj) => jfTopicChapters(subj, exam).forEach((x) => { if (has(x.ch)) chs.push({ subj, ch: x.ch, n: x.n }); }));
+  const hits = Q.filter((q) => JF_TRACKS[track].subjects.includes(q.s) && jfInExamFor(q, exam) && jfIsChoice(getQType(q)) && (has(q.q) || has(q.con)));
+  const enc = (ch) => encodeURIComponent(ch).replace(/'/g, '%27');
+  box.innerHTML = (chs.length || hits.length) ? '<div class="jfx-chlist">' +
+    chs.slice(0, 6).map((x) => '<div class="jfx-ch"><div class="jfx-ch-t"><b>' + jfEsc(x.ch) + '</b><span>' + jfEsc(JF_SUBJ_NAME[x.subj]) + ' · ' + x.n + ' questions</span></div>' +
+      '<button class="jfx-chip" data-onclick="jfTopicPractice(\'' + x.subj + '\',\'' + enc(x.ch) + '\')">Practise</button>' +
+      '<button class="jfx-chip on" data-onclick="jfTopicTest(\'' + x.subj + '\',\'' + enc(x.ch) + '\')">Test</button></div>').join('') +
+    (hits.length ? '<button class="jfx-next" id="jfx-search-topic" data-onclick="jfSearchPractice(\'' + enc(qy) + '\')"><span class="jfx-next-i">🔎</span><span class="jfx-next-t"><b>' +
+      jfFmt(hits.length) + ' question' + (hits.length === 1 ? '' : 's') + ' about “' + jfEsc(qy) + '”</b><span>Practise ' + Math.min(20, hits.length) + ' of them now</span></span><span class="jfx-next-go">›</span></button>' : '') +
+    '</div>' : '<div class="jfx-sub" style="padding:8px 2px;">Nothing found for “' + jfEsc(qy) + '”. Try a chapter name or a shorter word.</div>';
+}
+function jfSearchPractice(enc) {
+  const qy = decodeURIComponent(enc).toLowerCase(), words = qy.split(/\s+/).filter(Boolean);
+  const has = (t) => { t = String(t || '').toLowerCase(); return words.every((w) => t.includes(w)); };
+  const exam = jfExamNow(), track = jfExamTrack(exam);
+  const pool = Q.filter((q) => JF_TRACKS[track].subjects.includes(q.s) && jfInExamFor(q, exam) && jfIsChoice(getQType(q)) && (has(q.q) || has(q.con)));
+  if (!pool.length) { showToast('No questions found.', 'info'); return; }
+  jfStartQuizSet(fisherShuffle(pool).slice(0, 20).map(shuffleQuestion), 'topicp');
 }
 function jfOpenSectional() {
   const exam = jfExamNow();

@@ -11,7 +11,7 @@
   "navigationDividerColor": "#000000",
   "navigationDividerColorDark": "#000000",
   "backgroundColor": "#2458CD",
-  "enableNotifications": false,
+  "enableNotifications": true,
   "startUrl": "/?src=twa",
   "iconUrl": "https://jeeforge.netlify.app/icons/icon-512.png",
   "maskableIconUrl": "https://jeeforge.netlify.app/icons/maskable-512.png",
@@ -20,8 +20,8 @@
     "path": "/home/user/JEEForge_v6/android/signing/upload-keystore.jks",
     "alias": "upload"
   },
-  "appVersionName": "7.8.0",
-  "appVersionCode": 4,
+  "appVersionName": "7.9.0",
+  "appVersionCode": 5,
   "shortcuts": [],
   "generatorApp": "bubblewrap-core",
   "fallbackType": "customtabs",
@@ -38,5 +38,5 @@
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "displayOverride": [],
-  "appVersion": "7.8.0"
+  "appVersion": "7.9.0"
 }

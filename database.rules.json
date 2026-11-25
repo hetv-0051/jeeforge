@@ -33,6 +33,9 @@
         "addons": {
           ".write": false
         },
+        "reminder": {
+          ".write": false
+        },
         "exam": {
           ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || (data.child('changes').val() === 0 && newData.child('changes').val() === 1))",
           ".validate": "newData.hasChildren(['exam', 'changes', 'setAt'])",
@@ -116,6 +119,10 @@
       ".write": false
     },
     "parent_tokens": {
+      ".read": false,
+      ".write": false
+    },
+    "reminders": {
       ".read": false,
       ".write": false
     },

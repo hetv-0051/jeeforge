@@ -76,3 +76,26 @@ self.addEventListener('fetch', (e) => {
     }))
   );
 });
+
+/* v7.9 daily study reminder (FCM web push, sent by netlify/functions/remind.js). The payload is FCM's JSON:
+   { notification: { title, body, … }, fcmOptions: { link } }. Tapping opens today's 10 in the app. */
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { notification: { body: e.data ? e.data.text() : '' } }; }
+  const n = d.notification || {};
+  const link = (d.fcmOptions && d.fcmOptions.link) || (d.data && d.data.link) || '/?src=reminder';
+  e.waitUntil(self.registration.showNotification(n.title || 'JEEForge', {
+    body: n.body || 'Today\'s 10 questions are ready.', icon: n.icon || '/icons/icon-192.png', badge: '/icons/icon-96.png',
+    tag: n.tag || 'jf-daily', data: { link }
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.link) || '/?src=reminder', self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => new URL(c.url).origin === url.origin);
+    if (open) { open.postMessage({ type: 'jf-reminder' }); return open.focus(); }
+    return self.clients.openWindow(url.href);
+  }));
+});

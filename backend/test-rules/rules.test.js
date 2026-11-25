@@ -92,6 +92,8 @@ test('plan / details / usage stay server-only', async () => {
   denied(await req('PATCH', 'users/u1', { plan: { plan: 'max' } }, 'u1'));
   denied(await req('PUT', 'users/u1/addons/parent', { expiresAt: 9e15 }, 'u1'));   // v7.9 parent add-on: server-only
   denied(await req('PATCH', 'users/u1', { addons: { parent: { expiresAt: 9e15 } } }, 'u1'));
+  denied(await req('PUT', 'users/u1/reminder', { on: true, time: '07:00', tokens: {} }, 'u1'));   // v7.9 reminders: server-only
+  denied(await req('PUT', 'reminders/0700/u1', true, 'u1'));
   denied(await req('PUT', 'users/u1/details', { x: 1 }, 'u1'));
   denied(await req('PUT', 'usage/u1', { q: 0 }, 'u1'));
   denied(await req('PUT', 'payments/p1', { ok: true }, 'u1'));

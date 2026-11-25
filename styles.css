@@ -1386,3 +1386,27 @@ body.dark .start-btn{box-shadow:var(--shadow);}
 /* v7.9 pricing: Parent add-on card under the plan cards */
 .jfx-addon{margin-top:14px;}
 .jfx-compare .no{font-size:11px;}
+/* v7.9 Practice tab: search, three big choices, "More"; "Take a test" and "Do these 3 next" rows */
+.jfx-search{margin:14px 0 4px;}
+.jfx-search input{width:100%;min-height:46px;padding:12px 14px;border-radius:var(--radius2);border:1.5px solid var(--inputBdr);background:var(--inputBg);color:var(--text);font-size:15px;font-family:inherit;}
+.jfx-search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,126,255,.15);}
+#jfx-search-res .jfx-chlist{margin-top:8px;}
+.jfx-big3{display:flex;flex-direction:column;gap:10px;}
+.jfx-big,.jfx-next{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;border-radius:var(--radius);border:1.5px solid var(--border);background:var(--card);color:var(--text);text-align:left;cursor:pointer;font-family:inherit;box-shadow:var(--shadow1,0 2px 10px rgba(0,0,0,.05));}
+.jfx-big:hover,.jfx-next:hover{border-color:var(--accent);}
+.jfx-big-ico{font-size:26px;width:46px;height:46px;border-radius:14px;background:var(--accentLight);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.jfx-big-t,.jfx-next-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.jfx-big-t b{font-size:16px;font-weight:900;}
+.jfx-big-t span,.jfx-next-t span{font-size:12px;color:var(--text3);}
+.jfx-next-t b{font-size:14px;font-weight:800;}
+.jfx-next-go{font-size:22px;color:var(--text3);}
+.jfx-next-i{font-size:22px;flex-shrink:0;}
+.jfx-next-n{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.jfx-next3{display:flex;flex-direction:column;gap:8px;margin-bottom:6px;}
+.jfx-more{margin-top:14px;}
+.jfx-more>summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:800;color:var(--accent);cursor:pointer;}
+.jfx-more .jfx-tiles{margin-top:6px;}
+.jfx-more>summary{list-style:none;}
+.jfx-more>summary::-webkit-details-marker{display:none;}
+.jfx-more>summary::before{content:'▸';margin-right:8px;font-size:12px;}
+.jfx-more[open]>summary::before{content:'▾';}

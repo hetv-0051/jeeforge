@@ -1,8 +1,9 @@
 {
- "_note": "sha256 of every vendored file (firebase 10.12.2 compat, katex 0.16.47 from npm, Outfit fonts). Change only after checking the new upstream release, then: node tools/build_site.js --write-vendor-hashes",
+ "_note": "sha256 of every vendored file (firebase 10.12.2 compat incl. messaging (v7.9, from npm via jsDelivr), katex 0.16.47 from npm, Outfit fonts). Change only after checking the new upstream release, then: node tools/build_site.js --write-vendor-hashes",
  "files": {
   "vendor/firebase/firebase-app-compat.js": "24a1fd90a9424647636669f59013201ba385eff82a58f88c76a7d400d4d71139",
   "vendor/firebase/firebase-auth-compat.js": "277f6ef70525168247921e7a51fe995ecc66f9c3cf56c97f0d2bc262f74b5906",
+  "vendor/firebase/firebase-messaging-compat.js": "3550a8481c2f8f379f7f511a05d02ff7a441d9795b9fe141eed52ca199e58e3c",
   "vendor/fonts/JetBrainsMono-400-latin-ext.woff2": "505dfba8ecbe77e82765f36d317ed7ef4ac42719dc5f4ae68d1c483fd22d0d14",
   "vendor/fonts/JetBrainsMono-400-latin.woff2": "14425ba9c695763c1547f48a206b7aa60350a33ae23de09f0407877f3fcd89eb",
   "vendor/fonts/Outfit-400-latin-ext.woff2": "0f53d1c03b3918d744a843b5039001ee31695ca1e255e3914188df81beb461e9",

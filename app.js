@@ -65,6 +65,12 @@ const JF_CONFIG = {
                         (window.matchMedia && matchMedia('(display-mode: standalone)').matches)))
                         ? location.host : 'jeeforge-v-8bf02.firebaseapp.com',
   firebaseProjectId:  'jeeforge-v-8bf02',
+  // v7.9 daily reminders (Firebase Cloud Messaging). All three are public values from the Firebase console; the reminder
+  // row stays hidden until they are filled. Project settings → General → Your apps (web app): appId; Project number =
+  // firebaseSenderId. Project settings → Cloud Messaging → Web Push certificates → Generate key pair: fcmVapidKey.
+  firebaseAppId:      '',
+  firebaseSenderId:   '',
+  fcmVapidKey:        '',
   // Razorpay key id is now returned by the backend with each order.
   // v7.6.1: the API runs on this same site as a Netlify Function at /v1 (tools' local test host keeps its mock API).
   backendUrl:       (location.hostname === 'jeeforge.test' ? 'https://api.jeeforge.example' : location.origin + '/v1'),
@@ -4147,6 +4153,8 @@ let sesStats={correct:0,total:0};
 
 /* [v6] removed: getUserPlan — see JEEForge v6 auth layer */
 /* [v6] removed: setUserPlan — see JEEForge v6 auth layer */
+/* ISO week id like "2026-48" (the streak freeze resets every Monday). */
+function jfIsoWeek(t){const d=new Date(t||Date.now());d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+'-'+(1+Math.round(((d-w1)/86400000-3+(w1.getDay()+6)%7)/7));}
 function isPlanAtLeast(required) { return jfPlanRank(getUserPlan()) >= jfPlanRank(required); }
 function getFreeQuestionsToday(){
   const today = new Date().toDateString();
@@ -4705,7 +4713,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   if(sd.lastDate&&sd.lastDate!==todayStr()&&sd.lastDate!==yest){
     // Streak freeze: one missed day per week is forgiven automatically.
     const dayBefore=new Date(Date.now()-2*86400000).toDateString();
-    const wk=(()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+'-'+(1+Math.round(((d-w1)/86400000-3+(w1.getDay()+6)%7)/7));})();
+    const wk=jfIsoWeek();
     if(sd.lastDate===dayBefore && sd.count>0 && LS.get('jf_freeze_week','')!==wk){
       LS.set('jf_freeze_week',wk); sd.lastDate=yest; LS.set("jf_streak",sd);
       setTimeout(()=>showToast('🧊 Streak freeze used — your '+sd.count+'-day streak is safe. 1 freeze per week.','info'),2500);
@@ -4874,7 +4882,7 @@ function switchTab(tab){
     }
   });
   if(tab!=='practice') _spacedReviewMode=false;
-  if(tab==='practice') openDiffModal();
+  // v7.9: the Practice tab opens on its hub (three big choices). Adaptive practice is under "More" (openDiffModal).
   if(tab==='progress'){renderProgress();renderAnalytics();}
   if(tab==='profile') renderProfile();
   if(tab==='mistakes'){renderMistakeBook();}
@@ -5056,6 +5064,14 @@ function renderHome(){
   })();
   // Streak card
   (document.getElementById('streak-count')||{}).innerHTML=`${streakData.count} <span class="streak-unit">days</span>`;
+  // v7.9: show the weekly streak freeze (1 missed day a week is forgiven automatically at app start)
+  (function(){
+    const used = LS.get('jf_freeze_week','') === jfIsoWeek();
+    let el = document.getElementById('jf-freeze');
+    const anchor = document.getElementById('streak-best');
+    if (!el && anchor && anchor.parentNode) { el = document.createElement('div'); el.id = 'jf-freeze'; el.style.cssText = 'font-size:11px;color:rgba(255,255,255,0.8);margin-top:3px;'; anchor.parentNode.parentNode.insertBefore(el, anchor.parentNode.nextSibling); }
+    if (el) el.textContent = used ? '🧊 Streak freeze used this week · new one on Monday' : '🧊 1 streak freeze ready · a missed day this week is forgiven';
+  })();
   // v5.0: Best streak secondary stat
   const _bestStreak = Math.max(LS.get('jf_best_streak', 0), streakData.count);
   LS.set('jf_best_streak', _bestStreak);

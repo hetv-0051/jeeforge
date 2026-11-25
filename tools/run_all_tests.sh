@@ -19,5 +19,7 @@ run "e2e real offline"     node tools/e2e_offline.js
 run "e2e plan features"    node tools/e2e_features.js
 run "e2e plans site"       node tools/e2e_site.js
 run "e2e simpler start"    node tools/e2e_start.js
+run "e2e pricing v7.9"     node tools/e2e_pricing.js
+run "e2e next steps v7.9"  node tools/e2e_next.js
 run "e2e full sweep"        bash -c 'cd tools && node e2e_full_test.js > /tmp/jf_full.log 2>&1; s=$?; tail -5 /tmp/jf_full.log; exit $s'
 [[ $fail == 0 ]] && echo "ALL TESTS PASSED" || { echo "SOME TESTS FAILED"; exit 1; }
