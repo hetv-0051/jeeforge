@@ -159,7 +159,9 @@ android {
     buildTypes {
         release {
             minifyEnabled true
-            signingConfig signingConfigs.release
+            // Signed with the upload key when ../signing/keystore.properties exists; otherwise an unsigned bundle
+            // is built (sign it with jarsigner/apksigner before uploading).
+            if (keystorePropsFile.exists()) { signingConfig signingConfigs.release }
         }
     }
     compileOptions {

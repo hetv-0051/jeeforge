@@ -170,6 +170,23 @@ function createApp(deps) {
     res.set('Cache-Control', 'no-store'); res.json(await adminSvc.summary());
   }));
 
+  // v7.7 Owner/tester access: admin grants a plan to an account for N days (written server-side, like a payment).
+  app.post('/admin/grant-plan', requireUser, wrap(async (req, res) => {
+    if (!isAdmin(req)) return res.status(403).json({ error: 'Admin only' });
+    const { email, uid: rawUid, plan, days } = req.body || {};
+    const d = Math.floor(Number(days));
+    if (!['free', 'basic', 'pro', 'max'].includes(plan) || !(d >= 1 && d <= 3660)) return res.status(400).json({ error: 'plan must be free|basic|pro|max and days 1–3660' });
+    let uid = typeof rawUid === 'string' && /^[A-Za-z0-9_-]{6,128}$/.test(rawUid) ? rawUid : null;
+    if (!uid && typeof email === 'string' && email.length < 200) { try { uid = (await auth.getUserByEmail(email.trim().toLowerCase())).uid; } catch (e) { uid = null; } }
+    if (!uid) return res.status(404).json({ error: 'No account with that email' });
+    const t = now();
+    const record = plan === 'free' ? { plan: 'free', planExpiresAt: 0, revokedAt: t, grantedBy: req.user.uid }
+      : { plan, term: 'grant', planActivatedAt: t, planExpiresAt: t + d * 86400000, grantedBy: req.user.uid, amountPaid: 0 };
+    await db.ref(`users/${uid}/plan`).set(record);
+    log.info && log.info('[admin] plan granted', plan, d);
+    res.json({ ok: true, uid, plan: record });
+  }));
+
   // Google Play requires full account deletion. Payment records are kept (tax law).
   app.post('/delete-account', requireUser, wrap(async (req, res) => {
     const uid = req.user.uid;

@@ -61,6 +61,25 @@ on each PYQ answer asks the server (`POST /v1/ai/pyq-solution`, `backend/lib/pyq
   "not available right now".
 - Claim text updated: "official answers and AI step-by-step solutions" (onboarding, Play listing).
 
+## 1d. Sign-in fix, plans website, app motion, owner access
+- **Google sign-in in the app looped back to sign-up.** In the TWA, Chrome blocks the cross-site storage that the
+  firebaseapp.com redirect needs. Inside the app, sign-in now uses this site's own `/__/auth` handler (already proxied
+  by Netlify). The browser keeps the popup. Errors are now shown instead of a silent loop. **Owner:** add
+  `https://jeeforge.netlify.app/__/auth/handler` to the Google OAuth web client (see WHAT_GOES_WHERE.md).
+- **Plans website** at `/plans` (`plans.html`, `site.css`, `site.js`):
+  - Dark, motion-design page: kinetic headline, floating phones with real app screens, scroll reveals and
+    counters. Counts come from `data/pyq/index.json`; prices come from the server.
+  - "Get <plan>" → `/?buy=<plan>&term=<term>` → the web app's normal checkout (sign-in, details, Razorpay, then
+    "plan active, open the app").
+  - Never inside the Play app. The web sign-in card links to it; the link is hidden in store mode.
+- **App motion** (`jf-motion.js` + styles): cards slide in on every tab, splash/logo pop, an XP bar that animates and
+  shines, press feedback, and a burst on level-up. Everything is off with reduced motion.
+- **Owner/tester access:** admin-only `POST /v1/admin/grant-plan`, an admin card in Profile and
+  `backend/scripts/grant-plan.js`, or edit `users/<uid>/plan` in the Firebase console.
+- **Android:** a release build without the upload key now gives an unsigned AAB to sign (no more build crash).
+- Tests: `tools/e2e_site.js` and `backend/test/grant.test.js`. Full suite: 16 groups, ALL TESTS PASSED
+  (backend 64, DB rules 12).
+
 ## 2. Files
 - New: `jf-access.js` (purchase sheet, plan re-check, offline rules, offline warm-up), `jf-xp.js` (levels).
 - New: `tools/brand/mark.html` and `tools/brand/make_icons.js` (logo source and icon renderer).

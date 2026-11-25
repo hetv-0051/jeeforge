@@ -1352,3 +1352,20 @@ body.dark .start-btn{box-shadow:var(--shadow);}
 .jfx-done-tag{font-style:normal;font-weight:800;color:var(--success,#15803d)}
 .jfx-test.done{border-color:var(--success,#15803d)}
 .jfx-year-head{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--text3);margin:14px 2px 6px;text-transform:uppercase}
+
+/* ── v7.7 Motion (jf-motion.js). Short, GPU-friendly, off with reduced motion. ── */
+@keyframes jfIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes jfPop{0%{transform:scale(.6) rotate(-12deg);opacity:0}60%{transform:scale(1.08) rotate(2deg);opacity:1}100%{transform:none}}
+@keyframes jfGlow{0%,100%{box-shadow:0 10px 40px rgba(29,106,229,.35)}50%{box-shadow:0 14px 60px rgba(79,141,255,.65)}}
+@keyframes jfShine{from{transform:translateX(-120%) skewX(-20deg)}to{transform:translateX(220%) skewX(-20deg)}}
+@keyframes jfBurst{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.jf-anim{animation:jfIn .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 40ms)}
+.splash-logo{animation:jfPop .7s cubic-bezier(.2,.8,.2,1) both,jfGlow 2.4s ease-in-out .7s infinite;border-radius:24px}
+.auth-logo{animation:jfPop .6s cubic-bezier(.2,.8,.2,1) both}
+.jf-xp-card .jf-xp-fill{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.jf-xp-card .jf-xp-lvl{position:relative;overflow:hidden}
+.jf-xp-card .jf-xp-lvl::after{content:'';position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:jfShine 2.8s ease-in-out 1s infinite}
+.btn-primary,.jfx-tile,.jfx-card,.jfx-chip,.jfx-daily,.jfx-btn2{transition:transform .15s ease}
+.btn-primary:active,.jfx-tile:active,.jfx-card:active,.jfx-chip:active,.jfx-daily:active,.jfx-btn2:active{transform:scale(.97)}
+.jf-burst{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:10050;animation:jfBurst .9s cubic-bezier(.2,.8,.2,1) forwards}
+@media (prefers-reduced-motion:reduce){.jf-anim,.splash-logo,.auth-logo,.jf-xp-card .jf-xp-lvl::after,.jf-burst{animation:none!important}.jf-xp-card .jf-xp-fill{transition:none}}

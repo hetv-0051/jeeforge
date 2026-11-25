@@ -57,7 +57,12 @@ const JF_CONFIG = {
   // Google sign-in uses Firebase's own handler (already registered with Google). To use this site's own
   // /__/auth/handler instead, register https://<site>/__/auth/handler on OAuth client 886813888833-3mq3ir7q… and
   // set JF_SAME_ORIGIN_AUTH = true.
-  firebaseAuthDomain: (typeof JF_SAME_ORIGIN_AUTH !== 'undefined' && JF_SAME_ORIGIN_AUTH && location.protocol === 'https:')
+  // v7.7: inside the Android app (TWA) Google sign-in MUST use this site's own handler — Chrome blocks the
+  // cross-site storage the firebaseapp.com redirect needs, so the user came back signed out. Browsers keep the
+  // popup + firebaseapp.com handler. Needs https://<site>/__/auth/handler on the Google OAuth web client.
+  firebaseAuthDomain: (location.protocol === 'https:' && ((typeof JF_SAME_ORIGIN_AUTH !== 'undefined' && JF_SAME_ORIGIN_AUTH) ||
+                        /[?&]src=twa\b/.test(location.search) || (function () { try { return sessionStorage.getItem('jf_store_build') === '1'; } catch (e) { return false; } })() ||
+                        (window.matchMedia && matchMedia('(display-mode: standalone)').matches)))
                         ? location.host : 'jeeforge-v-8bf02.firebaseapp.com',
   firebaseProjectId:  'jeeforge-v-8bf02',
   // Razorpay key id is now returned by the backend with each order.
@@ -1239,7 +1244,9 @@ function _jfAuthMsg(e) {
     'auth/unauthorized-domain': 'This website (' + location.hostname + ') is not allowed to sign in. Add it in Firebase Console → Authentication → Settings → Authorized domains.',
     'auth/operation-not-allowed': 'This sign-in method is turned off. Enable it in Firebase Console → Authentication → Sign-in method.',
     'auth/operation-not-supported-in-this-environment': 'Sign-in does not work from a downloaded file. Open the app from its website (https://…).',
-    'auth/internal-error': 'Sign-in service error. Check the browser console for details.'
+    'auth/internal-error': 'Sign-in service error. Check the browser console for details.',
+    'auth/missing-initial-state': 'Google sign-in could not finish in this browser view. Try again, or sign in with email.',
+    'auth/redirect-cancelled-by-user': 'Google sign-in cancelled.'
   };
   console.warn('[JEEForge] auth error:', c, e && e.message);
   return map[c] || ('Authentication failed (' + (c || 'unknown') + '). Please try again.');
@@ -1651,7 +1658,8 @@ function checkAuthAndBoot() {
     if (s && s.username) { _jfEnterApp(s.username, s.name); } else { showAuthScreen(); }
     return;
   }
-  firebase.auth().getRedirectResult().catch(() => {});
+  // v7.7: show redirect sign-in errors instead of silently landing back on the sign-up page.
+  firebase.auth().getRedirectResult().catch((e) => { if (e && e.code && e.code !== 'auth/no-auth-event') { console.warn('[auth] redirect', e.code); try { showAuthError(_jfAuthMsg(e)); } catch (x) {} } });
   firebase.auth().onAuthStateChanged(async (user) => {
     if (user) {
       await _jfOnSignedIn(user);

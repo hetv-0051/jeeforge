@@ -144,6 +144,26 @@
     }
     if (btn) { btn.disabled = false; btn.textContent = '✨ Show step-by-step solution'; }
   };
+  /* ── Admin: give an account a plan (owner / testers). Only shown to accounts with the admin claim. ── */
+  function renderGrantCard() {
+    let ok = false; try { ok = typeof checkAdminAccess === 'function' && checkAdminAccess(); } catch (e) {}
+    const prof = document.getElementById('profile-content') || document.getElementById('tab-profile'); if (!prof) return;
+    let box = document.getElementById('jf-grant-card');
+    if (!ok) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement('div'); box.id = 'jf-grant-card'; prof.insertBefore(box, prof.firstChild); }
+    box.innerHTML = '<div class="card" style="padding:14px 16px;margin-bottom:12px;border:1.5px dashed var(--accent);"><div style="font-size:14px;font-weight:900;color:var(--text);">🛠 Admin · give a plan</div>' +
+      '<input id="jf-g-email" class="auth-inp" placeholder="Account email" style="margin-top:8px;">' +
+      '<div style="display:flex;gap:8px;margin-top:8px;"><select id="jf-g-plan" class="auth-inp" style="flex:1;"><option>max</option><option>pro</option><option>basic</option><option>free</option></select>' +
+      '<input id="jf-g-days" class="auth-inp" type="number" min="1" max="3660" value="365" style="width:90px;"></div>' +
+      '<button class="btn-primary" style="width:100%;margin-top:8px;" data-onclick="jfAdminGrant()">Give plan</button></div>';
+  }
+  window.jfAdminGrant = async function () {
+    const email = (document.getElementById('jf-g-email') || {}).value || '', plan = document.getElementById('jf-g-plan').value, days = Number(document.getElementById('jf-g-days').value);
+    try { const r = await jfApi('/admin/grant-plan', { email, plan, days }); showToast('Done: ' + email + ' → ' + plan + (plan === 'free' ? '' : ' for ' + days + ' days'), 'success'); if (_jfUser && r.uid === _jfUser.uid) refreshPlanFromServer(); }
+    catch (e) { showToast(e.message || 'Could not give the plan', 'danger'); }
+  };
+  wrap('renderProfile', renderGrantCard);
+
   wrap('renderQuizResult', addSolButton);
   wrap('toggleSolution', addSolButton);
 

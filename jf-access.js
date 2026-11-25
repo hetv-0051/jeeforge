@@ -190,8 +190,33 @@
   }
   window.jfWarmOffline = warmOffline;
 
+  /* ── Website checkout hand-off from /plans: /?buy=<plan>&term=<term> (never in the Play build) ── */
+  function pendingBuy() {
+    const play = typeof JF_IS_PLAY_BUILD !== 'undefined' && JF_IS_PLAY_BUILD;
+    const p = new URLSearchParams(location.search);
+    if (!play && /^(basic|pro|max)$/.test(p.get('buy') || '') && /^(monthly|yearly|exam_pass)$/.test(p.get('term') || '')) {
+      try { sessionStorage.setItem('jf_pending_buy', JSON.stringify({ plan: p.get('buy'), term: p.get('term'), at: Date.now() })); } catch (e) {}
+      history.replaceState(null, '', location.pathname);
+    }
+    if (play) { try { sessionStorage.removeItem('jf_pending_buy'); } catch (e) {} return; }
+    let want = null; try { want = JSON.parse(sessionStorage.getItem('jf_pending_buy') || 'null'); } catch (e) {}
+    if (!want || Date.now() - want.at > 3600000) return;
+    let told = false;
+    const timer = setInterval(() => {
+      const main = document.getElementById('main-app');
+      const ready = user() && main && main.offsetParent !== null && !document.querySelector('.screen.active:not(#main-app)');
+      if (!user()) { if (!told && typeof showToast === 'function') { told = true; showToast('Sign in or create an account to continue to payment.', 'info'); } return; }
+      if (!ready) return;
+      clearInterval(timer);
+      try { sessionStorage.removeItem('jf_pending_buy'); } catch (e) {}
+      if (curPlan() === want.plan) { showToast('Your ' + planName(want.plan) + ' plan is already active.', 'success'); return; }
+      if (typeof initiateRazorpayPayment === 'function') initiateRazorpayPayment(want.plan, want.term);
+    }, 1000);
+    setTimeout(() => clearInterval(timer), 30 * 60000);
+  }
+
   function start() {
-    install(); updateNetBadge();
+    install(); updateNetBadge(); pendingBuy();
     setTimeout(warmOffline, 8000);
     setInterval(warmOffline, 60000);
   }

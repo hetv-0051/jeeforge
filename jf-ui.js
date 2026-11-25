@@ -397,7 +397,8 @@ async function jfRenderLanding() {
     '<div class="jfx-land-h">Practise exactly like the real exam.</div>' +
     '<div class="jfx-land-s">JEE Main · JEE Advanced · NEET UG — one app, your own track.</div>' +
     '<div class="jfx-land-stats"><div><b>' + jfFmt(f.total) + '</b><span>questions</span></div><div><b>' + jfFmt(f.pyq) + '</b><span>real PYQs' + (yr ? ' ' + yr : '') + '</span></div><div><b>3</b><span>exams, real marking</span></div></div>' +
-    '<button class="jfx-land-btn" data-onclick="jfOpenTour(0)">See what\'s inside →</button></div>';
+    '<button class="jfx-land-btn" data-onclick="jfOpenTour(0)">See what\'s inside →</button>' +
+    '<a class="jfx-land-btn jf-web-only" href="/plans" style="display:block;text-align:center;text-decoration:none;margin-top:8px;">Plans &amp; pricing →</a></div>';
 }
 const JF_TOUR = [
   { k: 'pyq', icon: '📜', t: 'Real exam papers, official answers',

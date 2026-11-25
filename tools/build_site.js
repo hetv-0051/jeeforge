@@ -2,9 +2,9 @@
    the same strict CSP as "/" in netlify.toml. Run locally: node tools/build_site.js  (Netlify runs it on every deploy). */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'dist');
-const PAGES = ['index', 'consent', 'parent', 'delete-account', 'privacy', 'terms', 'offline'];
-const FILES = [...PAGES.map((p) => p + '.html'), 'styles.css', 'manifest.json', 'plans.json', 'sw.js',
-  'jf-actions.js', 'bank-loader.js', 'app.js', 'jf-exam.js', 'jf-ui.js', 'jf-store.js', 'jf-access.js', 'jf-xp.js', 'jf-features.js', 'consent.js', 'parent.js',
+const PAGES = ['index', 'plans', 'consent', 'parent', 'delete-account', 'privacy', 'terms', 'offline'];
+const FILES = [...PAGES.map((p) => p + '.html'), 'styles.css', 'site.css', 'site.js', 'manifest.json', 'plans.json', 'sw.js',
+  'jf-actions.js', 'bank-loader.js', 'app.js', 'jf-exam.js', 'jf-ui.js', 'jf-store.js', 'jf-access.js', 'jf-xp.js', 'jf-features.js', 'jf-motion.js', 'consent.js', 'parent.js',
   'questions.js', 'questions-jee.js', 'questions-neet.js'];
 const DIRS = ['data', 'img', 'icons', 'vendor', '.well-known'];
 const NEVER = /(^|\/)(backend|tools|android|audit|store-listing|netlify|node_modules|\.git)(\/|$)|\.(md|py|jks|keystore|env|pem|aab|apk)$|(^|\/)(firebase\.json|database\.rules\.json|PATCH_FILES.*)$/i;
