@@ -1925,7 +1925,7 @@ function handleInstallShortcut() {
       btn.innerHTML = '<span style="font-size:18px;">💡</span><div style="text-align:left;"><div style="font-size:13px;font-weight:800;">How to install</div><div style="font-size:10px;color:var(--text3);font-weight:500;">Open in Chrome → Menu (⋮) → "Add to Home screen"</div></div>';
     }
     setTimeout(() => {
-      window.open('https://vjeeforge.netlify.app/', '_blank');
+      window.open(location.origin + '/', '_blank');
     }, 1200);
   }
 }
