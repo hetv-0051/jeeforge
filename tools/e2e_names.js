@@ -28,7 +28,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('dialog', d => d.accept());
   const R = (x, a) => p.evaluate(x, a);
   await p.goto('https://jeeforge.test/'); await p.waitForTimeout(2500);
-  await p.click('#tab-signup'); await p.fill('#su-name', 'Names'); await p.fill('#su-username', 'namestest1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
+  await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', 'Names'); await p.fill('#su-username', 'namestest1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
   await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
   await R(() => { profile.exam = 'JEE_MAIN'; profile.level = 'class12'; profile.name = 'N'; finishOnboarding(); }); await p.waitForTimeout(9000);
   await R(() => { document.querySelectorAll('.modal-overlay').forEach(o => o.remove()); LS.set('jf_series_done', { 'PYQ#JEE_MAIN_2021_Aug26_S1': { s: 120, m: 300 }, 'JM_FULL#1': { s: 59, m: 300 } }); });

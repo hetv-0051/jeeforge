@@ -43,7 +43,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   const s = await open('https://jeeforge.test/?src=twa');
   const landing = (await visibleText(s)).filter((t) => BAD.test(t));
   check('store: landing / sign-in has no price or buy text', landing.length === 0, landing);
-  await s.click('#tab-signup'); await s.fill('#su-name', 'Store'); await s.fill('#su-username', 'storetest1'); await s.fill('#su-password', 'goodpass123'); await s.fill('#su-confirm', 'goodpass123');
+  await s.click('#auth-more-btn'); await s.click('#tab-signup'); await s.fill('#su-name', 'Store'); await s.fill('#su-username', 'storetest1'); await s.fill('#su-password', 'goodpass123'); await s.fill('#su-confirm', 'goodpass123');
   await s.click('#signup-form .auth-btn'); await s.waitForTimeout(1500);
   await s.evaluate(() => { profile.exam = 'JEE_MAIN'; profile.level = 'class12'; profile.name = 'Store'; finishOnboarding(); });
   await s.waitForTimeout(9000);

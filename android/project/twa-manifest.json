@@ -20,8 +20,8 @@
     "path": "/home/user/JEEForge_v6/android/signing/upload-keystore.jks",
     "alias": "upload"
   },
-  "appVersionName": "7.7.0",
-  "appVersionCode": 3,
+  "appVersionName": "7.8.0",
+  "appVersionCode": 4,
   "shortcuts": [],
   "generatorApp": "bubblewrap-core",
   "fallbackType": "customtabs",
@@ -38,5 +38,5 @@
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "displayOverride": [],
-  "appVersion": "7.7.0"
+  "appVersion": "7.8.0"
 }

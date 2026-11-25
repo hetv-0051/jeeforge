@@ -1027,55 +1027,7 @@ function jfInitExamUI() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', jfInitExamUI); else setTimeout(jfInitExamUI, 0);
 
-/* ── 12. ONBOARDING: short loading step before "Your plan is ready" ──
-   Each line ticks when its real work finishes (bank download, series build, paper list). */
-function jfObLoading() {
-  const c = document.getElementById('ob-content');
-  if (!c) return Promise.resolve();
-  const exam = (typeof profile !== 'undefined' && profile && profile.exam) || 'JEE_MAIN';
-  const track = jfExamTrack(exam);
-  if (typeof setObProgress === 'function') setObProgress('92%', 'Setting things up…');
-  const steps = [
-    { t: 'Loading your ' + JF_TRACKS[track].short + ' question bank' },
-    { t: 'Building your mock test series' },
-    { t: 'Checking previous-year papers' },
-    { t: 'Preparing your study plan' },
-    { t: 'Personalising your course' }
-  ];
-  c.innerHTML = '<div class="jfx-obload"><div class="jfx-setup-art" aria-hidden="true">' +
-      '<div class="jsa-book"><i></i><i></i><i></i></div><div class="jsa-atom"><b></b><em></em><em></em><em></em></div>' +
-      '<div class="jsa-spark s1">✦</div><div class="jsa-spark s2">✦</div><div class="jsa-spark s3">✦</div></div>' +
-    '<h2 class="ob-title" style="text-align:center;font-size:24px;">Setting up your course…</h2>' +
-    '<p class="ob-sub" style="text-align:center;margin-bottom:18px;">' + jfEsc(JF_EXAM_LABEL[exam] || '') + ' · this takes a few seconds</p>' +
-    '<ul class="jfx-obload-list" aria-live="polite">' + steps.map((s, i) => '<li id="jfob-' + i + '"><span class="jfx-obload-dot"></span><span class="jfx-obload-t">' + jfEsc(s.t) + '</span><span class="jfx-obload-r"></span></li>').join('') + '</ul>' +
-    '<div class="jfx-bar" style="margin-top:18px;"><i id="jfob-bar" style="width:4%"></i></div></div>';
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const minStep = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 300 : 1280;   // ~7 s in total
-  const mark = (i, state, note) => {
-    const li = document.getElementById('jfob-' + i); if (!li) return;
-    li.className = state;
-    if (note != null) li.querySelector('.jfx-obload-r').textContent = note;
-    const bar = document.getElementById('jfob-bar');
-    if (bar && state === 'ok') bar.style.width = Math.round((i + 1) / steps.length * 100) + '%';
-  };
-  const run = async (i, work) => {
-    mark(i, 'busy');
-    const t0 = Date.now();
-    let note = '';
-    try { note = await work(); } catch (e) { note = ''; }
-    const left = minStep - (Date.now() - t0);
-    if (left > 0) await wait(left);
-    mark(i, 'ok', note);
-  };
-  return (async () => {
-    await run(0, async () => { const ok = await jfEnsureTrackBank(track); const c2 = jfBankCounts(); return ok ? jfFmt(c2[track]) + ' questions' : 'offline'; });
-    await run(1, async () => { let n = 0, k = 0; JF_SERIES.filter((s) => s.exam === exam).forEach((s) => { const t = jfSeriesPlan(s).nTests; if (t) { n += t; k++; } }); return k + ' series · ' + n + ' tests'; });
-    await run(2, async () => { const idx = await jfPyqIndex(); const ps = (idx.papers || []).filter((p) => p.exam === exam && p.complete !== false); return ps.length ? ps.length + ' real paper' + (ps.length > 1 ? 's' : '') : 'more coming'; });
-    await run(3, async () => { if (typeof jfRenderTrackCard === 'function') jfRenderTrackCard(); jfUpdateCountTexts(); return 'done'; });
-    await run(4, async () => { await jfLoadPracticePyq(track); return 'ready'; });
-    await wait(minStep / 2);
-  })();
-}
+/* ── 12. (v7.8) The onboarding set-up screen was removed: the bank loads in the background (jfWarmStart, jf-start.js). */
 
 /* Tap any question image to read it full-screen (pinch-zoom works natively). */
 document.addEventListener('click', (e) => {

@@ -22,14 +22,14 @@ const cfg=JSON.parse(fs.readFileSync(require('path').join(__dirname,'../backend/
    if(u.pathname==='/consent/request'){return r.fulfill({headers:H,contentType:'application/json',body:'{"link":"https://x/consent.html#t=abc"}'});}
    if(u.pathname==='/verify-payment'){planRec={plan:'basic',term:'monthly',planActivatedAt:Date.now(),planExpiresAt:Date.now()+30*864e5,amountPaid:7900};return r.fulfill({headers:H,contentType:'application/json',body:'{"success":true}'});}
    r.fulfill({status:404,headers:H,body:'{}'});});
- await ctx.route(/^https:\/\/jeeforge\.test\//,r=>{const u=new URL(r.request().url());let f=u.pathname==='/'?'/index.html':u.pathname;const fp='/home/user/JEEForge_v6'+f;
+ await ctx.route(/^https:\/\/jeeforge\.test\//,r=>{const u=new URL(r.request().url());let f=u.pathname==='/'?'/index.html':u.pathname;const fp=require('path').join(__dirname,'..')+f;
    if(!fs.existsSync(fp))return r.fulfill({status:404,body:''});r.fulfill({body:fs.readFileSync(fp),contentType:f.endsWith('.html')?'text/html':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':f.endsWith('.woff2')?'font/woff2':'application/json'});});
  await ctx.route(/googleapis\.com|securetoken|identitytoolkit|firebaseapp\.com|gstatic\.com/,r=>{errs.push('BLOCKED real call '+r.request().url().slice(0,60));r.abort();});
  await ctx.route(/jeeforge\.test\/vendor\/firebase\//,r=>{const u=r.request().url();r.fulfill({contentType:'text/javascript',body:/app-compat/.test(u)?fs.readFileSync('fbmock.js','utf8'):''});});
  await ctx.route(/firebaseio\.com/,r=>{const u=r.request().url();const m=r.request().method();if(/\/progress\.json/.test(u)){if(m==='PUT'){global.prog=JSON.parse(r.request().postData());}return r.fulfill({contentType:'application/json',body:JSON.stringify(global.prog)});}r.fulfill({contentType:'application/json',body:JSON.stringify(/\/plan\.json/.test(u)?planRec:null)})});
  const p=await ctx.newPage(); p.on('pageerror',e=>errs.push('PAGEERR '+e.message)); p.on('dialog',d=>{errs.push('DIALOG '+d.message().slice(0,80)); d.dismiss();}); p.on('console',m=>{if(m.type()==='error'||/MOCK/.test(m.text()))errs.push(m.text().slice(0,200))});p.on('response',r=>{if(r.status()>=400)errs.push('HTTP '+r.status()+' '+r.url().slice(0,90))});p.on('framenavigated',f=>{if(f===p.mainFrame())errs.push('NAV '+f.url())});
  await p.goto('https://jeeforge.test/'); await p.waitForTimeout(2600);
- await p.click('#tab-signup'); await p.fill('#su-name','Test');await p.fill('#su-username','tester1');await p.fill('#su-password','goodpass123');await p.fill('#su-confirm','goodpass123');
+ await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name','Test');await p.fill('#su-username','tester1');await p.fill('#su-password','goodpass123');await p.fill('#su-confirm','goodpass123');
  await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
  await p.evaluate(()=>{profile.exam='JEE_MAIN';profile.level='class12';profile.name='Test';finishOnboarding();}); await p.waitForTimeout(800);
  console.log('cur:',await p.evaluate(()=>firebase.auth().currentUser&&firebase.auth().currentUser.uid), 'win._jfUser:', await p.evaluate(()=>String(window._jfUser)));
@@ -51,6 +51,10 @@ const cfg=JSON.parse(fs.readFileSync(require('path').join(__dirname,'../backend/
 
  // Phase 7 checks
  await p.waitForTimeout(1800);
+ // v7.8: no automatic date-of-birth popup after sign-in; it opens when needed (AI doubt, payment, Profile → Cloud backup)
+ const autoDob=await p.evaluate(()=>!!document.getElementById('jf-dob-sheet'));
+ console.log('P7 dob sheet auto-opened (expect false):', autoDob); if(autoDob){console.log('FAIL dob sheet opened by itself');process.exitCode=1;}
+ await p.evaluate(()=>jfShowDobSheet()); await p.waitForTimeout(200);
  console.log('P7 dob sheet:', await p.evaluate(()=>!!document.getElementById('jf-dob-sheet')));
  await p.fill('#jf-dob','2010-05-05'); await p.evaluate(()=>jfSubmitDob()); await p.waitForTimeout(2200);
  console.log('P7 consent sheet:', await p.evaluate(()=>!!document.getElementById('jf-consent-sheet')), ' allowed:', await p.evaluate(()=>_jfConsent.allowed));

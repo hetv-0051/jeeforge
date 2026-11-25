@@ -29,16 +29,19 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   const R = (x, a) => p.evaluate(x, a);
   const leaked = () => R(() => ['xss', 'xss2', 'xss3'].filter((id) => document.getElementById(id)));
   await p.goto('https://jeeforge.test/'); await p.waitForTimeout(2500);
-  await p.click('#tab-signup'); await p.fill('#su-name', P.slice(0, 60)); await p.fill('#su-username', 'xsstest1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
+  await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', P.slice(0, 60)); await p.fill('#su-username', 'xsstest1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
   await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
   check('sign-up / onboarding with an HTML name', (await leaked()).length === 0, await leaked());
-  await R((n) => { window._preFillName = n; profile.name = n; profile.exam = 'JEE_MAIN'; profile.level = 'class12'; try { showObStep(2); } catch (e) {} try { showObStep(6); } catch (e) {} }, P);
+  await R((n) => { window._preFillName = n; profile.name = n; profile.exam = 'JEE_MAIN'; profile.level = 'class12'; try { showObStep(6); } catch (e) {} }, P);
   await p.waitForTimeout(500);
-  check('onboarding name input + "plan is ready" screen', (await leaked()).length === 0, await leaked());
-  await R(() => { finishOnboarding(); }); await p.waitForTimeout(9000);
+  check('onboarding welcome screen with an HTML name', (await leaked()).length === 0, await leaked());
+  await R(() => { finishOnboarding(); }); await p.waitForTimeout(3000);
   await R(() => { document.querySelectorAll('.modal-overlay').forEach(o => o.remove()); try { jfCloseTour(); } catch (e) {} });
   for (const tab of ['home', 'practice', 'progress', 'profile']) { await R((t) => switchTab(t), tab); await p.waitForTimeout(500); }
   check('every main tab with an HTML name', (await leaked()).length === 0, await leaked());
+  await R(() => { jfOpenSetupSheet(); }); await p.waitForTimeout(300);
+  check('Profile setup sheet with an HTML name', (await leaked()).length === 0 && (await R(() => document.getElementById('jf-setup-name').value === profile.name)), await leaked());
+  await R(() => { const s = document.getElementById('jf-setup-sheet'); if (s) s.remove(); });
   // AI answer
   await R(async () => { try { openDoubtSolver && openDoubtSolver(); } catch (e) {} const i = document.getElementById('doubt-input'); if (i) { i.value = 'q'; } try { await sendDoubt(); } catch (e) {} });
   await p.waitForTimeout(1500);

@@ -48,7 +48,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   p.on('dialog', d => d.accept());
   const R = (x, a) => p.evaluate(x, a);
   await p.goto('https://jeeforge.test/'); await p.waitForTimeout(2500);
-  await p.click('#tab-signup'); await p.fill('#su-name', 'Lock'); await p.fill('#su-username', 'locktest1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
+  await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', 'Lock'); await p.fill('#su-username', 'locktest1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
   await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
   await R(() => { profile.exam = 'JEE_MAIN'; profile.level = 'class12'; profile.name = 'Lock'; finishOnboarding(); document.querySelectorAll('.modal-overlay').forEach(o => o.remove()); });
   await p.waitForTimeout(1200);

@@ -41,7 +41,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   const meta = await p.evaluate(() => (document.querySelector('meta[http-equiv="Content-Security-Policy"]') || {}).content || '');
   check('meta CSP has no unsafe-inline in script-src', !/script-src[^;]*'unsafe-inline'/.test(meta));
   // real clicks through sign-up
-  await p.click('#tab-signup'); await p.fill('#su-name', 'Csp'); await p.fill('#su-username', 'csptest1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
+  await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', 'Csp'); await p.fill('#su-username', 'csptest1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
   await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
   check('sign-up worked through clicks', await p.evaluate(() => !!(window._jfUser || (typeof _jfUser !== 'undefined' && _jfUser))));
   await p.evaluate(() => { profile.exam = 'JEE_MAIN'; profile.level = 'class12'; profile.name = 'Csp'; finishOnboarding(); });

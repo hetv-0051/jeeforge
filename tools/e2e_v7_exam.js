@@ -20,7 +20,7 @@ const SHOT = process.env.SHOT || '';
     r.fulfill({ body: fs.readFileSync(fp), contentType: ct }); });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text().slice(0, 200)); });
   await p.goto('https://jeeforge.test/'); await p.waitForTimeout(2500);
-  await p.click('#tab-signup'); await p.fill('#su-name', 'Test'); await p.fill('#su-username', 'tester1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
+  await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', 'Test'); await p.fill('#su-username', 'tester1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
   await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
   await p.evaluate(() => { profile.exam = 'JEE_MAIN'; profile.level = 'class12'; profile.name = 'Test'; finishOnboarding(); document.querySelectorAll('.modal-overlay').forEach(o=>o.remove()); }); await p.waitForTimeout(800);
   const R = (x) => p.evaluate(x);

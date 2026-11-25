@@ -215,7 +215,7 @@ function jfRenderPracticeHub() {
       tile('🔥', 'Most asked topics', 'Chapters PYQs repeat most', 'jfOpenMostAsked()') +
       tile('🃏', 'Flashcards', 'Flip-to-recall formulas', 'jfOpenFlashPicker()') +
       tile('🔁', 'Mistake book', 'Retry what you got wrong', 'openMistakeBook()') +
-    '</div><button class="jfx-why" data-onclick="jfOpenTour(0)">✨ What can JEEForge do? Take the 30-second tour</button>';
+    '</div>';
 }
 function jfOpenSectional() {
   const exam = jfExamNow();
@@ -442,15 +442,7 @@ function jfTourArt(k, f) {
   if (k === 'analysis') return '<div class="ja-bars"><i style="height:70%"></i><i style="height:45%"></i><i style="height:85%"></i><i style="height:30%"></i><i style="height:60%"></i></div>';
   return '<div class="ja-start"><b>₹0</b><span>Free forever</span><em>7-day Pro trial</em></div>';
 }
-/* First time in the app (after "Start Studying"): show the tour once. */
-(function () {
-  const orig = window.showMainApp;
-  if (typeof orig === 'function') window.showMainApp = function () {
-    const r = orig.apply(this, arguments);
-    try { if (!LS.get('jf_tour_seen', 0)) setTimeout(() => jfOpenTour(0), 600); } catch (e) {}
-    return r;
-  };
-})();
+/* v7.8 (IMPROVEMENTS #1): the tour no longer opens by itself. It lives in Profile → Settings → "What can JEEForge do?". */
 /* Upgrade window hero: what paying unlocks, in real numbers. */
 (function () {
   const orig = window.jfPlansHTML;

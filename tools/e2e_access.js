@@ -29,7 +29,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   async function signedIn(ctx, url, name) {
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.dismiss());
     await p.goto(url); await p.waitForTimeout(2000);
-    await p.click('#tab-signup'); await p.fill('#su-name', name); await p.fill('#su-username', name.toLowerCase() + 'x1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
+    await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', name); await p.fill('#su-username', name.toLowerCase() + 'x1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
     await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
     await p.evaluate(() => { profile.exam = 'JEE_MAIN'; profile.level = 'class12'; profile.name = 'Test'; finishOnboarding(); });
     await p.waitForTimeout(9000);

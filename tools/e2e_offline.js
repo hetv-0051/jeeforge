@@ -21,7 +21,7 @@ const srv = http.createServer((req, res) => {
   const errs = []; const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.dismiss());
   const URL0 = 'http://localhost:' + PORT + '/?src=twa';
   await p.goto(URL0); await p.waitForTimeout(2500);
-  await p.click('#tab-signup'); await p.fill('#su-name', 'Off'); await p.fill('#su-username', 'offline1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
+  await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', 'Off'); await p.fill('#su-username', 'offline1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
   await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
   await p.evaluate(() => { profile.exam = 'JEE_MAIN'; profile.level = 'class12'; profile.name = 'Off'; finishOnboarding(); });
   await p.waitForTimeout(9000);

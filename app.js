@@ -1485,8 +1485,9 @@ async function jfCheckConsent() {
     const r = await fetch(JF_CONFIG.backendUrl.replace(/\/$/, '') + '/consent/status', { headers: { Authorization: 'Bearer ' + t } });
     if (r.ok) _jfConsent = Object.assign(await r.json(), { checked: true });
   } catch (e) {}
-  if (_jfConsent.checked && !_jfConsent.dobSet) setTimeout(jfShowDobSheet, 1500);
-  else if (_jfConsent.checked && _jfConsent.minor && _jfConsent.consent !== 'granted') setTimeout(jfShowParentConsentSheet, 1500);
+  // v7.8: no popup at sign-in. Date of birth is asked only when needed: an AI doubt (451), a payment
+  // (jfEnsureDetails) or turning on cloud backup (Profile → jf-backup-row, jf-start.js).
+  if (typeof jfRenderBackupRow === 'function') { try { jfRenderBackupRow(); } catch (e) {} }
   return _jfConsent;
 }
 function _jfSheet(id, inner) {
@@ -1500,15 +1501,19 @@ function _jfSheet(id, inner) {
   document.body.appendChild(el);
   return el;
 }
-function jfShowDobSheet() {
+let _jfDobDone = null;   // v7.8: called once with true (saved) or false (Later)
+function _jfDobFinish(ok) { const f = _jfDobDone; _jfDobDone = null; const el = document.getElementById('jf-dob-sheet'); if (el) el.remove(); if (f) f(ok); }
+function jfShowDobSheet(onDone) {
+  if (_jfDobDone && _jfDobDone !== onDone) { const f = _jfDobDone; _jfDobDone = null; f(false); }
+  _jfDobDone = typeof onDone === 'function' ? onDone : null;
   const max = new Date(Date.now() - 10 * 365.25 * 86400000).toISOString().slice(0, 10);
   _jfSheet('jf-dob-sheet', `
     <div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:6px;">Your date of birth</div>
-    <div style="font-size:13px;color:var(--text3);line-height:1.6;margin-bottom:14px;">We need this once to keep your account safe. If you are under 18, a parent will be asked to approve cloud backup and the AI doubt solver. You can keep practising either way.</div>
+    <div style="font-size:13px;color:var(--text3);line-height:1.6;margin-bottom:14px;">Asked once, for cloud backup, the AI doubt solver and payments. If you are under 18, a parent will be asked to approve cloud backup and the AI doubt solver. You can keep practising either way.</div>
     <input type="date" id="jf-dob" max="${max}" aria-label="Date of birth" style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;background:var(--card2);color:var(--text);"/>
     <div id="jf-dob-err" style="color:var(--danger);font-size:12px;margin-top:6px;"></div>
     <button data-onclick="jfSubmitDob()" style="width:100%;margin-top:12px;padding:13px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;cursor:pointer;">Continue</button>
-    <button data-onclick="document.getElementById('jf-dob-sheet').remove()" style="width:100%;margin-top:8px;padding:10px;border:none;background:none;color:var(--text3);font-weight:700;cursor:pointer;">Later</button>`);
+    <button data-onclick="_jfDobFinish(false)" style="width:100%;margin-top:8px;padding:10px;border:none;background:none;color:var(--text3);font-weight:700;cursor:pointer;">Later</button>`);
 }
 async function jfSubmitDob() {
   const v = (document.getElementById('jf-dob') || {}).value;
@@ -1516,9 +1521,10 @@ async function jfSubmitDob() {
   if (!v) { err.textContent = 'Pick your date of birth.'; return; }
   try {
     const r = await jfApi('/profile/dob', { dob: v });
-    document.getElementById('jf-dob-sheet').remove();
     await jfCheckConsent();
+    if (_jfConsent.allowed) _jfSyncDirty = true;
     if (!r.minor) showToast('Thanks! Cloud backup and AI are on.', 'success');
+    _jfDobFinish(true);
   } catch (e) { err.textContent = e.message || 'Could not save. Try again.'; }
 }
 function jfShowParentConsentSheet() {
@@ -1962,11 +1968,11 @@ function startOnboardingWithName(name, username) {
   const ob = document.getElementById('onboarding');
   ob.style.display = 'block';
   ob.classList.add('active');
-  // Pre-fill name — also set directly on profile so Step 2 input is populated
+  // v7.8: there is no name step any more, so a new account always starts from a clean profile named after the
+  // sign-in (never a previous account's profile still in memory on a shared phone).
   window._preFillName = name;
+  profile = { exam: null, level: null, name: _jfCleanName(name) || 'Student', weakSubjects: [], weakChapters: {} };
   startOnboarding();
-  // Apply preFill to profile.name so the name step input is filled & button active
-  if (name && !profile.name) { profile.name = name; }
 }
 
 
@@ -4820,22 +4826,9 @@ function updateFreeCounter(){
   injectUpgradeNudge();
 }
 
-function showPracticeLimitWall(){
-  const existing = document.getElementById('limit-wall');
-  if(existing) return;
-  const div = document.createElement('div');
-  div.id = 'limit-wall';
-  div.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;';
-  div.innerHTML = `
-    <div style="background:var(--card);border-radius:24px;padding:32px 24px;max-width:360px;width:100%;text-align:center;animation:popIn 0.3s cubic-bezier(.34,1.56,.64,1);">
-      <div style="font-size:48px;margin-bottom:12px;">😅</div>
-      <div style="font-size:20px;font-weight:800;color:var(--text);margin-bottom:8px;">Daily Limit Reached</div>
-      <div style="font-size:13px;color:var(--text3);line-height:1.7;margin-bottom:20px;">You have used all ${FREE_DAILY_LIMIT} free questions for today. Resets at midnight!<br/><br/>Upgrade to practise unlimited questions and unlock all features.</div>
-      <button data-onclick="document.getElementById('limit-wall').remove();openPlanSheet('basic')" style="width:100%;padding:14px;background:var(--accentGrad);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:10px;">View Plans — from &#8377;149/mo</button>
-      <button data-onclick="document.getElementById('limit-wall').remove()" style="width:100%;padding:12px;background:var(--card2);border:none;border-radius:12px;color:var(--text3);font-size:14px;font-weight:600;cursor:pointer;">Come back tomorrow</button>
-    </div>`;
-  document.body.appendChild(div);
-}
+/* showPracticeLimitWall() lives in jf-start.js (v7.8, IMPROVEMENTS #2): when the free limit is reached it offers
+   "Review today's mistakes" and notes instead of an upgrade wall. */
+function _jfFreeReview(){ return currentDiff==='review_today'; }   // today's mistakes: already counted today
 
 function switchTab(tab){
   navTab=tab;
@@ -4910,25 +4903,18 @@ function setObProgress(pct,label){
   const _el19=document.getElementById('ob-progress');if(_el19){_el19.style.width=pct;}
   (document.getElementById('ob-step-label')||{}).textContent=label;
 }
-// Helper functions for dynamic button styling
-function btnBorder(sel,a,b){return sel===a?b:'var(--border)';}
-function btnBg(sel,a,b){return sel===a?b:'var(--card)';}
-function btnColor(sel,a){return sel===a?'var(--accent)':'var(--text2)';}
-function btnHrsBorder(sel,a){return sel===a?'var(--accent)':'var(--border)';}
-function btnHrsBg(sel,a){return sel===a?'var(--accentLight)':'var(--card)';}
-function btnTgtBorder(sel,a){return sel===a?'var(--accent)':'var(--border)';}
-function btnTgtBg(sel,a){return sel===a?'var(--accentLight)':'var(--card)';}
-function btnTgtColor(sel,a){return sel===a?'var(--accent)':'var(--text2)';}
-
+/* v7.8 (IMPROVEMENTS #1): onboarding is exam + class only, then one welcome screen.
+   The name comes from the sign-in. Target, study hours and weak chapters are optional in Profile
+   ("Edit name, class & target", "Edit Weak Chapters"); school/city are part of the details asked before a purchase. */
 function showObStep(s){
   obStep=s;
   const c=document.getElementById('ob-content');
   if(s===0){
-    setObProgress('14%','Step 1 of 7');
+    setObProgress('50%','Step 1 of 2');
     c.innerHTML=`
       <span class="ob-icon">🎓</span>
       <h2 class="ob-title">Which exam are you<br/>preparing for?</h2>
-      <p class="ob-sub">We'll personalise your study plan based on this.</p>
+      <p class="ob-sub">You can practise right after this.</p>
       ${[{id:"JEE_ADV",label:"JEE Advanced",sub:"IIT admission · PCM · Most challenging",icon:"🏆"},
          {id:"JEE_MAIN",label:"JEE Mains",sub:"NIT/IIIT admission · PCM · 75 questions",icon:"📘"},
          {id:"NEET",label:"NEET UG",sub:"Medical admission · PCB · 180 questions",icon:"🏥"}]
@@ -4939,11 +4925,11 @@ function showObStep(s){
         </button>`).join('')}
     `;
   } else if(s===1){
-    setObProgress('28%','Step 2 of 7');
+    setObProgress('100%','Step 2 of 2');
     c.innerHTML=`
       <button class="btn-back" data-onclick="showObStep(0)">← Back</button>
       <span class="ob-icon">📚</span>
-      <h2 class="ob-title">Your preparation level?</h2>
+      <h2 class="ob-title">Which class are you in?</h2>
       <p class="ob-sub">Sets the right pace and difficulty.</p>
       ${[{id:"class11",label:"Class 11",sub:"Just started — building foundations",icon:"🌱"},
          {id:"class12",label:"Class 12",sub:"Boards + entrance exam together",icon:"📖"},
@@ -4954,216 +4940,29 @@ function showObStep(s){
           <span class="ob-card-arrow">›</span>
         </button>`).join('')}
     `;
-  } else if(s===2){
-    setObProgress('43%','Step 3 of 7');
-    c.innerHTML=`
-      <button class="btn-back" data-onclick="showObStep(1)">← Back</button>
-      <span class="ob-icon">👋</span>
-      <h2 class="ob-title">What should we call you?</h2>
-      <p class="ob-sub">Personalises your dashboard.</p>
-      <input class="inp" id="name-inp" placeholder="Enter your name..." value="${jfEsc(profile.name||window._preFillName||'')}"/>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:12px;margin-top:4px;">Required to personalise your dashboard</div>
-      <button class="btn-primary" id="name-btn"
-        data-onclick="if(document.getElementById('name-inp').value.trim())submitName()"
-        style="opacity:${(profile.name||window._preFillName)?1:0.4};pointer-events:${(profile.name||window._preFillName)?'auto':'none'}">
-        Continue →
-      </button>
-    `;
-    const inp=document.getElementById('name-inp');
-    const nameBtn=document.getElementById('name-btn');
-    const _syncNameBtn=()=>{const v=inp.value.trim();if(nameBtn){nameBtn.style.opacity=v?'1':'0.4';nameBtn.style.pointerEvents=v?'auto':'none';}};
-    inp.addEventListener('input',_syncNameBtn);
-    if(inp)inp.focus();
-  } else if(s===3){
-    setObProgress('57%','Step 4 of 7');
-    const subjs=subjectsForExam(profile.exam==="NEET"?"NEET":"JEE");
-    c.innerHTML=`
-      <button class="btn-back" data-onclick="showObStep(2)">← Back</button>
-      <span class="ob-icon">🔍</span>
-      <h2 class="ob-title">Where do you need help?</h2>
-      <p class="ob-sub">Weak chapters get prioritised first in practice.</p>
-      ${subjs.map(subj=>`
-        <div style="margin-bottom:10px;">
-          <button data-onclick="toggleObSubj('${subj}')" style="display:flex;align-items:center;gap:10px;background:var(--cardBg);border:1px solid var(--border);border-radius:12px;padding:13px 16px;width:100%;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;">
-            <span style="font-size:18px;">${SYLLABUS[subj].icon}</span>
-            <span style="font-size:15px;font-weight:700;color:var(--text);">${SYLLABUS[subj].name}</span>
-            <span id="ob-weak-count-${subj}" style="display:none;font-size:11px;font-weight:700;color:#fff;background:${SYLLABUS[subj].color};border-radius:20px;padding:2px 8px;"></span>
-            <span style="margin-left:auto;color:var(--text3);" id="ob-arrow-${subj}">▼</span>
-          </button>
-          <div id="ob-ch-${subj}" style="display:none;padding:12px 4px;flex-wrap:wrap;gap:8px;"></div>
-        </div>
-      `).join('')}
-      <p style="font-size:12px;color:var(--text3);text-align:center;margin:12px 0;">Skip if unsure — update anytime in Progress</p>
-      <button class="btn-primary" data-onclick="showObStep(4)">Next →</button>
-    `;
-    subjs.forEach(subj=>{
-      const container=document.getElementById('ob-ch-'+subj);
-      container.style.display='none';
-      SYLLABUS[subj].chapters.forEach(ch=>{
-        const btn=document.createElement('button');
-        const sel=(weakChapSel[subj]||[]).includes(ch);
-        btn.className='ch-tag';
-        btn.textContent=ch;
-        btn.style.cssText=`border:1px solid ${sel?SYLLABUS[subj].color:'var(--border)'};background:${sel?SYLLABUS[subj].color:'var(--cardBg)'};color:${sel?'#fff':'var(--text2)'};`;
-        btn.addEventListener('click',()=>{
-          if(!weakChapSel[subj])weakChapSel[subj]=[];
-          const idx=weakChapSel[subj].indexOf(ch);
-          if(idx>=0)weakChapSel[subj].splice(idx,1);
-          else weakChapSel[subj].push(ch);
-          const s=(weakChapSel[subj]||[]).includes(ch);
-          btn.style.background=s?SYLLABUS[subj].color:'var(--cardBg)';
-          btn.style.borderColor=s?SYLLABUS[subj].color:'var(--border)';
-          btn.style.color=s?'#fff':'var(--text2)';
-          updateObWeakCount(subj);
-        });
-        container.appendChild(btn);
-      });
-    });
-  } else if(s===4){
-    setObProgress('71%','Step 5 of 7');
-    c.innerHTML=`
-      <button class="btn-back" data-onclick="showObStep(3)">← Back</button>
-      <span class="ob-icon">🏫</span>
-      <h2 class="ob-title">Tell us about<br/>your school & prep</h2>
-      <p class="ob-sub">Helps us benchmark your performance and tailor tips.</p>
-      <label style="font-size:12px;font-weight:700;color:var(--text3);display:block;margin-bottom:6px;">School / College Name</label>
-      <input class="inp" id="school-inp" placeholder="e.g. DAV Public School, Delhi" value="${profile.school||''}"/>
-      <label style="font-size:12px;font-weight:700;color:var(--text3);display:block;margin:12px 0 6px;">City / Location</label>
-      <input class="inp" id="city-inp" placeholder="e.g. Mumbai, Kota, Hyderabad" value="${profile.city||''}"/>
-      <label style="font-size:12px;font-weight:700;color:var(--text3);display:block;margin:12px 0 6px;">Coaching Institute (optional)</label>
-      ${[{id:'allen',label:'ALLEN',icon:'🏆'},{id:'fiitjee',label:'FIITJEE',icon:'📘'},{id:'resonance',label:'Resonance',icon:'⚡'},{id:'akash',label:'Aakash',icon:'🎯'},{id:'vedantu',label:'Vedantu',icon:'💻'},{id:'pw',label:'Physics Wallah',icon:'📺'},{id:'selfStudy',label:'Self Study',icon:'📚'},{id:'other',label:'Other',icon:'🏫'}]
-        .map(o=>`<button data-onclick="selectCoaching('${o.id}')" id="coach-${o.id}" style="display:inline-flex;align-items:center;gap:7px;margin:4px;padding:9px 14px;border-radius:10px;border:1.5px solid ${(profile.coaching===o.id)?"var(--accent)":"var(--border)"};background:${(profile.coaching===o.id)?"var(--accentLight)":"var(--card)"};color:${(profile.coaching===o.id)?"var(--accent)":"var(--text2)"};font-size:13px;font-weight:700;cursor:pointer;">${o.icon} ${o.label}</button>`).join('')}
-      <button class="btn-primary" style="margin-top:20px;" data-onclick="submitSchool()">Continue →</button>
-    `;
-    const sinp=document.getElementById('school-inp');
-    if(sinp) sinp.addEventListener('input',()=>{profile.school=sinp.value.trim();});
-    const cinp=document.getElementById('city-inp');
-    if(cinp) cinp.addEventListener('input',()=>{profile.city=cinp.value.trim();});
-  } else if(s===5){
-    setObProgress('86%','Step 6 of 7');
-    c.innerHTML=`
-      <button class="btn-back" data-onclick="showObStep(4)">← Back</button>
-      <span class="ob-icon">⏱️</span>
-      <h2 class="ob-title">Study habits &<br/>your target</h2>
-      <p class="ob-sub">We'll plan your daily schedule and set smart goals.</p>
-      <label style="font-size:12px;font-weight:700;color:var(--text3);display:block;margin-bottom:8px;">Daily Study Hours</label>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
-        ${[{id:'1-2',label:'1–2 hrs',sub:'Light pace'},{id:'3-4',label:'3–4 hrs',sub:'Balanced'},{id:'5-6',label:'5–6 hrs',sub:'Serious'},{id:'7-8',label:'7–8 hrs',sub:'Intensive'},{id:'9+',label:'9+ hrs',sub:'Full-time'}]
-          .map(o=>`<button data-onclick="selectStudyHours('${o.id}')" id="hrs-${o.id}" style="flex:1;min-width:80px;padding:12px 8px;border-radius:11px;border:1.5px solid ${profile.studyHours===o.id?"var(--accent)":"var(--border)"};background:${profile.studyHours===o.id?"var(--accentLight)":"var(--card)"};color:${profile.studyHours===o.id?"var(--accent)":"var(--text2)"};font-size:13px;font-weight:700;cursor:pointer;text-align:center;"><div>${o.label}</div><div style="font-size:10px;color:var(--text3);margin-top:2px;">${o.sub}</div></button>`).join('')}
-      </div>
-      <label style="font-size:12px;font-weight:700;color:var(--text3);display:block;margin-bottom:8px;">Target ${profile.exam==='NEET'?'NEET Score':'JEE Rank'}</label>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
-        ${(profile.exam==='NEET'?[{id:'680+',label:'680+',sub:'AIIMS/Top MBBS'},{id:'650-680',label:'650–680',sub:'Govt MBBS'},{id:'600-650',label:'600–650',sub:'State MBBS'},{id:'below600',label:'Below 600',sub:'Private MBBS'}]:[{id:'top100',label:'Top 100',sub:'IIT Bombay/Delhi'},{id:'top1000',label:'Top 1K',sub:'IIT Core branches'},{id:'top5000',label:'Top 5K',sub:'IIT Any branch'},{id:'top10000',label:'Top 10K',sub:'NITs/IIITs'}]).map(o=>`<button data-onclick="selectTarget('${o.id}')" id="tgt-${o.id}" style="flex:1;min-width:80px;padding:12px 8px;border-radius:11px;border:1.5px solid ${btnTgtBorder(profile.target,o.id)};background:${btnTgtBg(profile.target,o.id)};color:${btnTgtColor(profile.target,o.id)};font-size:13px;font-weight:700;cursor:pointer;text-align:center;"><div>${o.label}</div><div style="font-size:10px;color:var(--text3);margin-top:2px;">${o.sub}</div></button>`).join('')}
-      </div>
-      <label style="font-size:12px;font-weight:700;color:var(--text3);display:block;margin-bottom:8px;">How did you hear about JEEForge?</label>
-      <select id="source-sel" style="width:100%;padding:13px 14px;border-radius:11px;border:1.5px solid var(--inputBdr);background:var(--inputBg);color:var(--text);font-size:14px;font-family:'Outfit',sans-serif;margin-bottom:20px;">
-        <option value="">Select one...</option>
-        <option value="youtube" ${profile.source==='youtube'?"selected":""}>YouTube</option>
-        <option value="friend" ${profile.source==='friend'?"selected":""}>Friend / Classmate</option>
-        <option value="instagram" ${profile.source==='instagram'?"selected":""}>Instagram</option>
-        <option value="google" ${profile.source==='google'?"selected":""}>Google Search</option>
-        <option value="teacher" ${profile.source==='teacher'?"selected":""}>Teacher / Coaching</option>
-        <option value="other" ${profile.source==='other'?"selected":""}>Other</option>
-      </select>
-      <button class="btn-primary" id="study-plan-btn" data-onclick="submitStudyInfo()"
-        style="opacity:${(profile.studyHours&&profile.target)?1:0.4};pointer-events:${(profile.studyHours&&profile.target)?'auto':'none'}">
-        Build My Study Plan 🚀
-      </button>
-    `;
-    const sel=document.getElementById('source-sel');
-    if(sel) sel.addEventListener('change',()=>{profile.source=sel.value;});
   } else if(s===6){
-    setObProgress('100%','All done! 🎉');
+    // The one welcome screen. "Start your first 10 questions" opens today's 10 (jf-start.js → jfWelcomeStart).
+    setObProgress('100%','Ready');
+    const first=String(profile.name||'').trim().split(/\s+/)[0]||'there';
+    const examLbl=(typeof JF_EXAM_LABEL!=='undefined'&&JF_EXAM_LABEL[profile.exam])||String(profile.exam||'JEE').replace('_',' ');
+    const lvl=profile.level==="class11"?"Class 11":profile.level==="class12"?"Class 12":"Dropper";
     c.innerHTML=`
-      <div style="text-align:center;padding:40px 0;">
+      <div class="jf-welcome" style="text-align:center;padding:36px 0 12px;">
         <div class="ob-done-check">✓</div>
-        <h2 style="font-size:26px;font-weight:800;color:var(--text);margin-bottom:8px;">Your plan is ready,<br/>${jfEsc(profile.name)}! 🎉</h2>
-        <p style="font-size:14px;color:var(--text3);margin-bottom:6px;">Personalised for <strong style="color:var(--accent);">${profile.exam?.replace("_"," ")}</strong> · ${profile.level==="class11"?"Class 11":profile.level==="class12"?"Class 12":"Dropper"}</p>
-        ${profile.target?`<p style="font-size:13px;color:var(--success);font-weight:700;margin-bottom:20px;">🎯 Target: ${profile.target} ${profile.exam==='NEET'?'score':'rank'}</p>`:'<div style="margin-bottom:20px;"></div>'}
-        <div class="ob-features">
-          ${(()=>{const _t=profile.exam==='NEET'?'NEET':'JEE';const _c=(typeof jfBankCounts==='function')?jfBankCounts():null;const _n=_c?_c[_t]:0;
-            return [(_n?_n.toLocaleString('en-IN')+" practice questions for ":"Practice questions for ")+(_t==='NEET'?"NEET UG (Physics, Chemistry, Biology)":"JEE Main + Advanced (Physics, Chemistry, Maths)"),
-              "Mock test series: full, part and subject tests that never repeat a question","Real previous-year papers with official answers and AI step-by-step solutions","Adaptive difficulty — grows with you","Daily streak 🔥","Formula notes by chapter","Progress tracking & weak chapter detection","Dark mode + night reading"];})().map(f=>`<div class="ob-feat"><span class="ob-feat-check">✓</span><span class="ob-feat-text">${f}</span></div>`).join('')}
-        </div>
-        <button class="btn-primary" data-onclick="showMainApp()">Start Studying →</button>
+        <h2 class="ob-title" style="text-align:center;">Welcome, ${jfEsc(first)}! 👋</h2>
+        <p class="ob-sub" style="text-align:center;margin-bottom:6px;">Your <strong style="color:var(--accent);">${jfEsc(examLbl)}</strong> practice is ready · ${lvl}</p>
+        <p style="font-size:14px;color:var(--text2);line-height:1.6;margin:0 auto 26px;max-width:320px;">Start with today's 10 questions. You see the right answer after each one.</p>
+        <button class="btn-primary" id="ob-start-10" data-onclick="jfWelcomeStart()">Start your first 10 questions →</button>
+        <button class="btn-secondary" id="ob-look-around" data-onclick="jfWelcomeLater()" style="margin-top:10px;">Look around first</button>
       </div>
     `;
   }
 }
 
-function selectCoaching(id){
-  profile.coaching=id;
-  document.querySelectorAll('[id^="coach-"]').forEach(b=>{
-    const bid=b.id.replace('coach-','');
-    b.style.borderColor=bid===id?"var(--accent)":"var(--border)";
-    b.style.background=bid===id?"var(--accentLight)":"var(--card)";
-    b.style.color=bid===id?"var(--accent)":"var(--text2)";
-  });
-}
-function submitSchool(){
-  const s=document.getElementById('school-inp');
-  const ci=document.getElementById('city-inp');
-  if(s) profile.school=s.value.trim();
-  if(ci) profile.city=ci.value.trim();
-  showObStep(5);
-}
-function selectStudyHours(id){
-  profile.studyHours=id;
-  document.querySelectorAll('[id^="hrs-"]').forEach(b=>{
-    const bid=b.id.replace('hrs-','');
-    b.style.borderColor=bid===id?"var(--accent)":"var(--border)";
-    b.style.background=bid===id?"var(--accentLight)":"var(--card)";
-    b.style.color=bid===id?"var(--accent)":"var(--text2)";
-  });
-  _updateStudyPlanBtn();
-}
-function selectTarget(id){
-  profile.target=id;
-  document.querySelectorAll('[id^="tgt-"]').forEach(b=>{
-    const bid=b.id.replace('tgt-','');
-    b.style.borderColor=bid===id?"var(--accent)":"var(--border)";
-    b.style.background=bid===id?"var(--accentLight)":"var(--card)";
-    b.style.color=bid===id?"var(--accent)":"var(--text2)";
-  });
-  _updateStudyPlanBtn();
-}
-function _updateStudyPlanBtn(){
-  const btn=document.getElementById('study-plan-btn');
-  if(!btn)return;
-  const ready=!!(profile.studyHours&&profile.target);
-  btn.style.opacity=ready?'1':'0.4';
-  btn.style.pointerEvents=ready?'auto':'none';
-}
-function submitStudyInfo(){
-  const sel=document.getElementById('source-sel');
-  if(sel) profile.source=sel.value;
-  finishOnboarding();
-}
-function toggleObSubj(subj){
-  const el=document.getElementById('ob-ch-'+subj);
-  const arr=document.getElementById('ob-arrow-'+subj);
-  const open=el.style.display==='flex';
-  el.style.display=open?'none':'flex';
-  arr.textContent=open?'▼':'▲';
-}
-function updateObWeakCount(subj){
-  const cnt=(weakChapSel[subj]||[]).length;
-  const el=document.getElementById('ob-weak-count-'+subj);
-  if(cnt>0){el.style.display='';el.textContent=cnt;}
-  else el.style.display='none';
-}
 function selectExam(id){profile.exam=id;showObStep(1);}
-function selectLevel(id){profile.level=id;showObStep(2);}
-function submitName(){
-  const v=(document.getElementById('name-inp').value||'').trim() || (window._preFillName||'').trim();
-  if(!v)return;
-  profile.name=v;
-  // Also update the input in case we fell back to _preFillName
-  const inp=document.getElementById('name-inp');
-  if(inp&&!inp.value.trim())inp.value=v;
-  showObStep(3);
-}
+function selectLevel(id){profile.level=id;finishOnboarding();}
 function finishOnboarding(){
+  if(!profile.name) profile.name=String(window._preFillName||(getSession()&&getSession().name)||'Student').trim()||'Student';
   if(!profile.examSetAt){profile.examSetAt=Date.now();profile.examChanges=0;}   // v7.5.2: exam is fixed at sign-up (one correction allowed)
   if(typeof _jfServerExam!=='undefined'&&_jfServerExam&&typeof _jfApplyExamRec==='function') _jfApplyExamRec(profile,_jfServerExam);   // v7.6: the server's exam wins
   if(typeof jfLockExamAtSignup==='function') jfLockExamAtSignup().catch(()=>{});
@@ -5175,8 +4974,9 @@ function finishOnboarding(){
     localStorage.setItem('jf_profile_'+_un, JSON.stringify(profile));
     saveUserData(_un);
   }
-  const _obNext=document.querySelector('#onboarding .ob-btn, #onboarding button.btn-primary'); if(_obNext) _obNext.disabled=true;
-  (typeof jfObLoading==='function'?jfObLoading():Promise.resolve()).then(()=>showObStep(6),()=>showObStep(6));
+  // v7.8: no 7-second set-up screen. The question bank loads in the background while the welcome screen shows.
+  if(typeof jfWarmStart==='function') jfWarmStart();
+  showObStep(6);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -5515,13 +5315,13 @@ async function jfReportQuestion(qid) {
   } catch (e) { showToast('Could not send the report. Try again later.', 'warn'); }
 }
 function renderQuiz(){
-  if (_jfServerBlockedToday() && !isPlanAtLeast('basic')) { showPracticeLimitWall(); return; }
+  if (_jfServerBlockedToday() && !isPlanAtLeast('basic') && !_jfFreeReview()) { showPracticeLimitWall(); return; }
   if (quizQ && !quizQ._shuf) { quizQ = shuffleQuestion(quizQ); if (quizPool && quizPool[qIdx] && quizPool[qIdx].id === quizQ.id) quizPool[qIdx] = quizQ; }
   _renderQuizInner();
   const q = quizQ;
   if (!q || isPlanAtLeast('basic')) return;
   const mode = currentDiff === 'pyq' ? 'pyq' : 'practice';
-  jfCountQuestion(mode, q._origId || q.id).then(r => { if (r && r.allowed === false) showPracticeLimitWall(); });
+  jfCountQuestion(mode, q._origId || q.id).then(r => { if (r && r.allowed === false && !_jfFreeReview()) showPracticeLimitWall(); });
 }
 function _renderQuizInner(){
   const _el28=document.getElementById('practice-empty');if(_el28){_el28.style.display='none';}
@@ -5763,8 +5563,8 @@ function toggleSolution(){
 }
 
 function nextQuestion(){
-  // Check free-tier limit before loading next question
-  if(!canPractice()){
+  // Check free-tier limit before loading next question (reviewing today's mistakes uses no new questions)
+  if(!canPractice() && !_jfFreeReview()){
     showPracticeLimitWall();
     return;
   }
@@ -8910,6 +8710,11 @@ async function jfLoadDetails(force) {
   return _jfDetails;
 }
 async function jfEnsureDetails() {
+  // v7.8: date of birth is no longer asked at sign-in, so a first purchase asks for it here (Later still continues).
+  if (_jfConsent && _jfConsent.checked && !_jfConsent.dobSet && !_jfConsent.allowed) {
+    const saved = await new Promise((resolve) => jfShowDobSheet(resolve));
+    if (saved) _jfDetails = null;
+  }
   const d = await jfLoadDetails();
   if (d && d.complete) return true;
   return new Promise((resolve) => jfOpenDetailsForm(resolve, true));
@@ -8931,7 +8736,7 @@ function jfOpenDetailsForm(done, beforePurchase) {
       ${inp('mobile', 'Your personal mobile (student) *', 'inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="Your own 10-digit number"')}
       ${inp('whatsapp', 'WhatsApp number (optional, if different)', 'inputmode="numeric" maxlength="14"')}
       <label class="jfd-l">Email (from your login)<input class="inp" value="${_e((_jfUser && _jfUser.email) || ((_jfDetails && _jfDetails.known) || {}).email || '')}" disabled/></label>
-      <label class="jfd-l">Date of birth (already given)<input class="inp" value="${_e(((_jfDetails && _jfDetails.known) || {}).dob || 'Asked once on first login')}" disabled/></label>
+      <label class="jfd-l">Date of birth<input class="inp" value="${_e(((_jfDetails && _jfDetails.known) || {}).dob || 'Not given yet')}" disabled/></label>
       ${sel('gender', 'Gender *', pick.concat([['female', 'Female'], ['male', 'Male'], ['other', 'Other'], ['prefer_not', 'Prefer not to say']]))}
       <div class="sec-head">Study</div>
       ${sel('studentClass', 'Class *', pick.concat([['11', 'Class 11'], ['12', 'Class 12'], ['dropper', 'Dropper / repeater']]))}
@@ -9198,17 +9003,11 @@ function jfRenderCountdownPlan() {
   </div>`;
 }
 
-/* ── v6.8: details reminder (free users), owner admin student list, partner team view ── */
+/* ── v6.8: owner admin student list, partner team view ──
+   v7.8 (IMPROVEMENTS #1): the Home "complete your details" reminder is gone. Details are asked only before a
+   purchase (jfEnsureDetails) or from Profile → Parent corner → Student details. */
 async function jfRenderDetailsReminder() {
-  const box = document.getElementById('jf-details-reminder'); if (!box) return;
-  box.innerHTML = '';
-  if (!_jfUser || JF_IS_PLAY_BUILD || getUserPlanV5() !== 'free' || !_jfBackendConfigured()) return;
-  if (LS.get('jf_details_snooze', '') === _jfIstDay()) return;
-  const d = await jfLoadDetails(); if (!d || d.complete) return;
-  box.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:12px 14px;background:var(--accentLight);border:1px solid var(--accentMid);border-radius:12px;">
-    <span style="font-size:20px;">🧾</span><div style="flex:1;font-size:13px;color:var(--text2);"><b style="color:var(--text);">Complete your student details</b><br>Takes 1 minute. Needed for plans, parent links and your study plan.</div>
-    <button data-onclick="jfOpenDetailsForm(()=>jfRenderDetailsReminder(),false)" style="padding:8px 12px;border:none;border-radius:9px;background:var(--accent);color:#fff;font-weight:800;font-size:12px;cursor:pointer;">Fill</button>
-    <button aria-label="Later" data-onclick="LS.set('jf_details_snooze',_jfIstDay());jfRenderDetailsReminder()" style="background:none;border:none;color:var(--text3);font-size:16px;cursor:pointer;">✕</button></div>`;
+  const box = document.getElementById('jf-details-reminder'); if (box) box.innerHTML = '';
 }
 let _jfAdminRows = [];
 async function jfAdminStudents() {

@@ -2,8 +2,8 @@
 Priority order. "Claude" = can be built in code; "Owner" = needs your decision or account setup.
 
 ## Top 5 first
-1. Simpler start (Claude): Google sign-in in one tap, then exam + class only. Ask for date of birth and details only when needed (AI doubts, payment). One welcome screen with "Start your first 10 questions"; the tour moves to Profile. Home shows one main action, "Today's 10".
-2. Better free limit (Claude): when the 30-a-day limit is reached, offer "Review today's mistakes" or concept notes instead of an upgrade wall.
+1. ✅ Done in v7.8 (see HANDOFF_v7.8.md). Simpler start (Claude): Google sign-in in one tap, then exam + class only. Ask for date of birth and details only when needed (AI doubts, payment). One welcome screen with "Start your first 10 questions"; the tour moves to Profile. Home shows one main action, "Today's 10".
+2. ✅ Done in v7.8. Better free limit (Claude): when the 30-a-day limit is reached, offer "Review today's mistakes" or concept notes instead of an upgrade wall.
 3. Simpler plans (Owner decides prices): Free · Pro · Exam Pass, with Max as a parent add-on.
 4. Daily notifications (Claude + Owner setup: Firebase Cloud Messaging, Play update): streak reminder at a time the student picks.
 5. PYQs as text from the official NTA / JEE Advanced PDFs (big job, several sessions): sharper, searchable, less data, and it removes the coaching-booklet copyright risk.

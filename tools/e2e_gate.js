@@ -42,7 +42,7 @@ async function session(b, { pro, exam, user }) {
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   p.on('dialog', d => d.accept());
   await p.goto('https://jeeforge.test/'); await p.waitForTimeout(2500);
-  await p.click('#tab-signup'); await p.fill('#su-name', 'Gate'); await p.fill('#su-username', user); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
+  await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', 'Gate'); await p.fill('#su-username', user); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
   await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
   await p.evaluate((ex) => { profile.exam = ex; profile.level = 'class12'; profile.name = 'Gate'; finishOnboarding(); document.querySelectorAll('.modal-overlay').forEach(o => o.remove()); }, exam);
   await p.waitForTimeout(9000);   // the 7-second setup animation loads the track's packs
