@@ -1,0 +1,61 @@
+# JEEForge — HANDOFF v7.7 (Play app flow, offline study, XP levels, new logo)
+Date: 2026-11-25. Builds on `HANDOFF_v7.6.md` (rules §0 still apply). Branch: `v7.7-play-app`.
+
+## 1. What changed
+- **Website purchase → app unlock.** After a payment on the website, a sheet says "Your <plan> plan is active",
+  until when, and which account. It explains: open the JEEForge app, sign in with the same account, and the
+  features unlock. On Android the button "Open the JEEForge app" opens the installed app; without the app it
+  goes to the Play Store page. On a computer the button is the Play Store link.
+- **The app unlocks by itself.** The app re-reads the server plan when it comes back to the foreground (and when
+  the internet returns). A plan bought on the website unlocks without signing in again. In the Play app, Profile
+  has a neutral "↻ Check my plan status" row (no price, no link).
+- **Play rules kept.** Inside the Play app there is still no price, no buy button and no link or text that sends
+  people to the website to pay. Telling people about the website happens outside the app (ads, the website, social
+  media). See §3.
+- **Offline.** Free study works without internet: syllabus, notes, practice questions, XP and progress. After
+  sign-in, the free study files for the user's exam are saved on the phone (`jf_offline_ready`). Offline, picture-only
+  PYQs are left out of practice (their images may not be on the phone); 3,000+ text questions remain.
+- **Paid features need the internet.** Mock tests, timed tests, the rank estimator, previous-year papers and every
+  feature in a paid plan show "· needs the internet" when offline. An "Offline" pill shows at the bottom.
+- **Bug fixed.** The app unregistered its own service worker on every load, so it could never open offline
+  (`app.js`, service-worker registration). Now only workers that are not `/sw.js` are removed.
+- **XP levels.** A Level card on Home and Progress shows level, total XP, XP to the next level, and today's XP against
+  a daily goal of 100. Levels: L2 = 100 XP, L3 = 300, L4 = 600, L5 = 1,000 (50·L·(L−1)). XP per correct answer is
+  unchanged (easy 5, medium 10, hard 20, extreme 35). Today's XP (`jf_xp_days`) syncs with the other progress.
+- **New logo everywhere.** The plain set-square mark is now used for:
+  - the web icons, favicon, iOS icon and maskable icons
+  - the in-app logo on the splash and sign-in screens
+  - the Android launcher and adaptive icons and the splash screens
+  - the Play icon (512) and the feature graphic (1024×500)
+
+  The sign-in title is now "JEE" + blue "Forge". To re-render every icon from one source:
+  `NODE_PATH=$(npm root -g) node tools/brand/make_icons.js`.
+- **Android:** the TWA now opens `jeeforge.netlify.app` (the live, GitHub-deployed site); before, it opened
+  `vjeeforge.netlify.app`, which serves an old build. Version is now 7.7.0, versionCode 3.
+
+## 2. Files
+- New: `jf-access.js` (purchase sheet, plan re-check, offline rules, offline warm-up), `jf-xp.js` (levels).
+- New: `tools/brand/mark.html` and `tools/brand/make_icons.js` (logo source and icon renderer).
+- New tests: `tools/e2e_access.js` (purchase flow, store mode, offline locks, XP) and `tools/e2e_offline.js` (real
+  service worker: online once, then a reload with the server down).
+- Both new scripts were added to `index.html`, the `tools/build_site.js` allowlist and the `tools/split.py` precache.
+- Tests: `bash tools/run_all_tests.sh` gives **ALL TESTS PASSED**, 14 groups.
+
+## 3. Owner to-do
+1. **Pick the final web address** (A `jeeforge.netlify.app` or B `vjeeforge.netlify.app`). The app now uses A. If
+   you choose B, change `hostName` in `android/project/app/build.gradle` and `host` in `twa-manifest.json` back.
+2. **App signing key.** Build and sign the AAB with your keystore (`android/project`, `./gradlew bundleRelease`).
+   Then add Play's **app signing** SHA-256 to `.well-known/assetlinks.json`. Without it the app shows a browser bar.
+3. **Play listing.** Upload these files:
+   - `store-listing/play/app-icon-512.png`
+   - `store-listing/play/feature-graphic.png`
+   - new phone screenshots, if wanted
+4. **Payments policy.** The app does not link to website payments, because Google Play's Payments policy does not
+   allow steering to outside payment inside an app without joining one of Google's alternative billing programmes.
+   Re-check the policy before release. If you later join a programme that allows a link, tell me and I'll add it
+   behind a setting.
+5. Ads and the website may say "Get Pro at <website>". That is outside the app and allowed.
+
+## 4. Next ideas
+- An opt-in "Save PYQ images for offline" download (JEE Main images are about 117 MB).
+- A launch video with real people (needs a paid AI-video key).

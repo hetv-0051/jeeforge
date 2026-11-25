@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'dist');
 const PAGES = ['index', 'consent', 'parent', 'delete-account', 'privacy', 'terms', 'offline'];
 const FILES = [...PAGES.map((p) => p + '.html'), 'styles.css', 'manifest.json', 'plans.json', 'sw.js',
-  'jf-actions.js', 'bank-loader.js', 'app.js', 'jf-exam.js', 'jf-ui.js', 'jf-store.js', 'consent.js', 'parent.js',
+  'jf-actions.js', 'bank-loader.js', 'app.js', 'jf-exam.js', 'jf-ui.js', 'jf-store.js', 'jf-access.js', 'jf-xp.js', 'consent.js', 'parent.js',
   'questions.js', 'questions-jee.js', 'questions-neet.js'];
 const DIRS = ['data', 'img', 'icons', 'vendor', '.well-known'];
 const NEVER = /(^|\/)(backend|tools|android|audit|store-listing|netlify|node_modules|\.git)(\/|$)|\.(md|py|jks|keystore|env|pem|aab|apk)$|(^|\/)(firebase\.json|database\.rules\.json|PATCH_FILES.*)$/i;

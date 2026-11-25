@@ -1,3 +1,8 @@
+> **v7.7 update (2026-11-25):** the app now opens `jeeforge.netlify.app` (not `vjeeforge`), and it is version 7.7.0 (code 3).
+> New icon and feature graphic are in `store-listing/play/`. Plans are bought on the website; the app unlocks them by
+> itself, with no price or payment link inside the app. Free study works offline. Details: `HANDOFF_v7.7.md`.
+> Where this guide says `vjeeforge.netlify.app`, use the address you finally pick (see HANDOFF_v7.7 §3).
+
 # JEEForge — Google Play launch kit
 
 The Android app is a **Trusted Web Activity (TWA)**: a small native shell (`com.jeeforge.app`) that opens your website full-screen, with no browser bar. Google officially supports this approach. When you update `index.html` on Netlify, the app updates instantly, with no new Play release needed.

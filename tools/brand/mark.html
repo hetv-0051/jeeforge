@@ -1,0 +1,24 @@
+<html><head><meta charset=utf-8><style>
+@font-face{font-family:O;font-weight:600;src:url(../../vendor/fonts/Outfit-600-latin.woff2)}
+@font-face{font-family:O;font-weight:800;src:url(../../vendor/fonts/Outfit-800-latin.woff2)}
+body{margin:0;background:transparent}.x{position:absolute;left:0;top:0}
+</style></head><body>
+<!-- JEEForge mark (plain set-square). Source of truth for every icon: node tools/brand/make_icons.js -->
+<svg width=0 height=0 style="position:absolute"><defs><linearGradient id=g x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="#4F8DFF"/><stop offset=1 stop-color="#1D4ED8"/></linearGradient>
+<symbol id=tri viewBox="0 0 100 100"><path d="M24 78 H78 L24 24Z" fill="#FACC15"/><path d="M36 66 H55 L36 47Z" fill="#1D4ED8"/></symbol>
+<symbol id=m viewBox="0 0 100 100"><rect width=100 height=100 rx=26 fill="url(#g)"/><use href="#tri"/></symbol>
+<symbol id=full viewBox="0 0 100 100"><rect width=100 height=100 fill="url(#g)"/><use href="#tri" x="14" y="14" width="72" height="72"/></symbol></defs></svg>
+<div id=stage class=x></div>
+<script>
+// kind: 'round' = rounded mark, transparent corners · 'full' = full-bleed square (maskable / Play / iOS) · 'feature' = 1024x500
+function draw(kind, size) {
+  const s = document.getElementById('stage');
+  if (kind === 'feature') {
+    s.innerHTML = '<div style="width:1024px;height:500px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#1D6AE5 0,#0B1220 62%);font-family:O;color:#fff;display:flex;align-items:center;justify-content:center;gap:40px">' +
+      '<svg width=190 height=190><use href="#m"/></svg><div><div style="font-size:112px;font-weight:800;letter-spacing:-.04em;line-height:1">JEE<span style="color:#4F8DFF">Forge</span></div>' +
+      '<div style="font-size:21px;font-weight:600;letter-spacing:.3em;color:#7DB2FF;margin-top:18px">CARRY YOUR SYLLABUS EVERYWHERE</div></div></div>';
+    return;
+  }
+  s.innerHTML = '<svg width=' + size + ' height=' + size + '><use href="#' + (kind === 'full' ? 'full' : 'm') + '"/></svg>';
+}
+</script></body></html>

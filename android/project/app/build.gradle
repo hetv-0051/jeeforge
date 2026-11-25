@@ -22,7 +22,7 @@ plugins {
 
 def twaManifest = [
     applicationId: 'com.jeeforge.app',
-    hostName: 'vjeeforge.netlify.app', // The domain being opened in the TWA.
+    hostName: 'jeeforge.netlify.app', // The domain being opened in the TWA.
     launchUrl: '/?src=twa', // The start path for the TWA. Must be relative to the domain.
     name: 'JEEForge — JEE & NEET Prep', // The application name.
     launcherName: 'JEEForge', // The name shown on the Android Launcher.
@@ -57,8 +57,8 @@ android {
         applicationId "com.jeeforge.app"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 2
-        versionName "7.6.0"
+        versionCode 3
+        versionName "7.7.0"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name

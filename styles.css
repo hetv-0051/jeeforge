@@ -617,6 +617,7 @@ body.dark .dc-extreme-bg{background:#1A0A40!important;} body.dark .dc-extreme-co
   box-shadow:0 10px 32px rgba(32,85,229,0.35);
 }
 .auth-title{font-size:27px;font-weight:900;color:var(--text);text-align:center;margin-bottom:6px;letter-spacing:-0.7px;}
+.auth-title span{color:var(--accent,#1D6AE5);}
 .auth-sub{font-size:14px;color:var(--text3);text-align:center;margin-bottom:26px;line-height:1.5;}
 .auth-tabs{display:flex;background:var(--bg2);border-radius:12px;padding:4px;margin-bottom:24px;gap:4px;}
 .auth-tab{flex:1;padding:11px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;background:transparent;color:var(--text3);transition:all 0.2s;}

@@ -1,6 +1,6 @@
 {
   "packageId": "com.jeeforge.app",
-  "host": "vjeeforge.netlify.app",
+  "host": "jeeforge.netlify.app",
   "name": "JEEForge — JEE & NEET Prep",
   "launcherName": "JEEForge",
   "display": "standalone",
@@ -13,15 +13,15 @@
   "backgroundColor": "#2458CD",
   "enableNotifications": false,
   "startUrl": "/?src=twa",
-  "iconUrl": "https://vjeeforge.netlify.app/icons/icon-512.png",
-  "maskableIconUrl": "https://vjeeforge.netlify.app/icons/maskable-512.png",
+  "iconUrl": "https://jeeforge.netlify.app/icons/icon-512.png",
+  "maskableIconUrl": "https://jeeforge.netlify.app/icons/maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "/home/user/JEEForge_v6/android/signing/upload-keystore.jks",
     "alias": "upload"
   },
-  "appVersionName": "7.6.0",
-  "appVersionCode": 2,
+  "appVersionName": "7.7.0",
+  "appVersionCode": 3,
   "shortcuts": [],
   "generatorApp": "bubblewrap-core",
   "fallbackType": "customtabs",
@@ -38,5 +38,5 @@
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "displayOverride": [],
-  "appVersion": "7.6.0"
+  "appVersion": "7.7.0"
 }

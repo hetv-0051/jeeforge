@@ -267,6 +267,8 @@ function showPaymentSuccess(plan) {
   showToast('🎉 ' + plan.name + ' plan activated! Welcome aboard.', 'success');
   updatePlanBadge();
   renderHome();
+  // v7.7: tell website buyers their plan is active and how to use it in the Android app (same account).
+  if (typeof jfShowPlanActive === 'function') jfShowPlanActive();
 }
 
 /* [v6] removed: initiateRazorpayPayment — see JEEForge v6 auth layer */
@@ -1199,7 +1201,7 @@ async function initiateRazorpayPayment(planId, term) {
           });
           if (v.pending) {
             showToast('Payment received. Your plan will be active in a minute.', 'info');
-            setTimeout(() => activatePlan(), 20000);
+            setTimeout(async () => { await activatePlan(); if (_jfEffectivePlan() !== 'free' && typeof jfShowPlanActive === 'function') jfShowPlanActive(); }, 20000);
           } else {
             await activatePlan();
             showPaymentSuccess({ name });
@@ -4637,9 +4639,10 @@ function migrateV28ToV29() {
 window.addEventListener('DOMContentLoaded',()=>{
   // Register service worker — inlined as Blob so it works in single-file deployments
   if ('serviceWorker' in navigator) {
-    // Unregister old service workers to clear cached broken JS
+    // v7.7: only remove stray workers that are not /sw.js. (The old check unregistered our own worker on every load,
+    // so the app could not open offline.)
     navigator.serviceWorker.getRegistrations().then(regs=>{
-      regs.forEach(r=>{ if(!r.scope.includes('?v=42')) r.unregister(); });
+      regs.forEach(r=>{ const w = r.active || r.waiting || r.installing; const s = (w && w.scriptURL) || ''; if (s && !/\/sw\.js(\?|$)/.test(s)) r.unregister(); });
     });
     navigator.serviceWorker.register('/sw.js', { scope: '/' })
       .then(() => console.log('[SW] Registered'))
