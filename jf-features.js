@@ -162,6 +162,15 @@
     try { const r = await jfApi('/admin/grant-plan', { email, plan, days }); showToast('Done: ' + email + ' → ' + plan + (plan === 'free' ? '' : ' for ' + days + ' days'), 'success'); if (_jfUser && r.uid === _jfUser.uid) refreshPlanFromServer(); }
     catch (e) { showToast(e.message || 'Could not give the plan', 'danger'); }
   };
+  /* ── Help & support + "not an official app" notice (all builds; no prices or payment links) ── */
+  function renderSupport() {
+    const prof = document.getElementById('profile-content') || document.getElementById('tab-profile'); if (!prof || document.getElementById('jf-support')) return;
+    const box = document.createElement('div'); box.id = 'jf-support';
+    box.innerHTML = '<a class="card" href="mailto:jeeforge.support@gmail.com" style="display:block;padding:14px 16px;margin:12px 0;font-size:14px;font-weight:700;color:var(--text);text-decoration:none;">✉️ Help &amp; support · jeeforge.support@gmail.com</a>' +
+      '<p style="font-size:11.5px;color:var(--text3);line-height:1.5;margin:6px 4px 16px;">JEEForge is an independent study app, not affiliated with the NTA, the IITs, the NMC or any government body. Previous-year questions are from officially published papers (nta.ac.in, jeeadv.ac.in).</p>';
+    const about = prof.querySelector('#jf-about-row'); if (about && about.nextSibling) prof.insertBefore(box, about.nextSibling); else prof.appendChild(box);
+  }
+  wrap('renderProfile', renderSupport);
   wrap('renderProfile', renderGrantCard);
 
   wrap('renderQuizResult', addSolButton);

@@ -24,6 +24,7 @@ The Android app is a **Trusted Web Activity (TWA)**: a small native shell (`com.
 ## Step 1: Fill the placeholders (10 min)
 
 In `privacy.html`, `terms.html` and `delete-account.html`, replace:
+- ✅ Filled (v7.7): support jeeforge.support@gmail.com · grievance officer Vaghela Het Kamleshkumar · Anand, Gujarat · 25 Nov 2026. Was:
 - `SUPPORT_EMAIL`: a public support address (not your personal Gmail if you can avoid it)
 - `EFFECTIVE_DATE`: launch date
 - `GRIEVANCE_OFFICER_NAME`: your name (India's IT Rules require a grievance contact)
@@ -100,6 +101,8 @@ Why: Inside the app, Google login uses a full-page redirect through your own dom
 **Full description:**
 ```
 JEEForge helps you prepare for JEE Main, JEE Advanced and NEET with focused daily practice.
+
+Not an official app: JEEForge is independent and not affiliated with the NTA, the IITs, the NMC or any government body. Previous-year questions are from officially published papers (nta.ac.in, jeemain.nta.ac.in, jeeadv.ac.in, neet.nta.nic.in).
 
 PRACTICE THAT ADAPTS
 • 4,323 practice questions across Physics, Chemistry, Mathematics and Biology (JEE track 3,330 · NEET track 3,052)
