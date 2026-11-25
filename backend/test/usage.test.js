@@ -48,13 +48,12 @@ test('paid plans are unlimited and write nothing', async () => {
   assert.equal(db._get(['usage']), null);
 });
 
-test('mocks: free 1 per IST month, basic 2, pro unlimited', async () => {
+test('mocks: free 1 per IST month, Plus (basic) 4, pro unlimited', async () => {
   const db = new FakeDb({ users: { b: { plan: { ...proPlan.plan, plan: 'basic' } }, p: proPlan } });
   const u = createUsage({ db, config, now: () => T });
   assert.equal((await u.mock('f')).allowed, true);
   assert.equal((await u.mock('f')).allowed, false);
-  assert.equal((await u.mock('b')).allowed, true);
-  assert.equal((await u.mock('b')).allowed, true);
+  for (let i = 0; i < 4; i++) assert.equal((await u.mock('b')).allowed, true);
   assert.equal((await u.mock('b')).allowed, false);
   for (let i = 0; i < 5; i++) assert.equal((await u.mock('p')).allowed, true);
 });

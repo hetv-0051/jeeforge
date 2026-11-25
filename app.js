@@ -89,7 +89,14 @@ const JF_PLAN_STYLE = {                                        // presentation o
   pro:   { icon: '🔥', color: '#7C3AED', bg: 'linear-gradient(135deg,#EDE9FE,#DDD6FE)' },
   max:   { icon: '👑', color: '#D97706', bg: 'linear-gradient(135deg,#FEF3C7,#FDE68A)' }
 };
-const JF_TERM_LABEL = { monthly: 'Monthly', yearly: 'Yearly', exam_pass: 'Exam pass' };
+const JF_TERM_LABEL = { monthly: 'Monthly', yearly: 'Yearly', exam_pass: 'Exam pass', exam_pass_next: 'Exam pass (next year)' };
+/* v7.9: "Exam pass 2027" / "Exam pass 2028" from the pass end dates in the plan config. */
+function jfPassEnd(term, cfg) { cfg = cfg || JF_PLAN_CONFIG || {}; return Date.parse(term === 'exam_pass_next' ? cfg.examPassNextEndsAt : cfg.examPassEndsAt); }
+function jfTermLabel(term, cfg) {
+  if (term === 'exam_pass' || term === 'exam_pass_next') { const e = jfPassEnd(term, cfg); return e ? 'Exam pass ' + new Date(e).getFullYear() : JF_TERM_LABEL[term]; }
+  return JF_TERM_LABEL[term] || term;
+}
+function jfTermOpen(term, cfg) { cfg = cfg || JF_PLAN_CONFIG || {}; return term === 'exam_pass' ? !!cfg.examPassOpen : term === 'exam_pass_next' ? !!cfg.examPassNextOpen : true; }
 const JF_FEATURE_LABEL = {
   full_syllabus: 'Full Class 11 + 12 syllabus', all_solutions: 'Solutions for every question',
   daily_practice: 'Daily practice set', topic_tests: 'Topic tests', sectional_tests: 'Sectional tests',
@@ -120,6 +127,7 @@ async function loadPlanConfig() {
     if (r.ok) {
       const c = await r.json();
       c.examPassOpen = (Date.parse(c.examPassEndsAt) - Date.now()) / 86400000 >= (c.minExamPassDays || 14);
+      c.examPassNextOpen = !!c.examPassNextEndsAt && (Date.parse(c.examPassNextEndsAt) - Date.now()) / 86400000 >= (c.minExamPassDays || 14);
       c._static = true;
       JF_PLAN_CONFIG = JF_PLAN_CONFIG || c;
     }
@@ -128,9 +136,16 @@ async function loadPlanConfig() {
 }
 function jfRupees(paise) { return '₹' + Math.round(paise / 100).toLocaleString('en-IN'); }
 function jfPlanName(id) {
-  const p = JF_PLAN_CONFIG && JF_PLAN_CONFIG.plans[id];
-  return p ? p.name : (id.charAt(0).toUpperCase() + id.slice(1));
+  const p = JF_PLAN_CONFIG && (JF_PLAN_CONFIG.plans[id] || (JF_PLAN_CONFIG.addons || {})[id]);
+  if (p) return p.name;
+  if (id === 'basic') return 'Plus';
+  if (id === 'parent') return 'Parent add-on';
+  return id.charAt(0).toUpperCase() + id.slice(1);
 }
+/* v7.9 add-ons (users/{uid}/addons, written by the server after payment). */
+let _jfAddons = {};
+function jfIsAddon(id) { return !!(JF_PLAN_CONFIG ? (JF_PLAN_CONFIG.addons || {})[id] : id === 'parent'); }
+function jfAddonActive(id) { const r = _jfAddons && _jfAddons[id]; return !!(r && r.expiresAt > Date.now()); }
 function jfPlanRank(id) {
   const p = JF_PLAN_CONFIG && JF_PLAN_CONFIG.plans[id];
   return p ? p.rank : Math.max(0, JF_PLAN_IDS.indexOf(id));
@@ -146,12 +161,17 @@ function jfCheapestPrice(planId) {
 }
 
 
-const JF_FEATURE_FALLBACK = {"full_syllabus": "free", "all_solutions": "free", "formula_physics": "free", "daily_practice": "free", "topic_tests": "free", "sectional_tests": "free", "formula_all": "basic", "pyq_jee_main_neet": "basic", "chapter_analytics": "basic", "pyq_jee_advanced": "pro", "spaced_revision": "pro", "weak_chapter_drills": "pro", "exam_booster": "pro", "full_analytics": "pro", "weekly_adaptive_plan": "pro", "concept_notes": "pro", "mock_review_report": "max", "percentile_estimate": "pro", "college_list": "max", "replan_after_mock": "max", "parent_weekly_report": "max"};   // copy of backend/plans.config.json features
+const JF_FEATURE_FALLBACK = {"full_syllabus": "free", "all_solutions": "free", "formula_physics": "free", "daily_practice": "free", "topic_tests": "free", "sectional_tests": "free", "formula_all": "free", "chapter_analytics": "free", "pyq_jee_main_neet": "basic", "spaced_revision": "basic", "weak_chapter_drills": "basic", "exam_booster": "basic", "full_analytics": "basic", "weekly_adaptive_plan": "basic", "pyq_jee_advanced": "pro", "concept_notes": "pro", "percentile_estimate": "pro", "mock_review_report": "pro", "replan_after_mock": "pro", "parent_weekly_report": "parent", "college_list": "parent"}   // copy of backend/plans.config.json features
 function isPlanAllowed(feature) {
   const key = JF_LEGACY_FEATURE[feature] || feature;
   const feats = (JF_PLAN_CONFIG && JF_PLAN_CONFIG.features) || JF_FEATURE_FALLBACK;   // never 'everything unlocked' when /plans is unreachable
   const minPlan = feats[key];
   if (!minPlan) return true;                      // ungated
+  if (jfIsAddon(minPlan)) {                       // v7.9: add-on feature (e.g. parent report)
+    const a = (JF_PLAN_CONFIG && (JF_PLAN_CONFIG.addons || {})[minPlan]) || { requires: 'basic', includedWith: ['max'] };
+    if ((a.includedWith || []).includes(getUserPlan())) return true;
+    return jfAddonActive(minPlan) && isPlanAtLeast(a.requires || 'basic');
+  }
   return isPlanAtLeast(minPlan);
 }
 /** can(feature): true if the user's server-loaded plan unlocks it (config-driven). */
@@ -168,7 +188,7 @@ function jfLockedCardHTML(feature, title) {
   return '<div class="card" style="padding:18px;text-align:center;margin-bottom:12px;">'
     + '<div style="font-size:24px;margin-bottom:6px;">🔒</div>'
     + '<div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:4px;">' + (title || JF_FEATURE_LABEL[feature] || 'Premium feature') + '</div>'
-    + '<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">Included in ' + (min ? jfPlanName(min) : 'a paid plan') + ' and above.</div>'
+    + '<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">' + (min && jfIsAddon(min) ? 'Part of the ' + jfPlanName(min) + ' (with Plus or Pro).' : 'Included in ' + (min ? jfPlanName(min) : 'a paid plan') + ' and above.') + '</div>'
     + '<button data-onclick="showUpgradeSheet(\'' + feature + '\')" style="padding:10px 18px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;cursor:pointer;">See plans</button></div>';
 }
 async function jfStartTrial() {
@@ -205,7 +225,7 @@ function _jfPlanCardsHTML(currentPlan) {
   const cfg = JF_PLAN_CONFIG;
   if (!cfg) return '<div style="padding:16px;text-align:center;color:var(--text3);font-size:13px;">Plans are unavailable right now. Check your connection and try again.</div>';
   const curRank = jfPlanRank(currentPlan);
-  const paid = Object.keys(cfg.plans).filter(id => cfg.plans[id].rank > 0).sort((a, b) => cfg.plans[a].rank - cfg.plans[b].rank);
+  const paid = Object.keys(cfg.plans).filter(id => cfg.plans[id].rank > 0 && Object.keys(cfg.plans[id].prices || {}).length).sort((a, b) => cfg.plans[a].rank - cfg.plans[b].rank);
   return paid.map(pid => {
     const p = cfg.plans[pid], st = JF_PLAN_STYLE[pid] || JF_PLAN_STYLE.free, lim = cfg.limits[pid] || {};
     const isCurrent = pid === currentPlan;
@@ -217,10 +237,10 @@ function _jfPlanCardsHTML(currentPlan) {
     Object.keys(cfg.features).forEach(f => {
       if (cfg.features[f] === pid && !JF_FEATURE_NOT_BUILT.has(f) && JF_FEATURE_LABEL[f]) perks.push(JF_FEATURE_LABEL[f]);
     });
-    const terms = ['monthly', 'exam_pass', 'yearly'].filter(t => p.prices[t] && (t !== 'exam_pass' || cfg.examPassOpen));
+    const terms = ['monthly', 'exam_pass', 'exam_pass_next', 'yearly'].filter(t => p.prices[t] && jfTermOpen(t, cfg));
     const buttons = lower
       ? `<div style="font-size:12px;color:var(--text3);text-align:center;padding:6px 0;">Included in your current plan</div>`
-      : terms.map(t => `<button data-onclick="initiateRazorpayPayment('${pid}','${t}')" style="flex:1;min-width:0;padding:10px 6px;border-radius:10px;border:1.5px solid ${st.color};background:${t === 'exam_pass' ? st.color : 'transparent'};color:${t === 'exam_pass' ? '#fff' : st.color};font-size:12px;font-weight:800;cursor:pointer;line-height:1.3;">${JF_TERM_LABEL[t]}<br>${jfRupees(p.prices[t])}</button>`).join('');
+      : terms.map(t => `<button data-onclick="initiateRazorpayPayment('${pid}','${t}')" style="flex:1;min-width:0;padding:10px 6px;border-radius:10px;border:1.5px solid ${st.color};background:${t === 'exam_pass' ? st.color : 'transparent'};color:${t === 'exam_pass' ? '#fff' : st.color};font-size:12px;font-weight:800;cursor:pointer;line-height:1.3;">${jfTermLabel(t, cfg)}<br>${jfRupees(p.prices[t])}</button>`).join('');
     return `
       <div class="upgrade-plan-card${isCurrent ? ' highlight' : ''}" style="border-color:${st.color}20;">
         <div style="padding:14px 16px;background:${st.bg};">
@@ -250,7 +270,7 @@ function updatePlanBadge() {
   const plan = getUserPlanV5();
   const badgeEl = document.getElementById('plan-tier-badge');
   if (!badgeEl) return;
-  const labels = { free:'FREE', basic:'BASIC', pro:'PRO', max:'MAX' };
+  const labels = { free:'FREE', basic:'PLUS', pro:'PRO', max:'MAX' };
   const icons  = { free:'', basic:'⚡', pro:'🔥', max:'👑' };
   badgeEl.className = 'plan-tier-badge plan-badge-' + plan;
   badgeEl.textContent = (icons[plan] ? icons[plan] + ' ' : '') + labels[plan];
@@ -269,7 +289,7 @@ function showPaymentLoading(show) {
 function showPaymentSuccess(plan) {
   // Close upgrade sheet, show congrats
   closeUpgradeSheet();
-  showToast('🎉 ' + plan.name + ' plan activated! Welcome aboard.', 'success');
+  showToast('🎉 ' + plan.name + (/add-on/i.test(plan.name) ? ' is active!' : ' plan activated! Welcome aboard.'), 'success');
   updatePlanBadge();
   renderHome();
   // v7.7: tell website buyers their plan is active and how to use it in the Android app (same account).
@@ -296,7 +316,7 @@ function showUpgradeSheet(featureName) {
   const key = JF_LEGACY_FEATURE[featureName] || featureName;
   const minPlan = JF_PLAN_CONFIG && JF_PLAN_CONFIG.features[key];
   if (banner) {
-    banner.textContent = minPlan ? (JF_FEATURE_LABEL[key] || 'This feature') + ' is included in ' + jfPlanName(minPlan) + ' and above.' : '';
+    banner.textContent = !minPlan ? '' : (JF_FEATURE_LABEL[key] || 'This feature') + (jfIsAddon(minPlan) ? ' is part of the ' + jfPlanName(minPlan) + ' (with Plus or Pro).' : ' is included in ' + jfPlanName(minPlan) + ' and above.');
     banner.style.display = minPlan ? 'block' : 'none';
   }
   if (cards) {
@@ -1126,6 +1146,8 @@ async function refreshPlanFromServer() {
   try {
     const data = await _jfFbGet('users/' + _jfUser.uid + '/plan');
     _jfPlan = (data && typeof data === 'object') ? data : { plan: 'free', planExpiresAt: 0 };
+    const ad = await _jfFbGet('users/' + _jfUser.uid + '/addons').catch(() => null);
+    _jfAddons = (ad && typeof ad === 'object') ? ad : {};
   } catch (e) {
     console.warn('[JEEForge] plan fetch failed:', e.message);
   }
@@ -6188,7 +6210,7 @@ function renderProfile() {
     }
   }
   if(pRow){
-    const next = plan==='free' ? 'basic' : plan==='max' ? null : 'max';
+    const next = plan==='free' ? 'basic' : plan==='basic' ? 'pro' : null;   // v7.9: Max is no longer sold
     const price = next && jfCheapestPrice(next);
     if(!next || JF_IS_PLAY_BUILD) pRow.style.display='none';
     else { pRow.style.display='block'; pRow.querySelector('span').textContent = price ? 'Upgrade to ' + jfPlanName(next) + ' from ' + jfRupees(price) + ' →' : 'See plans →'; }
@@ -7761,7 +7783,9 @@ function _reCalcManual(score, maxMarks, examKey) {
 /* v7.7 College list (Max). Broad tiers only, from recent official closing-rank trends for the General category.
    JEE Main ranks lead to NITs, IIITs and GFTIs (JoSAA); IITs admit through JEE Advanced. Not a guarantee. */
 function _reCollegeLocked() {
-  return can('college_list') ? null : ['🔒 College list · Included in ' + (typeof jfPlanName === 'function' ? jfPlanName('max') : 'Max')];
+  // v7.9: the college list comes with the Parent add-on (legacy Max keeps it)
+  const _cl = (JF_PLAN_CONFIG && JF_PLAN_CONFIG.features.college_list) || 'parent';
+  return can('college_list') ? null : ['🔒 College list · ' + (jfIsAddon(_cl) ? 'Part of the ' + jfPlanName(_cl) : 'Included in ' + jfPlanName(_cl))];
 }
 function _rePredictCollege(air, isNEET) {
   const lock = _reCollegeLocked(); if (lock) return lock;

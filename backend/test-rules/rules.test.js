@@ -90,6 +90,8 @@ test('exam: pre-v7.6 account with a used correction is created already locked', 
 test('plan / details / usage stay server-only', async () => {
   denied(await req('PUT', 'users/u1/plan', { plan: 'max', planExpiresAt: 9e15 }, 'u1'));
   denied(await req('PATCH', 'users/u1', { plan: { plan: 'max' } }, 'u1'));
+  denied(await req('PUT', 'users/u1/addons/parent', { expiresAt: 9e15 }, 'u1'));   // v7.9 parent add-on: server-only
+  denied(await req('PATCH', 'users/u1', { addons: { parent: { expiresAt: 9e15 } } }, 'u1'));
   denied(await req('PUT', 'users/u1/details', { x: 1 }, 'u1'));
   denied(await req('PUT', 'usage/u1', { q: 0 }, 'u1'));
   denied(await req('PUT', 'payments/p1', { ok: true }, 'u1'));

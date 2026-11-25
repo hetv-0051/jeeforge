@@ -3,8 +3,8 @@
    "your plan is active — open the JEEForge app" sheet. No payment code lives on this page. */
 (function () {
   'use strict';
-  const ORDER = ['free', 'basic', 'pro', 'max'];
-  const TERM = { monthly: 'Monthly', yearly: 'Yearly', exam_pass: 'Exam pass' };
+  const ORDER = ['free', 'basic', 'pro', 'max'];   // v7.9: Max has no prices any more, so it is not shown
+  const TERM = { monthly: 'Monthly', yearly: 'Yearly', exam_pass: 'Exam pass', exam_pass_next: 'Exam pass (next year)' };
   const LABEL = {
     formula_all: 'Formula library, all subjects', pyq_jee_main_neet: 'All PYQs for your exam (JEE Main or NEET)',
     chapter_analytics: 'Chapter accuracy', pyq_jee_advanced: 'JEE Advanced PYQs', spaced_revision: 'Spaced revision',
@@ -13,11 +13,11 @@
     mock_review_report: 'Mock skip-and-attempt review', percentile_estimate: 'Rank & percentile estimate after mocks',
     college_list: 'College list', replan_after_mock: 'Study plan rebuilt after every mock', parent_weekly_report: 'Parent progress link'
   };
-  const TAG = { free: 'Start practising', basic: 'All PYQs for your exam', pro: 'Advanced PYQs, all mocks, rank estimate', max: 'Everything + college list & parent link' };
+  const TAG = { free: 'Start practising', basic: 'Unlimited practice, all PYQs for your exam, drills & analytics', pro: 'For top ranks: JEE Advanced, all mocks, concept notes, rank estimate', max: 'Everything + college list & parent link' };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rupees = (p) => '₹' + Math.round(p / 100).toLocaleString('en-IN');
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let cfg = null, term = 'yearly';
+  let cfg = null, term = 'exam_pass';
 
   async function loadConfig() {
     for (const u of ['/v1/plans', '/plans.json']) {
@@ -25,12 +25,17 @@
     }
     return null;
   }
-  function examPassOpen(c) {
-    if (typeof c.examPassOpen === 'boolean') return c.examPassOpen;
-    return (Date.parse(c.examPassEndsAt) - Date.now()) / 86400000 >= (c.minExamPassDays || 14);
+  const passEnd = (c, t) => Date.parse(t === 'exam_pass_next' ? c.examPassNextEndsAt : c.examPassEndsAt);
+  function passOpen(c, t) {
+    const k = t === 'exam_pass_next' ? 'examPassNextOpen' : 'examPassOpen';
+    if (typeof c[k] === 'boolean') return c[k];
+    return (passEnd(c, t) - Date.now()) / 86400000 >= (c.minExamPassDays || 14);
   }
+  const isPass = (t) => t === 'exam_pass' || t === 'exam_pass_next';
+  const termLabel = (c, t) => (isPass(t) && passEnd(c, t) ? 'Exam pass ' + new Date(passEnd(c, t)).getFullYear() : TERM[t]);
+  const till = (c, t) => new Date(passEnd(c, t)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   function terms(c) {
-    return ['monthly', 'yearly', 'exam_pass'].filter((t) => ORDER.some((p) => (c.plans[p].prices || {})[t]) && (t !== 'exam_pass' || examPassOpen(c)));
+    return ['monthly', 'exam_pass', 'exam_pass_next', 'yearly'].filter((t) => ORDER.some((p) => c.plans[p] && (c.plans[p].prices || {})[t]) && (!isPass(t) || passOpen(c, t)));
   }
   function perks(c, pid) {
     const L = c.limits[pid] || {}, out = [];
@@ -42,28 +47,39 @@
     Object.keys(c.features || {}).filter((f) => c.features[f] === pid && LABEL[f]).forEach((f) => out.push(LABEL[f]));
     return out;
   }
+  // v7.9 Parent add-on card (parent progress link + college list), bought on top of Plus or Pro.
+  function addonCard(i) {
+    const a = (cfg.addons || {}).parent; if (!a) return '';
+    const price = (a.prices || {})[term]; if (!price) return '';
+    return '<div class="card addon" id="addon-parent" style="transition-delay:' + (i * 80) + 'ms"><h3>👪 ' + esc(a.name) + '</h3>' +
+      '<div class="per" style="min-height:0;margin-top:2px;">For parents: add to Plus or Pro</div>' +
+      '<div class="price">+' + rupees(price) + '<small> / ' + (isPass(term) ? 'till ' + till(cfg, term) : 'month') + '</small></div><div class="per">Needs an active Plus or Pro plan</div><ul>' +
+      (a.features || []).filter((f) => LABEL[f]).map((f) => '<li>' + esc(LABEL[f]) + '</li>').join('') +
+      '</ul><a class="btn ghost" href="/?buy=parent&term=' + term + '">Add for parents</a></div>';
+  }
   function render() {
     const tabs = document.querySelector('.terms'), box = document.getElementById('cards');
     if (!cfg) { box.innerHTML = '<div class="loading">Plans could not be loaded. Check your internet and refresh.</div>'; return; }
-    const ts = terms(cfg); if (!ts.includes(term)) term = ts.includes('yearly') ? 'yearly' : ts[0];
-    tabs.innerHTML = ts.map((t) => '<button role="tab" data-term="' + t + '" aria-selected="' + (t === term) + '" class="' + (t === term ? 'on' : '') + '">' + TERM[t] + '</button>').join('');
-    box.innerHTML = ORDER.map((pid, i) => {
+    const ts = terms(cfg); if (!ts.includes(term)) term = ts.includes('exam_pass') ? 'exam_pass' : ts[0];
+    tabs.innerHTML = ts.map((t) => '<button role="tab" data-term="' + t + '" aria-selected="' + (t === term) + '" class="' + (t === term ? 'on' : '') + '">' + termLabel(cfg, t) + '</button>').join('');
+    const shown = ORDER.filter((pid) => cfg.plans[pid] && (pid === 'free' || (cfg.plans[pid].prices || {})[term]));
+    box.innerHTML = shown.map((pid, i) => {
       const p = cfg.plans[pid]; if (!p) return '';
       const price = (p.prices || {})[term], monthly = (p.prices || {}).monthly;
       if (pid !== 'free' && !price) return '';
-      const months = term === 'yearly' ? 12 : term === 'exam_pass' ? Math.max(1, Math.round((Date.parse(cfg.examPassEndsAt) - Date.now()) / (30 * 86400000))) : 1;
+      const months = term === 'yearly' ? 12 : isPass(term) ? Math.max(1, Math.round((passEnd(cfg, term) - Date.now()) / (30 * 86400000))) : 1;
       const save = pid !== 'free' && monthly && term !== 'monthly' ? Math.round((1 - price / (monthly * months)) * 100) : 0;
       const priceHTML = pid === 'free' ? '₹0<small> forever</small>'
-        : rupees(price) + '<small> / ' + (term === 'exam_pass' ? 'till ' + new Date(cfg.examPassEndsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : term === 'yearly' ? 'year' : 'month') + '</small>';
+        : rupees(price) + '<small> / ' + (isPass(term) ? 'till ' + till(cfg, term) : term === 'yearly' ? 'year' : 'month') + '</small>';
       const per = pid === 'free' ? 'No card needed' : (months > 1 ? '≈ ' + rupees(Math.round(price / months)) + ' a month' : 'One-time payment') + (save > 0 ? ' · save ' + save + '%' : '');
       const cta = pid === 'free' ? '<a class="btn ghost" href="/">Start free</a>'
         : '<a class="btn" href="/?buy=' + pid + '&term=' + term + '">Get ' + esc(p.name) + '</a>';
-      return '<div class="card' + (pid === 'pro' ? ' pop' : '') + '" style="transition-delay:' + (i * 80) + 'ms">' + (pid === 'pro' ? '<div class="tag">Most popular</div>' : '') +
+      return '<div class="card' + (pid === 'pro' ? ' pop' : '') + '" style="transition-delay:' + (i * 80) + 'ms">' + (pid === 'pro' ? '<div class="tag">Most complete</div>' : '') +
         '<h3>' + esc(p.name) + '</h3><div class="per" style="min-height:0;margin-top:2px;">' + esc(TAG[pid] || '') + '</div>' +
         '<div class="price">' + priceHTML + '</div><div class="per">' + esc(per) + '</div><ul>' +
-        (i > 0 && pid !== 'free' ? '<li class="all">Everything in ' + esc(cfg.plans[ORDER[i - 1]].name) + ', plus:</li>' : '') +
+        (i > 0 && pid !== 'free' ? '<li class="all">Everything in ' + esc(cfg.plans[shown[i - 1]].name) + ', plus:</li>' : '') +
         perks(cfg, pid).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' + cta + '</div>';
-    }).join('');
+    }).join('') + addonCard(shown.length);
     requestAnimationFrame(() => box.querySelectorAll('.card').forEach((c) => (reduce ? c.classList.add('in') : io.observe(c))));
   }
   document.addEventListener('click', (e) => {

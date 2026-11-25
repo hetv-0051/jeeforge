@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
-const config = require('../plans.config.json');
+const config = require('./fixtures/plans-v7.7.json');   // v7.9: mechanics tests keep the old prices; new prices are in pricing.test.js
 const P = require('../lib/plans');
 const { createBilling } = require('../lib/billing');
 const { createApp } = require('../app');

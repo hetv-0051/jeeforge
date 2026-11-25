@@ -51,9 +51,11 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   await sp.goto('https://jeeforge.test/plans'); await sp.waitForTimeout(2500);
   const cards = await sp.$$eval('#cards .card', (cs) => cs.map((c) => ({ name: c.querySelector('h3').textContent, price: c.querySelector('.price').textContent, href: (c.querySelector('a') || {}).getAttribute && c.querySelector('a').getAttribute('href') })));
   const pj = JSON.parse(fs.readFileSync(ROOT + '/plans.json'));
-  const want = '₹' + Math.round(pj.plans.pro.prices.yearly / 100).toLocaleString('en-IN');
-  check('plans: 4 cards with real prices from the server config', cards.length === 4 && cards.find((c) => c.name === 'Pro').price.startsWith(want), cards);
-  check('plans: buttons hand off to the web app checkout', cards.filter((c) => c.name !== 'Free').every((c) => /^\/\?buy=(basic|pro|max)&term=yearly$/.test(c.href)), cards.map((c) => c.href));
+  // v7.9: Free · Plus · Pro + Parent add-on; the exam pass is the default option; Max is not sold.
+  const want = '₹' + Math.round(pj.plans.pro.prices.exam_pass / 100).toLocaleString('en-IN');
+  check('plans: Free, Plus, Pro + Parent add-on with real prices from the server config', cards.length === 4 && cards.find((c) => c.name === 'Pro').price.startsWith(want) &&
+    cards.find((c) => c.name === 'Plus') && cards.some((c) => /Parent add-on/.test(c.name) && c.price.startsWith('+₹299')) && !cards.some((c) => c.name === 'Max'), cards);
+  check('plans: buttons hand off to the web app checkout', cards.filter((c) => c.name !== 'Free').every((c) => /^\/\?buy=(basic|pro|parent)&term=exam_pass$/.test(c.href)), cards.map((c) => c.href));
   check('plans: counts come from the paper index', await sp.evaluate(async () => { await new Promise((r) => setTimeout(r, 1800)); const idx = await (await fetch('/data/pyq/index.json')).json(); const n = idx.papers.reduce((a, p) => a + p.count, 0);
     return document.querySelector('[data-count="pyq"]').textContent === n.toLocaleString('en-IN'); }));
   check('plans: no inline-script CSP errors, no page errors', cspErr.length === 0, cspErr);
@@ -64,10 +66,10 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   // 2. Checkout hand-off on the website
   const w = await signedIn(await mkctx(UA), 'https://jeeforge.test/', 'Buyer');
   await w.evaluate(() => { window.__buy = null; window.initiateRazorpayPayment = (p, t) => { window.__buy = [p, t]; }; document.querySelectorAll('.screen.active').forEach((x) => x.classList.remove('active')); showMainApp(); });
-  await w.goto('https://jeeforge.test/?buy=pro&term=yearly'); await w.waitForTimeout(5000);
+  await w.goto('https://jeeforge.test/?buy=pro&term=exam_pass_next'); await w.waitForTimeout(5000);
   await w.evaluate(() => { window.initiateRazorpayPayment = (p, t) => { window.__buy = [p, t]; }; try { jfCloseTour(); } catch (e) {} document.querySelectorAll('.modal-overlay').forEach((o) => o.remove()); document.querySelectorAll('.screen.active').forEach((x) => x.classList.remove('active')); showMainApp(); });
   await w.waitForTimeout(2500);
-  check('handoff: web app opens checkout for the chosen plan + term', JSON.stringify(await w.evaluate(() => window.__buy)) === '["pro","yearly"]', await w.evaluate(() => window.__buy));
+  check('handoff: web app opens checkout for the chosen plan + term', JSON.stringify(await w.evaluate(() => window.__buy)) === '["pro","exam_pass_next"]', await w.evaluate(() => window.__buy));
   check('handoff: buy params removed from the address bar', await w.evaluate(() => !/buy=/.test(location.search)));
   check('web: Google sign-in uses firebaseapp.com in the browser', await w.evaluate(() => JF_CONFIG.firebaseAuthDomain === 'jeeforge-v-8bf02.firebaseapp.com'));
 

@@ -13,10 +13,11 @@
   function planName(arg) {
     try {
       const C = JF_PLAN_CONFIG; if (!C) return 'Pro';
-      if (arg && C.plans[arg]) return C.plans[arg].name;
+      const named = (id) => (C.plans[id] || (C.addons || {})[id] || {}).name;   // v7.9: add-ons (Parent add-on) too
+      if (arg && named(arg)) return named(arg);
       const key = (typeof JF_LEGACY_FEATURE !== 'undefined' && JF_LEGACY_FEATURE[arg]) || arg;
       const id = key && C.features[key];
-      return id && C.plans[id] ? C.plans[id].name : 'Pro';
+      return (id && named(id)) || 'Pro';
     } catch (e) { return 'Pro'; }
   }
   function lockSheet(arg) {

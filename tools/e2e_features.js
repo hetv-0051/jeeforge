@@ -1,4 +1,4 @@
-/* v7.7 plan features test: chapter accuracy (Basic), weak-chapter drills + concept notes (Pro), college list (Max).
+/* v7.7 plan features test (v7.9 pricing): chapter accuracy (free), weak-chapter drills (Plus), concept notes (Pro), college list (Parent add-on; legacy Max keeps it).
    Run: NODE_PATH=$(npm root -g) node tools/e2e_features.js */
 const { chromium } = require('playwright'); const fs = require('fs');
 const ROOT = require('path').join(__dirname, '..');
@@ -57,7 +57,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   // Free
   let pg = await asPlan(null, false);
   await pg.evaluate(() => { switchTab('progress'); renderProgress(); }); await pg.waitForTimeout(600);
-  check('free: chapter accuracy locked (Basic)', /Chapter accuracy/.test(await txt(pg, 'jf-chapter-acc')) && /Basic/.test(await txt(pg, 'jf-chapter-acc')), await txt(pg, 'jf-chapter-acc'));
+  check('free: chapter accuracy is free (v7.9)', /Chapter accuracy/.test(await txt(pg, 'jf-chapter-acc')) && /weakest first/.test(await txt(pg, 'jf-chapter-acc')) && !/🔒/.test(await txt(pg, 'jf-chapter-acc')), await txt(pg, 'jf-chapter-acc'));
   await pg.evaluate(() => { switchTab('notes'); renderNotes(); }); await pg.waitForTimeout(600);
   check('free: concept notes locked (Pro)', /Concept notes/.test(await txt(pg, 'jf-concepts-card')) && /Pro/.test(await txt(pg, 'jf-concepts-card')), await txt(pg, 'jf-concepts-card'));
   check('practice tab has the Weak-chapter drill tile', await pg.evaluate(() => { switchTab('practice'); return !!document.querySelector('[data-onclick="jfWeakDrill()"]'); }));
@@ -80,7 +80,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   const cn = await txt(pg, 'jf-concepts');
   check('pro: concept notes open for every physics chapter', (cn.match(/\n/g) || []).length > 15 && /Kinematics/.test(cn) && /Experimental Skills/.test(cn), cn.slice(0, 200));
   const colPro = await pg.evaluate(() => _rePredictCollege(3000, false).join(' | '));
-  check('pro: college list locked (Max)', /College list · Included in Max/.test(colPro), colPro);
+  check('pro: college list locked (Parent add-on)', /College list · Part of the Parent add-on/.test(colPro), colPro);
   check('pro (store): no price text in features', !BAD.test(cn + colPro + await txt(pg, 'jf-chapter-acc')));
 
   // Max

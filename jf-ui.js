@@ -7,16 +7,40 @@
    ═══════════════════════════════════════════════════════════════ */
 
 /* ── 1. PRICING WINDOW ─────────────────────────────────────────── */
-const JF_TERMS_ORDER = ['monthly', 'yearly', 'exam_pass'];
+/* v7.9 pricing: Free · Plus · Pro, monthly or as an exam pass (this season / next season), + Parent add-on. */
+const JF_TERMS_ORDER = ['monthly', 'exam_pass', 'exam_pass_next', 'yearly'];
 const JF_TERM_MONTHS = { monthly: 1, yearly: 12 };
 let _jfPlanTerm = null, _jfPlanCur = 'free';
 function jfPlanTerms(cfg) {
-  return JF_TERMS_ORDER.filter((t) => (t !== 'exam_pass' || cfg.examPassOpen) &&
+  return JF_TERMS_ORDER.filter((t) => jfTermOpen(t, cfg) &&
     Object.keys(cfg.plans).some((id) => cfg.plans[id].prices && cfg.plans[id].prices[t]));
 }
 function jfTermMonths(cfg, t) {
-  if (t === 'exam_pass') return Math.max(1, Math.round((Date.parse(cfg.examPassEndsAt) - Date.now()) / (30.44 * 86400000)));
+  if (t === 'exam_pass' || t === 'exam_pass_next') return Math.max(1, Math.round((jfPassEnd(t, cfg) - Date.now()) / (30.44 * 86400000)));
   return JF_TERM_MONTHS[t] || 1;
+}
+function jfTillDate(t, cfg) { return new Date(jfPassEnd(t, cfg)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
+/* Parent add-on card: weekly parent report + college list, bought on top of Plus or Pro. */
+function jfAddonHTML(cfg, term) {
+  const id = 'parent', a = (cfg.addons || {})[id];
+  if (!a) return '';
+  const price = (a.prices || {})[term];
+  const plan = _jfPlanCur, need = a.requires || 'basic';
+  const included = (a.includedWith || []).includes(plan);
+  const eligible = !included && jfPlanRank(plan) >= jfPlanRank(need) && !(typeof _jfPlan !== 'undefined' && _jfPlan && _jfPlan.term === 'trial');
+  const feats = (a.features || []).map((f) => JF_FEATURE_LABEL[f]).filter(Boolean);
+  let cta;
+  if (included) cta = '<div class="jfx-plan-free">✓ Included in your ' + jfEsc(jfPlanName(plan)) + ' plan</div>';
+  else if (jfAddonActive(id)) cta = '<div class="jfx-plan-free">✓ Active until ' + new Date(_jfAddons[id].expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '</div>' +
+    (price && eligible ? '<button class="jfx-plan-parent" data-onclick="initiateRazorpayPayment(\'' + id + '\',\'' + term + '\')">Extend · ' + jfRupees(price) + '</button>' : '');
+  else if (!price) cta = '<div class="jfx-plan-free">Not sold for this option. Pick monthly or an exam pass.</div>';
+  else if (eligible) cta = '<button class="jfx-plan-cta" style="background:#0F766E" id="jfx-addon-buy" data-onclick="initiateRazorpayPayment(\'' + id + '\',\'' + term + '\')">Add for ' + jfRupees(price) + '</button>' +
+    '<button class="jfx-plan-parent" data-onclick="jfAskParent(\'' + id + '\',\'' + term + '\')">Ask a parent to pay</button>';
+  else cta = '<button class="jfx-plan-cta ghost" disabled>Needs ' + jfEsc(jfPlanName(need)) + ' or Pro first</button>';
+  return '<div class="jfx-plan jfx-addon" id="jfx-addon-parent" style="--pc:#0F766E"><div class="jfx-plan-top" style="background:linear-gradient(135deg,#CCFBF1,#99F6E4)">' +
+    '<div class="jfx-plan-name">👪 ' + jfEsc(a.name) + '</div><div class="jfx-plan-tag2">For parents: add to Plus or Pro</div>' +
+    (price ? '<div class="jfx-plan-price">+' + jfRupees(price) + '<small> / ' + (term === 'monthly' ? 'month' : 'till ' + jfTillDate(term, cfg)) + '</small></div>' : '') +
+    '</div><ul class="jfx-plan-list">' + feats.map((x) => '<li>' + jfEsc(x) + '</li>').join('') + '</ul>' + cta + '</div>';
 }
 function jfPlanPerks(cfg, pid) {
   const lim = cfg.limits[pid] || {}, out = [];
@@ -32,12 +56,14 @@ function jfPlansHTML(cur) {
   _jfPlanCur = cur || 'free';
   if (!cfg) return '<div id="jfx-plans" class="jfx-plans"><div class="jfx-loading"><span class="jfx-spin"></span>Loading plans…</div></div>';
   const terms = jfPlanTerms(cfg);
-  const term = terms.includes(_jfPlanTerm) ? _jfPlanTerm : (terms.includes('yearly') ? 'yearly' : terms[0]);
+  const term = terms.includes(_jfPlanTerm) ? _jfPlanTerm : (terms.includes('exam_pass') ? 'exam_pass' : terms[0]);
   _jfPlanTerm = term;
-  const ids = Object.keys(cfg.plans).sort((a, b) => cfg.plans[a].rank - cfg.plans[b].rank);
+  // Plans with no prices (Max) are no longer sold; they show only to people who have them.
+  const ids = Object.keys(cfg.plans).filter((id) => cfg.plans[id].rank === 0 || Object.keys(cfg.plans[id].prices || {}).length || id === cur)
+    .sort((a, b) => cfg.plans[a].rank - cfg.plans[b].rank);
   const curRank = jfPlanRank(_jfPlanCur);
   const tabs = '<div class="jfx-seg jfx-term-seg" role="tablist" aria-label="Billing period">' + terms.map((t) =>
-    '<button role="tab" aria-selected="' + (t === term) + '" class="' + (t === term ? 'on' : '') + '" data-onclick="jfSetPlanTerm(\'' + t + '\')">' + JF_TERM_LABEL[t] + '</button>').join('') + '</div>';
+    '<button role="tab" aria-selected="' + (t === term) + '" class="' + (t === term ? 'on' : '') + '" data-onclick="jfSetPlanTerm(\'' + t + '\')">' + jfTermLabel(t, cfg) + '</button>').join('') + '</div>';
   const months = jfTermMonths(cfg, term);
   const cards = ids.map((pid, i) => {
     const p = cfg.plans[pid], st = JF_PLAN_STYLE[pid] || JF_PLAN_STYLE.free;
@@ -56,10 +82,10 @@ function jfPlansHTML(cur) {
     else cta = '<button class="jfx-plan-cta" style="background:' + st.color + '" data-onclick="initiateRazorpayPayment(\'' + pid + '\',\'' + term + '\')">Get ' + jfEsc(p.name) + ' · ' + jfRupees(price) + '</button>' +
       '<button class="jfx-plan-parent" data-onclick="jfAskParent(\'' + pid + '\',\'' + term + '\')">Ask a parent to pay</button>';
     return '<div class="jfx-plan' + (pid === 'pro' ? ' pop' : '') + (isCur ? ' cur' : '') + '" style="--pc:' + st.color + '">' +
-      (pid === 'pro' && !isCur ? '<div class="jfx-plan-tag">Most popular</div>' : '') +
+      (pid === 'pro' && !isCur ? '<div class="jfx-plan-tag">Most complete</div>' : '') +
       '<div class="jfx-plan-top" style="background:' + st.bg + '"><div class="jfx-plan-name">' + st.icon + ' ' + jfEsc(p.name) + '</div>' + jfPlanTagline(pid) +
       (isFree ? '<div class="jfx-plan-price">₹0</div><div class="jfx-plan-sub">forever</div>'
-        : '<div class="jfx-plan-price">' + jfRupees(price) + '<small> / ' + (term === 'exam_pass' ? 'till ' + cfg.examPassEndsAt.slice(0, 10) : JF_TERM_LABEL[term].toLowerCase().replace('ly', '').replace('half-year', '6 months').replace('quarter', '3 months').replace('month', 'month').replace('year', 'year')) + '</small></div>' +
+        : '<div class="jfx-plan-price">' + jfRupees(price) + '<small> / ' + (term === 'exam_pass' || term === 'exam_pass_next' ? 'till ' + jfTillDate(term, cfg) : term === 'yearly' ? 'year' : 'month') + '</small></div>' +
           '<div class="jfx-plan-sub">' + (months > 1 ? '≈ ' + jfRupees(Math.round(price / months)) + ' a month' : 'billed once') + (save > 0 ? ' · <b>save ' + save + '%</b>' : '') + '</div>') +
       '</div><ul class="jfx-plan-list">' +
       (prev && !isFree ? '<li class="all">Everything in ' + jfEsc(prev) + ', plus:</li>' : '') +
@@ -71,23 +97,21 @@ function jfPlansHTML(cur) {
   const rows = [['Practice questions / day', 'questionsPerDay'], ['PYQs / day', 'pyqPerDay'], ['Full mocks / month', 'mocksPerMonth'], ['AI doubts / day', 'aiDoubtsPerDay']]
     .map((r) => '<tr><td>' + r[0] + '</td>' + ids.map((id) => '<td>' + lim(id, r[1]) + '</td>').join('') + '</tr>').join('') +
     Object.keys(cfg.features).filter((f) => JF_FEATURE_LABEL[f]).map((f) => '<tr><td>' + jfEsc(JF_FEATURE_LABEL[f]) + '</td>' +
-      ids.map((id) => '<td>' + (cfg.plans[id].rank >= jfPlanRank(cfg.features[f]) ? '<span class="yes">✓</span>' : '<span class="no">—</span>') + '</td>').join('') + '</tr>').join('');
+      ids.map((id) => '<td>' + (jfIsAddon(cfg.features[f])
+        ? (((cfg.addons[cfg.features[f]] || {}).includedWith || []).includes(id) ? '<span class="yes">✓</span>' : cfg.plans[id].rank >= jfPlanRank((cfg.addons[cfg.features[f]] || {}).requires || 'basic') ? '<span class="no">add-on</span>' : '<span class="no">—</span>')
+        : (cfg.plans[id].rank >= jfPlanRank(cfg.features[f]) ? '<span class="yes">✓</span>' : '<span class="no">—</span>')) + '</td>').join('') + '</tr>').join('');
   const compare = '<details class="jfx-compare"><summary>Compare all features</summary><div class="jfx-compare-wrap"><table><thead><tr><th></th>' +
     ids.map((id) => '<th style="color:' + (JF_PLAN_STYLE[id] || {}).color + '">' + jfEsc(cfg.plans[id].name) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div></details>';
-  const missing = JF_TERMS_ORDER.filter((t) => t !== 'exam_pass' && !terms.includes(t));
-  const soon = (typeof jfTrack === 'function' && jfTrack() === 'NEET') ? '' : '<div class="jfx-soon"><span class="jfx-soon-tag">Coming soon</span><b>🚀 JEE Main + Advanced plan</b>' +
-    '<span>One dedicated plan for students preparing for both JEE Main and JEE Advanced. Until it launches, Pro already includes JEE Advanced PYQs and mocks.</span></div>';
-  return '<div id="jfx-plans" class="jfx-plans">' + tabs + '<div class="jfx-plan-grid">' + cards + '</div>' + soon + compare +
-    '<p class="jfx-plan-note">One-time payment, no auto-renewal. Upgrading credits your unused days.' +
-    (cfg._static ? ' The amount is confirmed at checkout.' : '') +
-    (missing.length ? ' ' + missing.map((t) => JF_TERM_LABEL[t]).join(' and ') + ' plans are coming soon.' : '') + '</p></div>';
+  return '<div id="jfx-plans" class="jfx-plans">' + tabs + '<div class="jfx-plan-grid">' + cards + '</div>' + jfAddonHTML(cfg, term) + compare +
+    '<p class="jfx-plan-note">One-time payment, no auto-renewal. An exam pass lasts until the date shown. Upgrading from Plus to Pro credits your unused days.' +
+    (cfg._static ? ' The amount is confirmed at checkout.' : '') + '</p></div>';
 }
 /* What each plan means for the student's exam (same prices; Pro is the 'Main + Advanced' plan for JEE). */
 function jfPlanTagline(pid) {
   const ex = (typeof profile !== 'undefined' && profile && profile.exam) || 'JEE_MAIN';
   const T = ex === 'NEET'
-    ? { free: 'Start NEET practice', basic: 'NEET complete: all NEET PYQs & practice', pro: 'NEET + JEE Physics & Chemistry PYQs, all mocks, rank estimate', max: 'Everything + college list & parent reports' }
-    : { free: 'Start JEE practice', basic: 'JEE Main complete: all JEE Main PYQs & practice', pro: 'JEE Main + Advanced: Advanced PYQs, all mocks, rank estimate', max: 'Everything + college list & parent reports' };
+    ? { free: 'Start NEET practice', basic: 'NEET complete: unlimited practice, all NEET PYQs, drills & analytics', pro: 'For top ranks: all mocks, concept notes, rank estimate, mock review + JEE Physics & Chemistry PYQs', max: 'Everything + college list & parent reports' }
+    : { free: 'Start JEE practice', basic: 'JEE Main complete: unlimited practice, all JEE Main PYQs, drills & analytics', pro: 'For top ranks: JEE Advanced, all mocks, concept notes, rank estimate, mock review', max: 'Everything + college list & parent reports' };
   return T[pid] ? '<div class="jfx-plan-tag2">' + jfEsc(T[pid]) + '</div>' : '';
 }
 function jfSetPlanTerm(t) {
@@ -450,7 +474,7 @@ function jfTourArt(k, f) {
   window.jfPlansHTML = function (cur) {
     const f = jfFacts();
     const hero = '<div class="jfx-up-hero"><div class="jfx-up-h">Everything you need, nothing you don\'t</div>' +
-      '<div class="jfx-up-row"><div><b>' + jfFmt(f.pyq) + '</b><span>real PYQs</span></div><div><b>∞</b><span>practice (Basic+)</span></div><div><b>All</b><span>mock series (Pro+)</span></div><div><b>' + (((JF_PLAN_CONFIG || {}).limits || {}).max || {}).aiDoubtsPerDay + '</b><span>AI doubts/day (Max)</span></div></div>' +
+      '<div class="jfx-up-row"><div><b>' + jfFmt(f.pyq) + '</b><span>real PYQs</span></div><div><b>∞</b><span>practice (Plus)</span></div><div><b>All</b><span>mock series (Pro)</span></div><div><b>' + (((JF_PLAN_CONFIG || {}).limits || {}).pro || {}).aiDoubtsPerDay + '</b><span>AI doubts/day (Pro)</span></div></div>' +
       '<div class="jfx-up-s">One-time payment · no auto-renewal · start free</div>' +
       '<button class="jfx-chip" data-onclick="closeUpgradeSheet();jfOpenTour(0)">Why JEEForge? Take the 30-second tour</button></div>';
     return hero + orig.apply(this, arguments);

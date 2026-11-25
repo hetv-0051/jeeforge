@@ -2,7 +2,8 @@
 /** Pure plan/price logic. No I/O, so it is easy to unit-test. */
 
 const DAY = 86400000;
-const TERMS = ['monthly', 'yearly', 'exam_pass'];
+const TERMS = ['monthly', 'yearly', 'exam_pass', 'exam_pass_next'];
+const PASS_TERMS = ['exam_pass', 'exam_pass_next'];   // v7.9: this season's exam and next year's
 const MIN_CHARGE = 100; // Razorpay minimum: ₹1
 
 function planDef(config, planId) {
@@ -21,13 +22,18 @@ function listPrice(config, planId, term) {
   return Number.isInteger(price) && price > 0 ? price : null;
 }
 
-function examPassEnd(config) {
-  return Date.parse(config.examPassEndsAt);
+function examPassEnd(config, term) {
+  return Date.parse(term === 'exam_pass_next' ? config.examPassNextEndsAt : config.examPassEndsAt);
+}
+const isPass = (term) => PASS_TERMS.includes(term);
+function passClosed(config, term, now) {
+  const end = examPassEnd(config, term);
+  return !(end > 0) || (end - now) / DAY < (config.minExamPassDays || 14);
 }
 
 /** Expiry for a new period that starts at `start`. */
 function periodEnd(config, term, start) {
-  if (term === 'exam_pass') return examPassEnd(config);
+  if (isPass(term)) return examPassEnd(config, term);
   const days = config.durations[term];
   if (!Number.isInteger(days)) throw new Error('Unknown term ' + term);
   return start + days * DAY;
@@ -58,11 +64,8 @@ function quote(config, currentRec, planId, term, now) {
   const listAmount = listPrice(config, planId, term);
   if (listAmount == null) return { ok: false, status: 400, error: 'Invalid plan or term' };
 
-  if (term === 'exam_pass') {
-    const daysLeft = (examPassEnd(config) - now) / DAY;
-    if (daysLeft < (config.minExamPassDays || 14)) {
-      return { ok: false, status: 400, error: 'The exam pass is closed for this season. Choose monthly or yearly.' };
-    }
+  if (isPass(term) && passClosed(config, term, now)) {
+    return { ok: false, status: 400, error: 'This exam pass is closed. Choose another option.' };
   }
 
   const cur = activePlan(config, currentRec, now);
@@ -78,7 +81,7 @@ function quote(config, currentRec, planId, term, now) {
     };
   }
   if (newRank === curRank) {
-    if (term === 'exam_pass' && cur.planExpiresAt >= examPassEnd(config)) {
+    if (isPass(term) && cur.planExpiresAt >= examPassEnd(config, term)) {
       return { ok: false, status: 409, error: 'Your current plan already lasts past the exam pass end date.' };
     }
     return { ok: true, kind: 'extend', listAmount, credit: 0, amount: listAmount };
@@ -103,8 +106,8 @@ function planAfterPayment(config, currentRec, order, paymentId, orderKey, now) {
   let end;
   if (cur && cur.term !== 'trial' && cur.plan === order.planId) {
     // Same plan: stack the new period on top of the current one.
-    end = order.term === 'exam_pass'
-      ? Math.max(cur.planExpiresAt, examPassEnd(config))
+    end = isPass(order.term)
+      ? Math.max(cur.planExpiresAt, examPassEnd(config, order.term))
       : cur.planExpiresAt + (periodEnd(config, order.term, 0));
     start = cur.planActivatedAt;
   } else {
@@ -128,15 +131,82 @@ function planAfterPayment(config, currentRec, order, paymentId, orderKey, now) {
   };
 }
 
+/* ── v7.9 add-ons (e.g. "parent": parent weekly report + college list) ──
+   An add-on is bought on top of a paid plan (rank ≥ addons.<id>.requires) and stored at users/{uid}/addons/{id}
+   = { term, activatedAt, expiresAt, amountPaid, lastPaymentId, lastOrderId, source, updatedAt }. Server-written only. */
+function addonDef(config, id) {
+  return config.addons && Object.prototype.hasOwnProperty.call(config.addons, id) ? config.addons[id] : null;
+}
+function addonPrice(config, id, term) {
+  const a = addonDef(config, id);
+  if (!a || !TERMS.includes(term)) return null;
+  const price = (a.prices || {})[term];
+  return Number.isInteger(price) && price > 0 ? price : null;
+}
+const addonActive = (rec, now) => !!(rec && typeof rec.expiresAt === 'number' && rec.expiresAt > now);
+
+function quoteAddon(config, planRec, addonRec, id, term, now) {
+  const a = addonDef(config, id);
+  const listAmount = addonPrice(config, id, term);
+  if (!a || listAmount == null) return { ok: false, status: 400, error: 'Invalid add-on or term' };
+  if (isPass(term) && passClosed(config, term, now)) return { ok: false, status: 400, error: 'This exam pass is closed. Choose another option.' };
+  const cur = activePlan(config, planRec, now);
+  if (cur && (a.includedWith || []).includes(cur.plan)) return { ok: false, status: 409, error: 'Your ' + config.plans[cur.plan].name + ' plan already includes this.' };
+  const need = a.requires || 'basic';
+  if (!cur || cur.term === 'trial' || rankOf(config, cur.plan) < rankOf(config, need)) {
+    return { ok: false, status: 409, error: 'The ' + a.name + ' needs an active ' + config.plans[need].name + ' or higher plan. Buy that first.' };
+  }
+  if (isPass(term) && addonActive(addonRec, now) && addonRec.expiresAt >= examPassEnd(config, term)) {
+    return { ok: false, status: 409, error: 'Your ' + a.name + ' already lasts past this date.' };
+  }
+  return { ok: true, kind: addonActive(addonRec, now) ? 'extend' : 'new', addon: true, listAmount, credit: 0, amount: listAmount };
+}
+
+/** The add-on record to write once its order is paid (same-add-on periods stack, like plans). */
+function addonAfterPayment(config, addonRec, order, paymentId, orderKey, now) {
+  const active = addonActive(addonRec, now);
+  const end = isPass(order.term)
+    ? Math.max(active ? addonRec.expiresAt : 0, examPassEnd(config, order.term))
+    : (active ? addonRec.expiresAt : now) + periodEnd(config, order.term, 0);
+  return {
+    term: order.term,
+    activatedAt: active ? (addonRec.activatedAt || now) : now,
+    expiresAt: end,
+    amountPaid: (active ? (addonRec.amountPaid || 0) : 0) + order.listAmount,
+    lastPaymentId: paymentId,
+    lastOrderId: orderKey,
+    source: order.kind === 'link' ? 'parent_link' : 'checkout',
+    updatedAt: now
+  };
+}
+
+/** One answer to "may this user use <feature>?", for server code (parent report, …). */
+function featureAllowed(config, planRec, addons, feature, now) {
+  const cur = activePlan(config, planRec, now);
+  const plan = cur ? cur.plan : 'free';
+  const ids = Object.keys(config.addons || {});
+  for (const id of ids) {
+    const a = config.addons[id];
+    if (!(a.features || []).includes(feature)) continue;
+    if ((a.includedWith || []).includes(plan)) return true;
+    return addonActive(addons && addons[id], now) && rankOf(config, plan) >= rankOf(config, a.requires || 'basic');
+  }
+  const min = config.features[feature];
+  if (!min) return true;
+  return rankOf(config, plan) >= rankOf(config, min);
+}
+
 /** Public, client-safe view of the config (served at GET /plans). */
 function publicConfig(config, now) {
   const out = JSON.parse(JSON.stringify(config));
-  out.examPassOpen = (examPassEnd(config) - now) / DAY >= (config.minExamPassDays || 14);
+  out.examPassOpen = !passClosed(config, 'exam_pass', now);
+  out.examPassNextOpen = !!config.examPassNextEndsAt && !passClosed(config, 'exam_pass_next', now);
   out.serverTime = now;
   return out;
 }
 
 module.exports = {
-  DAY, TERMS, MIN_CHARGE,
-  planDef, rankOf, listPrice, periodEnd, activePlan, unusedCredit, quote, planAfterPayment, publicConfig, examPassEnd
+  DAY, TERMS, PASS_TERMS, MIN_CHARGE,
+  planDef, rankOf, listPrice, periodEnd, activePlan, unusedCredit, quote, planAfterPayment, publicConfig, examPassEnd,
+  addonDef, addonPrice, addonActive, quoteAddon, addonAfterPayment, featureAllowed
 };

@@ -194,7 +194,7 @@
   function pendingBuy() {
     const play = typeof JF_IS_PLAY_BUILD !== 'undefined' && JF_IS_PLAY_BUILD;
     const p = new URLSearchParams(location.search);
-    if (!play && /^(basic|pro|max)$/.test(p.get('buy') || '') && /^(monthly|yearly|exam_pass)$/.test(p.get('term') || '')) {
+    if (!play && /^(basic|pro|parent)$/.test(p.get('buy') || '') && /^(monthly|exam_pass|exam_pass_next)$/.test(p.get('term') || '')) {
       try { sessionStorage.setItem('jf_pending_buy', JSON.stringify({ plan: p.get('buy'), term: p.get('term'), at: Date.now() })); } catch (e) {}
       history.replaceState(null, '', location.pathname);
     }
