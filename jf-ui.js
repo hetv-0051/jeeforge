@@ -207,6 +207,7 @@ function jfRenderPracticeHub() {
       '<span>Same set for every ' + JF_TRACKS[track].short + ' student today' + (streak ? ' · 🔥 ' + streak + '-day streak' : '') + '</span></div><span class="jfx-daily-go">›</span></button>' +
     '<div class="jfx-h2">Choose how to practise</div><div class="jfx-tiles">' +
       tile('🎯', 'Adaptive practice', 'Difficulty grows with you', 'openDiffModal()') +
+      tile('💪', 'Weak-chapter drill', 'Your 3 weakest chapters', 'jfWeakDrill()') +
       tile('📚', 'Topic test', 'Any chapter · timed or untimed', 'jfOpenTopicPicker()') +
       tile('🧩', 'Sectional test', 'One subject, exam pattern', 'jfOpenSectional()') +
       tile('📝', 'Full mock test', 'Real pattern · instant analysis', 'openMockSetup(null,\'' + exam + '\')') +

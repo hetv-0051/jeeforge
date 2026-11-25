@@ -33,6 +33,20 @@ Date: 2026-11-25. Builds on `HANDOFF_v7.6.md` (rules §0 still apply). Branch: `
 - **Android:** the TWA now opens `jeeforge.netlify.app` (the live, GitHub-deployed site); before, it opened
   `vjeeforge.netlify.app`, which serves an old build. Version is now 7.7.0, versionCode 3.
 
+## 1b. Plan features that were listed but missing (now built)
+An audit of every feature in `backend/plans.config.json` against the app found four that were listed in the plans
+but not built, plus one in the wrong plan:
+| Feature (plan) | Before | Now |
+|---|---|---|
+| Chapter accuracy (Basic) | missing | Progress card: every chapter practised, accuracy, seconds per question, weakest first |
+| Weak-chapter drills (Pro) | missing | "💪 Weak-chapter drill" tile + button: 20 questions from the 3 weakest chapters (3+ answers, under 75%) |
+| Concept notes (Pro) | missing | Notes tab: key ideas + common traps for all 93 chapters (653 notes, our own words), served from `/data/pyq/concepts.json` behind the edge gate (Pro+) |
+| College list (Max) | shown to Pro; JEE Main ranks offered IITs (wrong) | Max only; JEE Main → NITs/IIITs/GFTIs, JEE Advanced → IITs, NEET → MBBS tiers; "guide only, check josaa.nic.in / mcc.nic.in" |
+All other plan features were already built and gated (formula library, PYQs + daily limits on the server, spaced
+revision, Exam Booster, full analytics, countdown plan, rank estimate, mock review, replan after mock, parent link).
+Concept-note sources: `tools/concepts/*.py` → `python3 tools/concepts/build.py` (checks chapter names against SYLLABUS).
+Test: `tools/e2e_features.js` (free / basic / pro / max). Full suite: 15 groups, ALL TESTS PASSED.
+
 ## 2. Files
 - New: `jf-access.js` (purchase sheet, plan re-check, offline rules, offline warm-up), `jf-xp.js` (levels).
 - New: `tools/brand/mark.html` and `tools/brand/make_icons.js` (logo source and icon renderer).

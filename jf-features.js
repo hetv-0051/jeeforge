@@ -1,0 +1,116 @@
+/* v7.7 Plan features that were listed but not built:
+   • Chapter accuracy (Basic, chapter_analytics): Progress card with accuracy for every chapter practised.
+   • Weak-chapter drills (Pro, weak_chapter_drills): a practice set from the 3 weakest chapters.
+   • Concept notes (Pro, concept_notes): short notes for every chapter in the syllabus, in our own words.
+     The file lives at /data/pyq/concepts.json, which the edge gate serves only to Pro and above.
+   Data used: jf_chapter_time {"subject|chapter": {n, c, ms}} written after every answer (works offline). */
+(function () {
+  'use strict';
+  const esc = (s) => (typeof jfEsc === 'function' ? jfEsc(s) : String(s == null ? '' : s));
+  const lockCard = (f, t) => (typeof jfLockedCardHTML === 'function' ? jfLockedCardHTML(f, t) : '<div class="card">🔒 ' + esc(t) + '</div>');
+  const SUBJ = { physics: '⚡ Physics', chemistry: '🧪 Chemistry', mathematics: '∑ Maths', biology: '🧬 Biology' };
+  function chapterRows() {
+    const ct = (typeof LS !== 'undefined' && LS.get('jf_chapter_time', {})) || {};
+    return Object.keys(ct).map((k) => {
+      const [s, ch] = k.split('|'); const r = ct[k] || {};
+      return { s, ch, n: r.n || 0, c: r.c || 0, acc: r.n ? Math.round((r.c / r.n) * 100) : 0, sec: r.n ? Math.round((r.ms || 0) / r.n / 1000) : 0 };
+    }).filter((r) => r.n > 0 && r.ch && r.ch !== '?');
+  }
+  function weakest(k) {
+    return chapterRows().filter((r) => r.n >= 3 && r.acc < 75).sort((a, b) => a.acc - b.acc || b.n - a.n).slice(0, k || 3);
+  }
+
+  /* ── Chapter accuracy (Basic) ── */
+  let showAll = false;
+  window.jfToggleChapterAll = function () { showAll = !showAll; renderChapterCard(); };
+  function renderChapterCard() {
+    const anchor = document.getElementById('rank-estimator-section'); if (!anchor) return;
+    let box = document.getElementById('jf-chapter-acc');
+    if (!box) { box = document.createElement('div'); box.id = 'jf-chapter-acc'; anchor.parentNode.insertBefore(box, anchor); }
+    if (typeof can === 'function' && !can('chapter_analytics')) { box.innerHTML = lockCard('chapter_analytics', 'Chapter accuracy'); return; }
+    const rows = chapterRows().sort((a, b) => (a.n >= 3) === (b.n >= 3) ? a.acc - b.acc : (a.n >= 3 ? -1 : 1));
+    const list = showAll ? rows : rows.slice(0, 8);
+    const bar = (r) => { const col = r.acc >= 75 ? 'var(--success,#16A34A)' : r.acc >= 50 ? '#D97706' : 'var(--danger,#DC2626)';
+      return '<div style="padding:9px 0;border-bottom:1px solid var(--border);">' +
+        '<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;"><span style="color:var(--text);font-weight:700;">' + esc(r.ch) +
+        ' <span style="font-weight:500;color:var(--text3);font-size:11.5px;">' + esc(SUBJ[r.s] || r.s) + '</span></span><b style="color:' + col + ';">' + r.acc + '%</b></div>' +
+        '<div style="height:6px;border-radius:3px;background:var(--bg2,rgba(127,127,127,.15));margin-top:6px;overflow:hidden;"><div style="height:100%;width:' + Math.max(3, r.acc) + '%;background:' + col + ';"></div></div>' +
+        '<div style="font-size:11px;color:var(--text3);margin-top:4px;">' + r.c + ' / ' + r.n + ' correct · ' + r.sec + 's per question' + (r.n < 3 ? ' · need 3+ answers to rank' : '') + '</div></div>'; };
+    box.innerHTML = '<div class="card" style="padding:14px 16px;margin-bottom:12px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:15px;font-weight:900;color:var(--text);">📊 Chapter accuracy</div>' +
+      (rows.length ? '<span style="font-size:11.5px;color:var(--text3);">' + rows.length + ' chapters · weakest first</span>' : '') + '</div>' +
+      (rows.length ? list.map(bar).join('') +
+        (rows.length > 8 ? '<button class="jfx-btn2" data-onclick="jfToggleChapterAll()">' + (showAll ? 'Show less' : 'Show all ' + rows.length + ' chapters') + '</button>' : '') +
+        (weakest(3).length ? '<button class="btn-primary" style="width:100%;margin-top:10px;" data-onclick="jfWeakDrill()">💪 Drill my weakest chapters</button>' : '')
+        : '<div style="font-size:13px;color:var(--text3);margin-top:8px;">Answer a few questions and your accuracy for each chapter shows up here.</div>') + '</div>';
+  }
+  window.jfRenderChapterAccuracy = renderChapterCard;
+
+  /* ── Weak-chapter drills (Pro) ── */
+  window.jfWeakDrill = function () {
+    if (typeof jfRequire === 'function' && !jfRequire('weak_chapter_drills')) return;
+    let weak = weakest(3);
+    if (!weak.length) {                       // not enough answers yet → chapters the student marked as weak
+      const marked = (typeof LS !== 'undefined' && LS.get('jf_weak', {})) || {};
+      weak = Object.keys(marked).flatMap((s) => (Array.isArray(marked[s]) ? marked[s] : []).map((ch) => ({ s, ch }))).slice(0, 3);
+    }
+    if (!weak.length) { showToast('Answer at least 3 questions in a few chapters first, or mark weak chapters in Profile.', 'info'); return; }
+    const want = new Set(weak.map((w) => w.s + '|' + w.ch));
+    const bank = (typeof Q !== 'undefined' ? Q : []).filter((q) => want.has(q.s + '|' + q.ch) && String(q.q || '').trim());
+    if (!bank.length) { showToast('No practice questions found for those chapters yet.', 'warn'); return; }
+    const rank = { hard: 0, extreme: 1, medium: 2, easy: 3 };
+    const pool = bank.map((q) => ({ q, r: Math.random() })).sort((a, b) => (rank[a.q.d] ?? 2) - (rank[b.q.d] ?? 2) + (a.r - b.r) * 2).slice(0, 20).map((x) => x.q)
+      .sort(() => Math.random() - 0.5);
+    const orig = window.buildPool;
+    window.buildPool = function () { return pool; };
+    try { startPractice(); } finally { window.buildPool = orig; }
+    showToast('💪 Drill: ' + weak.map((w) => w.ch).join(', '), 'info');
+  };
+
+  /* ── Concept notes (Pro) ── */
+  let concepts = null;
+  async function loadConcepts() {
+    if (concepts) return concepts;
+    const r = await (typeof jfGatedFetch === 'function' ? jfGatedFetch('/data/pyq/concepts.json') : fetch('/data/pyq/concepts.json'));
+    if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'locked' : 'HTTP ' + r.status);
+    concepts = await r.json(); return concepts;
+  }
+  window.jfOpenConcepts = async function (subj) {
+    if (typeof jfRequire === 'function' && !jfRequire('concept_notes')) return;
+    let data; try { data = await loadConcepts(); } catch (e) {
+      showToast(e.message === 'locked' ? 'Concept notes are included in Pro. Check your plan status in Profile.' : 'Could not load concept notes. Check your internet.', 'warn'); return; }
+    const chapters = (data[subj] || []);
+    const html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div style="font-size:18px;font-weight:900;color:var(--text);">🧠 ' + esc(SUBJ[subj] || subj) + ' · concept notes</div>' +
+      '<button class="jfx-chip" data-onclick="jfCloseSheet(\'jf-concepts\')">Close</button></div>' +
+      '<div style="max-height:70vh;overflow:auto;">' + chapters.map((c) =>
+        '<details style="border-bottom:1px solid var(--border);padding:10px 0;"><summary style="font-size:14px;font-weight:800;color:var(--text);cursor:pointer;">' + esc(c.ch) + '</summary>' +
+        '<ul style="margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.55;color:var(--text2);">' + (c.p || []).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+        ((c.t || []).length ? '<div style="margin-top:8px;font-size:12.5px;color:var(--text2);"><b style="color:#D97706;">⚠️ Common traps</b><ul style="margin:4px 0 0;padding-left:18px;line-height:1.5;">' + c.t.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '') +
+        '</details>').join('') + '</div>';
+    const old = document.getElementById('jf-concepts'); if (old) old.remove();
+    const el = document.createElement('div'); el.id = 'jf-concepts'; el.setAttribute('role', 'dialog');
+    el.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10000;display:flex;align-items:flex-end;justify-content:center;';
+    el.innerHTML = '<div style="background:var(--card,#fff);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px 24px;">' + html + '</div>';
+    el.addEventListener('click', (e) => { if (e.target === el) el.remove(); });
+    document.body.appendChild(el);
+  };
+  function renderConceptsCard() {
+    const nc = document.getElementById('notes-content'); if (!nc) return;
+    let box = document.getElementById('jf-concepts-card');
+    if (!box) { box = document.createElement('div'); box.id = 'jf-concepts-card'; nc.insertBefore(box, nc.firstChild); }
+    if (typeof can === 'function' && !can('concept_notes')) { box.innerHTML = lockCard('concept_notes', 'Concept notes for every chapter'); return; }
+    let subs = ['physics', 'chemistry', 'mathematics'];
+    try { subs = subjectsForExam(profile.exam === 'NEET' ? 'NEET' : 'JEE'); } catch (e) {}
+    box.innerHTML = '<div class="card" style="padding:14px 16px;margin-bottom:12px;"><div style="font-size:15px;font-weight:900;color:var(--text);">🧠 Concept notes</div>' +
+      '<div style="font-size:12px;color:var(--text3);margin:2px 0 10px;">Key ideas and common traps for every chapter</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;">' + subs.map((s) => '<button class="jfx-chip" data-onclick="jfOpenConcepts(\'' + s + '\')">' + esc(SUBJ[s] || s) + '</button>').join('') + '</div></div>';
+  }
+
+  function wrap(fn, after) {
+    const o = window[fn]; if (typeof o !== 'function') return;
+    window[fn] = function () { const r = o.apply(this, arguments); try { after(); } catch (e) {} return r; };
+  }
+  wrap('renderProgress', renderChapterCard);
+  wrap('renderNotes', renderConceptsCard);
+  wrap('updatePlanBadge', () => { renderChapterCard(); renderConceptsCard(); });
+})();

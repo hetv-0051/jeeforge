@@ -44,7 +44,7 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(url.pathname)));
     return;
   }
-  if (/^\/data\/pyq\/(JEE_ADV\/|practice_ADV\.json|practice_JEE_PC\.json|practice_JEE\.json|img\/adv\/|img\/advold\/|fig\/)/.test(url.pathname)) {
+  if (/^\/data\/pyq\/(JEE_ADV\/|practice_ADV\.json|practice_JEE_PC\.json|practice_JEE\.json|concepts\.json|img\/adv\/|img\/advold\/|fig\/)/.test(url.pathname)) {
     // v7.6 premium files (server-gated): network first so the server's answer counts; a 401/403 also drops the cached copy.
     // Offline, a copy cached while the plan was active is used.
     e.respondWith(caches.open(DATA_CACHE).then(async (c) => {

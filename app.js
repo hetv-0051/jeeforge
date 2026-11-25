@@ -7947,30 +7947,46 @@ function _reCalcManual(score, maxMarks, examKey) {
   } catch(e) { return null; }
 }
 
+/* v7.7 College list (Max). Broad tiers only, from recent official closing-rank trends for the General category.
+   JEE Main ranks lead to NITs, IIITs and GFTIs (JoSAA); IITs admit through JEE Advanced. Not a guarantee. */
+function _reCollegeLocked() {
+  return can('college_list') ? null : ['🔒 College list · Included in ' + (typeof jfPlanName === 'function' ? jfPlanName('max') : 'Max')];
+}
 function _rePredictCollege(air, isNEET) {
+  const lock = _reCollegeLocked(); if (lock) return lock;
+  const n = (x) => x.toLocaleString('en-IN');
+  let list;
   if (isNEET) {
-    if (air <= 100) return ['AIIMS New Delhi','AIIMS Bhopal / Jodhpur / Patna','Top Govt Medical Colleges'];
-    if (air <= 1000) return ['AIIMS (various)','Top Govt Medical Colleges','BHU / JIPMER'];
-    if (air <= 10000) return ['Top State Govt Medical Colleges','Kasturba / CMC Vellore (if eligible)'];
-    if (air <= 50000) return ['State Govt Medical Colleges (General)','Private Medical Colleges (Scholarship)'];
-    return ['Private Medical College (Management Quota possible)'];
+    if (air <= 50) list = ['AIIMS New Delhi and other top AIIMS — MBBS (All India Quota)'];
+    else if (air <= 2000) list = ['AIIMS institutes and top central / government medical colleges — MBBS'];
+    else if (air <= 25000) list = ['Government medical colleges — MBBS through the All India Quota'];
+    else if (air <= 100000) list = ['Government MBBS through your state quota (varies a lot by state)', 'Government BDS and deemed-university MBBS'];
+    else list = ['Private and deemed MBBS, BDS and AYUSH courses (fees vary)'];
+    list.push('Guide only · General category trends · check official cutoffs on mcc.nic.in and your state portal');
   } else {
-    if (air <= 500) return ['IIT Bombay/Delhi — CS/EE','IIT Bombay — Mech/Chem'];
-    if (air <= 2000) return ['IIT Delhi/Bombay/Madras (core branches)','IIT Kharagpur / Kanpur / Roorkee CS'];
-    if (air <= 5000) return ['All IITs — most branches open','NIT Trichy / Warangal CS (home state)'];
-    if (air <= 15000) return ['NITs — CS/IT/ECE (home state quota)','IIITs — CS branches'];
-    if (air <= 50000) return ['NITs — Civil / Mech (general)','Top GFTIs'];
-    return ['State Engineering Colleges','Private Universities (top tier)'];
+    if (air <= 2000) list = ['Top NITs — CSE / ECE', 'Top IIITs in JoSAA — CSE'];
+    else if (air <= 10000) list = ['Top NITs — most branches', 'Other NITs and IIITs — CSE / ECE'];
+    else if (air <= 25000) list = ['NITs — core branches (home-state quota helps)', 'IIITs — CSE / ECE'];
+    else if (air <= 50000) list = ['Newer NITs and IIITs — core branches', 'GFTIs (government-funded institutes)'];
+    else if (air <= 100000) list = ['GFTIs and home-state NIT seats', 'State government engineering colleges'];
+    else list = ['State and private engineering colleges (state counselling)'];
+    list.push('IITs need a JEE Advanced rank · JEE Main rank ' + n(Math.round(air)) + ' · General category trends · check josaa.nic.in');
   }
+  return list;
 }
 
 function _rePredictCollegeManual(air, isNEET, isAdv) {
   if (isAdv) {
-    if (air <= 100) return ['IIT Bombay CS / EE','IIT Delhi CS / Mathematics & Computing'];
-    if (air <= 500) return ['IIT Bombay/Delhi top branches','IIT Madras / Kanpur CS'];
-    if (air <= 2000) return ['All Old IITs — core branches','IIT Roorkee / Kharagpur CS'];
-    if (air <= 5000) return ['New IITs — CS branches','IISc (if eligible)'];
-    return ['New IITs — various branches'];
+    const lock = _reCollegeLocked(); if (lock) return lock;
+    let list;
+    if (air <= 100) list = ['IIT Bombay / Delhi / Madras — CSE'];
+    else if (air <= 500) list = ['Top IITs — CSE / EE'];
+    else if (air <= 2000) list = ['Older IITs — most branches', 'Newer IITs — CSE'];
+    else if (air <= 6000) list = ['Newer IITs — CSE / ECE', 'Older IITs — core branches'];
+    else if (air <= 12000) list = ['Newer IITs — core branches'];
+    else list = ['IIT seats are unlikely at this rank — use your JEE Main rank for NITs and IIITs'];
+    list.push('Guide only · JEE Advanced rank · General category trends · check josaa.nic.in');
+    return list;
   }
   return _rePredictCollege(air, isNEET);
 }
