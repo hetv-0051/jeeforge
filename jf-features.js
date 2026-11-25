@@ -106,6 +106,47 @@
       '<div style="display:flex;flex-wrap:wrap;gap:8px;">' + subs.map((s) => '<button class="jfx-chip" data-onclick="jfOpenConcepts(\'' + s + '\')">' + esc(SUBJ[s] || s) + '</button>').join('') + '</div></div>';
   }
 
+  /* ── Step-by-step PYQ solutions (written once by AI, kept only if they match the official key) ── */
+  const PLACEHOLDER = /A step-by-step JEEForge solution for this question is being written\./;
+  function solBox() {
+    const box = document.getElementById('sol-box'); if (!box) return null;
+    return [...box.querySelectorAll('p')].find((p) => PLACEHOLDER.test(p.textContent)) || null;
+  }
+  function addSolButton() {
+    try { if (typeof quizQ === 'undefined' || !quizQ || !quizQ.pyq || !PLACEHOLDER.test(String(quizQ.sol || ''))) return; } catch (e) { return; }
+    const p = solBox(); if (!p || p.querySelector('#jf-pyqsol-btn')) return;
+    p.innerHTML = p.innerHTML.replace(/A step-by-step JEEForge solution for this question is being written\./, '') +
+      '<button id="jf-pyqsol-btn" class="jfx-chip" style="display:block;margin-top:10px;" data-onclick="jfPyqSolution()">✨ Show step-by-step solution</button>';
+  }
+  function showSol(q, sol) {
+    const p = solBox() || document.querySelector('#sol-box p'); if (!p) return;
+    const lines = String(sol).split(/\n+/).map((l) => (typeof jfRich === 'function' ? jfRich(l) : esc(l)));
+    p.innerHTML = 'Answer: ' + esc(typeof jfAnsText === 'function' ? jfAnsText(q) : '') + ' (official key)<br><br>' + lines.join('<br>') +
+      '<div style="font-size:11px;opacity:.75;margin-top:8px;">Written by JEEForge AI and checked against the official answer.</div>';
+    q.sol = 'Answer: ' + (typeof jfAnsText === 'function' ? jfAnsText(q) : '') + '\n' + sol;   // keep for this session
+  }
+  window.jfPyqSolution = async function () {
+    const q = quizQ; if (!q || !q.pyq) return;
+    if (navigator.onLine === false) { if (typeof jfOfflineSheet === 'function') jfOfflineSheet('Step-by-step solutions'); return; }
+    const btn = document.getElementById('jf-pyqsol-btn'); if (btn) { btn.disabled = true; btn.textContent = 'Writing the solution…'; }
+    try {
+      const hit = await _jfFbGet('pyqSolutions/' + String(q.id));
+      if (hit && hit.sol) { showSol(q, hit.sol); return; }
+    } catch (e) {}
+    try {
+      const r = await jfApi('/ai/pyq-solution', { pid: q.pyq.id, qid: String(q.id) });
+      if (r.sol) { showSol(q, r.sol); return; }
+      showToast('Could not write a solution that matches the official answer yet. Try again later.', 'info');
+    } catch (e) {
+      const m = e.status === 429 ? 'Daily AI limit reached. Try again tomorrow.' : e.status === 451 ? (e.message || 'AI needs your date of birth first.') :
+        e.status === 422 ? 'Solutions for this question type are coming later.' : 'Solutions are not available right now.';
+      showToast(m, 'warn');
+    }
+    if (btn) { btn.disabled = false; btn.textContent = '✨ Show step-by-step solution'; }
+  };
+  wrap('renderQuizResult', addSolButton);
+  wrap('toggleSolution', addSolButton);
+
   function wrap(fn, after) {
     const o = window[fn]; if (typeof o !== 'function') return;
     window[fn] = function () { const r = o.apply(this, arguments); try { after(); } catch (e) {} return r; };

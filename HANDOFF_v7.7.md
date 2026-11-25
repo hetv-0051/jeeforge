@@ -45,7 +45,21 @@ but not built, plus one in the wrong plan:
 All other plan features were already built and gated (formula library, PYQs + daily limits on the server, spaced
 revision, Exam Booster, full analytics, countdown plan, rank estimate, mock review, replan after mock, parent link).
 Concept-note sources: `tools/concepts/*.py` → `python3 tools/concepts/build.py` (checks chapter names against SYLLABUS).
-Test: `tools/e2e_features.js` (free / basic / pro / max). Full suite: 15 groups, ALL TESTS PASSED.
+Test: `tools/e2e_features.js` (free / basic / pro / max). Full suite: 15 groups, ALL TESTS PASSED (backend 63, DB rules 12).
+
+## 1c. Step-by-step PYQ solutions (AI, checked against the official key)
+PYQs had only the official answer (9,231 picture questions, no solution). Now a "✨ Show step-by-step solution" button
+on each PYQ answer asks the server (`POST /v1/ai/pyq-solution`, `backend/lib/pyqsol.js`):
+- The AI is given the question (text and image) but **not** the answer. Its final answer must match the official key, or
+  nothing is kept and the student's AI doubt is given back.
+- A matching solution is saved at `pyqSolutions/{questionId}`. Every later student reads it straight from the database
+  (no AI call, no quota). Database rule: signed-in users read, nobody writes from the app.
+- Supported: single-answer MCQs and numericals (9,797 questions). Multi-correct and matching lists say "coming later".
+- Uses the same `GROQ_API_KEY`. The vision model defaults to `meta-llama/llama-4-scout-17b-16e-instruct`; you can
+  change it with the `AI_VISION_MODEL` env var.
+- **Owner:** publish `database.rules.json` again (new `pyqSolutions` rule). Without the Groq key the button says
+  "not available right now".
+- Claim text updated: "official answers and AI step-by-step solutions" (onboarding, Play listing).
 
 ## 2. Files
 - New: `jf-access.js` (purchase sheet, plan re-check, offline rules, offline warm-up), `jf-xp.js` (levels).

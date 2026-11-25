@@ -11,6 +11,7 @@ const { createUsage, cleanChat } = require('./lib/usage');
 const { createConsent } = require('./lib/consent');
 const { createDetails } = require('./lib/details');
 const { createParentReport } = require('./lib/parentreport');
+const { createPyqSol } = require('./lib/pyqsol');
 const { createAdmin } = require('./lib/admin');
 
 function safeEqual(a, b) {
@@ -33,7 +34,7 @@ function createApp(deps) {
     db, auth, rzp, config, now = () => Date.now(), log = console,
     env: {
       ALLOWED_ORIGINS = '', RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
-      GROQ_API_KEY, AI_MODEL = 'llama-3.3-70b-versatile', PUBLIC_SITE_URL = ''
+      GROQ_API_KEY, AI_MODEL = 'llama-3.3-70b-versatile', AI_VISION_MODEL = '', PUBLIC_SITE_URL = ''
     } = {},
     fetchImpl = (...a) => fetch(...a)
   } = deps;
@@ -43,6 +44,7 @@ function createApp(deps) {
   const details = createDetails({ db, now });
   const parentReport = createParentReport({ db, config, now, publicSiteUrl: PUBLIC_SITE_URL });
   const adminSvc = createAdmin({ db, config, now });
+  const pyqSol = createPyqSol({ db, now, fetchImpl, siteUrl: PUBLIC_SITE_URL, apiKey: GROQ_API_KEY, model: AI_VISION_MODEL || undefined });
   const DETAILS_NEEDED = { status: 428, error: 'Fill in student details before buying', code: 'details_required' };
   const send = (res, r) => (r && r.status ? res.status(r.status).json({ error: r.error }) : res.json(r));
 
@@ -223,6 +225,23 @@ function createApp(deps) {
     if (!r.ok) { await usage.aiRefund(req.user.uid); throw new HttpError(502, 'AI provider error'); }
     const j = await r.json();
     res.json({ answer: (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '', remaining: q.remaining });
+  }));
+
+  // v7.7 Step-by-step PYQ solutions: cached answers cost nothing; a new one uses one AI doubt and is kept only if it
+  // matches the official key.
+  app.post('/ai/pyq-solution', requireUser, aiBurst, wrap(async (req, res) => {
+    const { pid, qid } = req.body || {};
+    const c = await pyqSol.solve({ pid, qid, cachedOnly: true });
+    if (c.status) return res.status(c.status).json({ error: c.error });
+    if (c.cached) return res.json(c);
+    const cs = await consent.status(req.user.uid);
+    if (!cs.allowed) return res.status(451).json({ error: cs.dobSet ? 'A parent needs to approve AI use first.' : 'Add your date of birth first.', consent: cs });
+    const q = await usage.aiDoubt(req.user.uid);
+    if (!q.allowed) return res.status(429).json({ error: 'Daily AI doubt limit reached', plan: q.plan, remaining: 0 });
+    const r = await pyqSol.solve({ pid, qid, bearer: req.get('authorization') });
+    if (r.refund || r.status) await usage.aiRefund(req.user.uid);
+    if (r.status) return res.status(r.status).json({ error: r.error });
+    res.json(Object.assign({ remaining: r.refund ? q.remaining + 1 : q.remaining }, r.verified === false ? { verified: false } : { sol: r.sol, cached: false }));
   }));
 
   // eslint-disable-next-line no-unused-vars

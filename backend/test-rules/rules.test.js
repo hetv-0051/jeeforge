@@ -100,3 +100,11 @@ test('profile: owner can write valid profile, email must match token', async () 
   denied(await req('PATCH', 'users/u1/profile', { name: 'A', lastLoginAt: Date.now() - 1000, email: 'x@y.z' }, 'u1'));
   denied(await req('PATCH', 'users/u1/profile', { name: 'A', lastLoginAt: Date.now() - 1000, isAdmin: true }, 'u1'));
 });
+
+test('v7.7 pyqSolutions: signed-in users read, nobody writes from a client', async () => {
+  ok(await req('PUT', 'pyqSolutions/101', { sol: 'Step 1', ans: 3 }, 'owner'));
+  const r = await req('GET', 'pyqSolutions/101', undefined, 'alice'); ok(r); assert.strictEqual(r.body.ans, 3);
+  denied(await req('GET', 'pyqSolutions/101'));
+  denied(await req('PUT', 'pyqSolutions/101', { sol: 'fake', ans: 1 }, 'alice'));
+  denied(await req('PUT', 'pyqSolutions/202', { sol: 'new', ans: 2 }, 'alice'));
+});

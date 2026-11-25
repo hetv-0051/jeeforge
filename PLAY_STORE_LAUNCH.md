@@ -103,7 +103,7 @@ JEEForge helps you prepare for JEE Main, JEE Advanced and NEET with focused dail
 
 PRACTICE THAT ADAPTS
 • 4,323 practice questions across Physics, Chemistry, Mathematics and Biology (JEE track 3,330 · NEET track 3,052)
-• Real previous-year papers with official answers and step-by-step solutions (JEE Main 2021–2024: 91 shifts · JEE Advanced / IIT-JEE 2007–2025 · NEET 2020–2025), each tagged with how often its pattern repeats
+• Real previous-year papers with official answers and AI step-by-step solutions (checked against the official key) (JEE Main 2021–2024: 91 shifts · JEE Advanced / IIT-JEE 2007–2025 · NEET 2020–2025), each tagged with how often its pattern repeats
 • Mock test series: full, part and subject tests that never repeat a question inside a series
 • Adaptive difficulty that grows with you, from Easy to Extreme
 • Speed Blitz, Marathon and chapter-wise practice modes

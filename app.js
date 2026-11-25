@@ -5075,7 +5075,7 @@ function showObStep(s){
         <div class="ob-features">
           ${(()=>{const _t=profile.exam==='NEET'?'NEET':'JEE';const _c=(typeof jfBankCounts==='function')?jfBankCounts():null;const _n=_c?_c[_t]:0;
             return [(_n?_n.toLocaleString('en-IN')+" practice questions for ":"Practice questions for ")+(_t==='NEET'?"NEET UG (Physics, Chemistry, Biology)":"JEE Main + Advanced (Physics, Chemistry, Maths)"),
-              "Mock test series: full, part and subject tests that never repeat a question","Real previous-year papers with official answers and step-by-step solutions","Adaptive difficulty — grows with you","Daily streak 🔥","Formula notes by chapter","Progress tracking & weak chapter detection","Dark mode + night reading"];})().map(f=>`<div class="ob-feat"><span class="ob-feat-check">✓</span><span class="ob-feat-text">${f}</span></div>`).join('')}
+              "Mock test series: full, part and subject tests that never repeat a question","Real previous-year papers with official answers and AI step-by-step solutions","Adaptive difficulty — grows with you","Daily streak 🔥","Formula notes by chapter","Progress tracking & weak chapter detection","Dark mode + night reading"];})().map(f=>`<div class="ob-feat"><span class="ob-feat-check">✓</span><span class="ob-feat-text">${f}</span></div>`).join('')}
         </div>
         <button class="btn-primary" data-onclick="showMainApp()">Start Studying →</button>
       </div>

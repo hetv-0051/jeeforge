@@ -7,14 +7,15 @@ let fails = 0;
 const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (info !== undefined ? ' ' + JSON.stringify(info).slice(0, 600) : '')); if (!cond) fails++; };
 (async () => {
   const b = await chromium.launch();
-  let plan = 'null';
+  let plan = 'null', solCache = 'null', solCalls = 0;
   async function mkctx(ua) {
     const ctx = await b.newContext({ viewport: { width: 412, height: 900 }, userAgent: ua });
     await ctx.route(/googleapis\.com|securetoken|identitytoolkit|firebaseapp\.com|gstatic\.com|razorpay\.com/, r => r.abort());
     await ctx.route(/firebasedatabase\.app/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' },
-      body: /\/plan\.json/.test(r.request().url()) ? plan : 'null' }));
+      body: /\/plan\.json/.test(r.request().url()) ? plan : /\/pyqSolutions\//.test(r.request().url()) ? solCache : 'null' }));
     await ctx.route(/api\.jeeforge\.example/, r => { const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type,Authorization' };
       if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
+      if (new URL(r.request().url()).pathname === '/ai/pyq-solution') { solCalls++; return r.fulfill({ headers: H, contentType: 'application/json', body: JSON.stringify({ sol: 'Step 1: energy is conserved.\nStep 2: so v = $\\sqrt{2gh}$.', cached: false, remaining: 2 }) }); }
       if (new URL(r.request().url()).pathname === '/plans') return r.fulfill({ headers: H, contentType: 'application/json', body: fs.readFileSync(ROOT + '/backend/plans.config.json') });
       r.fulfill({ headers: H, contentType: 'application/json', body: '{"allowed":true}' }); });
     await ctx.route(/^https:\/\/jeeforge\.test\//, r => { const u = new URL(r.request().url()); const f = u.pathname === '/' ? '/index.html' : decodeURIComponent(u.pathname);
@@ -90,6 +91,24 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   check('max: JEE Advanced list names IITs', /IIT Bombay/.test(adv), adv);
   const neet = await pg.evaluate(() => _rePredictCollege(10000, true).join(' | '));
   check('max: NEET list mentions MBBS + official source', /MBBS/.test(neet) && /mcc\.nic\.in/.test(neet), neet);
+
+  // PYQ step-by-step solution button
+  pg = await asPlan('pro', true);
+  const setup = () => pg.evaluate(() => {
+    const q = jfNormPyq({ id: 101, qno: 5, type: 'mcq', a: 3, img: 1, q: '', fig: [] }, { label: 'JEE Main 2024 · 27 Jan · Shift 1', exam: 'JEE_MAIN', year: 2024, short: '27 Jan · Shift 1' }, 'JEE_MAIN_2024_Jan27_S1');
+    quizQ = q; document.querySelectorAll('#sol-box,#sol-btn').forEach((x) => x.remove()); const sb = document.createElement('button'); sb.id = 'sol-btn'; document.body.appendChild(sb);
+    const box = document.createElement('div'); box.id = 'sol-box'; box.innerHTML = '<p>' + jfT(q, q.sol) + '</p>'; document.body.appendChild(box);
+    toggleSolution(); return !!document.getElementById('jf-pyqsol-btn');
+  });
+  check('pyq: placeholder becomes a "Show step-by-step solution" button', await setup());
+  await pg.evaluate(() => jfRunAction('jfPyqSolution()')); await pg.waitForTimeout(1200);
+  let st = await pg.evaluate(() => document.getElementById('sol-box').innerText);
+  check('pyq: new solution shown with official key + checked note', /Step 1/.test(st) && /official key/.test(st) && /checked against the official answer/.test(st) && solCalls === 1, st.replace(/\n/g, ' '));
+  solCache = JSON.stringify({ sol: 'Cached: Step A then Step B.', ans: 3 });
+  await setup(); await pg.evaluate(() => jfRunAction('jfPyqSolution()')); await pg.waitForTimeout(1200);
+  st = await pg.evaluate(() => document.getElementById('sol-box').innerText);
+  check('pyq: saved solution read from the database, no AI call', /Cached: Step A/.test(st) && solCalls === 1, { st, solCalls });
+  check('pyq (store): no price text', !BAD.test(st));
   check('no page errors', errs.length === 0, errs);
   console.log(fails ? 'FAILED ' + fails : 'ALL PASS');
   await b.close(); process.exit(fails ? 1 : 0);
