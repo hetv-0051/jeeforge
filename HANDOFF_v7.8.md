@@ -21,7 +21,8 @@ Does `IMPROVEMENTS.md` Top 5 items **1** and **2** only.
   - from Profile → "Cloud backup" → "Turn on".
 
   Until it is given, cloud backup stays off (the DPDP rule is unchanged), and Profile says so. Under 18, the parent
-  approval is no longer a pop-up either; Profile shows "Ask a parent".
+  approval sheet opens right after the date of birth (not during a payment, which does not need it), and no longer at
+  every sign-in; Profile shows "Ask a parent" until it is approved.
 - **Student details only before a purchase.** The Home "Complete your student details" reminder is removed. Details are
   still asked before the first purchase and can be filled any time in Profile → Parent corner (website).
 - **Tour moved to Profile.** It no longer opens by itself, and the button left the Practice tab. Profile → Settings →
@@ -51,7 +52,7 @@ done. New ones unlock at midnight. Until then:" and offers:
 - Android: version 7.8.0, versionCode 4 (`app/build.gradle`, `twa-manifest.json`). No other Android change.
 
 ## 4. Tests
-- New `tools/e2e_start.js` (49 checks): sign-in screen, 2-step onboarding, welcome → today's 10, no date-of-birth pop-up
+- New `tools/e2e_start.js` (50 checks): sign-in screen, 2-step onboarding, welcome → today's 10, no date-of-birth pop-up
   or tour, Home card, Profile tour / setup / cloud backup, date of birth before payment, limit wall (review, notes,
   PYQ wording, normal practice still stops), Play app has nothing about buying. Added to `run_all_tests.sh`.
 - Updated: every sign-up test opens "Use email or username instead" first; `e2e_full_test.js` now checks that the

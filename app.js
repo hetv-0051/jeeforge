@@ -1521,10 +1521,13 @@ async function jfSubmitDob() {
   if (!v) { err.textContent = 'Pick your date of birth.'; return; }
   try {
     const r = await jfApi('/profile/dob', { dob: v });
+    const forPayment = !!_jfDobDone;   // a payment waits for this sheet; it does not need a parent's approval
     await jfCheckConsent();
     if (_jfConsent.allowed) _jfSyncDirty = true;
     if (!r.minor) showToast('Thanks! Cloud backup and AI are on.', 'success');
     _jfDobFinish(true);
+    // Under 18: the parent's approval is the next step for cloud backup and AI doubts (not for a payment).
+    if (r.minor && !forPayment && _jfConsent.consent !== 'granted') jfShowParentConsentSheet();
   } catch (e) { err.textContent = e.message || 'Could not save. Try again.'; }
 }
 function jfShowParentConsentSheet() {
