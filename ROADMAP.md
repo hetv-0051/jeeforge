@@ -17,6 +17,7 @@ Updated 25 Nov 2026 (v8.0, branch `v7.7-play-app`). Technical details: `HANDOFF_
 | Automated tests | ✅ All suites pass (see `HANDOFF_v8.0.md` §5) |
 
 ## 2. Left before launch — only you can do these (in this order)
+Every key and account, with where to get it: **`SETUP_KEYS.md`**.
 1. **Deploy.** Say "deploy" and I move `main` to this branch; Netlify puts it live in about 2 minutes.
 2. **Firebase → Realtime Database → Rules:** paste `database.rules.json` and publish.
 3. **Netlify → Site settings → Environment variables (Functions):** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,

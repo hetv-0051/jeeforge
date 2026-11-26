@@ -1,6 +1,7 @@
 # JEEForge — HANDOFF v8.0 (native Android app, Google Play payments, pinned bottom bar, phone reminders)
 Date: 2026-11-25. Builds on `HANDOFF_v7.9.md` (rules §0 of `HANDOFF_v7.6.md` still apply). Branch: `v7.7-play-app`.
-Live site (`main`) is still v7.8 until this branch is merged. Owner steps to launch: **`ROADMAP.md` §2**.
+Live site (`main`) is still v7.8 until this branch is merged. Owner steps to launch: **`ROADMAP.md` §2**; every key and
+where to get it: **`SETUP_KEYS.md`**.
 
 ## 1. Owner feedback → what changed
 | Feedback | Answer / change |
@@ -81,7 +82,7 @@ that shows JEEForge's own pages:
 - Removed: TWA files (`twa-manifest.json`, `LauncherActivity`, `DelegationService`, `Application`, file-provider xml).
 
 ## 5. Tests
-- `bash tools/run_all_tests.sh`: see the result line at the end of this section. New: backend `play.test.js` (9),
+- `bash tools/run_all_tests.sh`: **ALL TESTS PASSED**, 20 groups (backend unit 86, DB rules 12). New: backend `play.test.js` (9),
   `e2e android app v8.0` (39 checks: app detection, no SW, Google sign-in, pinned bar, phone reminder, practised +
   widget, rating card, Play prices for every term, buy → quote → Play → `/play/verify`, restore, ₹ stripping, Back,
   shortcuts, share, theme, sign-out; and the website stays unchanged). DB rules: `playPurchases` server-only.
