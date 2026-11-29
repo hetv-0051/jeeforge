@@ -1319,33 +1319,41 @@ async function authSignUp() {
   const username = document.getElementById('su-username').value.trim().toLowerCase();
   const password = document.getElementById('su-password').value;
   const confirmP = document.getElementById('su-confirm').value;
-  if (!name) return showAuthError('Please enter your name.');
-  if (!/^[a-z0-9_]{3,20}$/.test(username)) return showAuthError('Username: 3–20 chars, letters/numbers/underscore.');
-  if (!_jfValidPassword(password)) return showAuthError('Password: min 8 characters, include a letter and a number.');
-  if (password !== confirmP) return showAuthError('Passwords do not match.');
+  const isEmail  = username.includes('@');
+  if (!name) return showAuthError('Please enter your name.', 'su-name');
+  if (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(username)) return showAuthError('That email does not look right. Check it, e.g. name@gmail.com.', 'su-username');
+  if (!isEmail && !/^[a-z0-9_]{3,20}$/.test(username)) return showAuthError('Username: 3–20 letters, numbers or _ (no spaces). Or enter your email.', 'su-username');
+  if (!_jfValidPassword(password)) return showAuthError('Password: at least 8 characters, with a letter and a number.', 'su-password');
+  if (password !== confirmP) return showAuthError('The two passwords are not the same.', 'su-confirm');
+  _jfAuthBusy('su-btn', true);
   try {
-    await _jfCreateAccount(_jfUsernameToEmail(username), password, name, 'username');
-    showAuthSuccess('Account created! Welcome, ' + name + '!');
+    await _jfCreateAccount(isEmail ? username : _jfUsernameToEmail(username), password, name, isEmail ? 'email' : 'username');
+    showAuthSuccess(isEmail ? 'Account created! We sent you a link to verify your email.' : 'Account created! Welcome, ' + name + '!');
     // onAuthStateChanged → _jfOnSignedIn handles the rest
   } catch (e) {
-    showAuthError(e.code === 'auth/email-already-in-use' ? 'Username already taken.' : _jfAuthMsg(e));
-  }
+    showAuthError(e.code === 'auth/email-already-in-use' ? (isEmail ? 'An account with this email already exists. Sign in instead.' : 'That username is taken. Try another one.') : _jfAuthMsg(e), e.code === 'auth/email-already-in-use' ? 'su-username' : null);
+  } finally { _jfAuthBusy('su-btn', false); }
 }
 
 async function authSignIn() {
   if (!_jfRequireFb()) return;
   const raw      = document.getElementById('si-username').value;
   const password = document.getElementById('si-password').value;
-  if (!raw.trim()) return showAuthError('Enter your username or email.');
-  if (!password)   return showAuthError('Please enter your password.');
+  if (!raw.trim()) return showAuthError('Enter your email or username.', 'si-username');
+  if (!password)   return showAuthError('Enter your password.', 'si-password');
+  _jfAuthBusy('si-btn', true);
   try {
     await firebase.auth().signInWithEmailAndPassword(_jfLoginIdToEmail(raw), password);
     showAuthSuccess('Welcome back! 🎉');
-  } catch (e) { showAuthError(_jfAuthMsg(e)); }
+  } catch (e) {
+    const wrong = /user-not-found|wrong-password|invalid-credential|invalid-login-credentials/.test(e.code || '');
+    showAuthError(wrong ? 'Wrong email/username or password. Check them and try again — or tap "Forgot password?".' : _jfAuthMsg(e), wrong ? 'si-password' : null);
+  } finally { _jfAuthBusy('si-btn', false); }
 }
 
 async function _jfGoogle() {
   if (!_jfRequireFb()) return;
+  jfAuthGoogleState('opening');
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
@@ -1355,11 +1363,12 @@ async function _jfGoogle() {
       return;
     }
     await firebase.auth().signInWithPopup(provider);
-    showAuthSuccess('Signed in with Google!');
+    jfAuthGoogleState('working');
   } catch (e) {
     if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
       try { await firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider()); return; } catch (e2) {}
     }
+    if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return jfAuthGoogleCancelled();
     showAuthError(_jfAuthMsg(e));
   }
 }
@@ -1368,6 +1377,7 @@ function authGoogleSignIn() { _jfGoogle(); }
 function submitGoogleAuth() { _jfGoogle(); }
 
 async function submitEmailAuth() {
+  if (!document.getElementById('e-email')) return jfAuthPage(emailAuthMode === 'signin' ? 'signin' : 'signup');
   if (!_jfRequireFb()) return;
   const isSignup = emailAuthMode === 'signup';
   const name     = isSignup ? _jfCleanName(document.getElementById('e-name').value) : '';
@@ -1389,14 +1399,21 @@ async function submitEmailAuth() {
   } catch (e) { showAuthError(_jfAuthMsg(e)); }
 }
 
-async function authForgotPassword() {
+function authForgotPassword() {
+  const raw = ((document.getElementById('si-username') || {}).value || '').trim();
+  jfAuthPage('forgot');
+  const f = document.getElementById('fp-email'); if (f && raw.includes('@') && !f.value) f.value = raw;
+}
+async function jfSendReset() {
   if (!_jfRequireFb()) return;
-  const raw = (document.getElementById('si-username') || {}).value || '';
-  if (!raw.includes('@')) return showAuthError('Enter your account email above, then tap "Forgot password".');
+  const email = ((document.getElementById('fp-email') || {}).value || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAuthError('Enter the email of your account, e.g. name@gmail.com.', 'fp-email');
+  _jfAuthBusy('fp-btn', true);
   try {
-    await firebase.auth().sendPasswordResetEmail(raw.trim().toLowerCase());
-  } catch (e) { /* do not reveal whether account exists */ }
-  showAuthSuccess('If an account exists for that email, a reset link has been sent.');
+    await firebase.auth().sendPasswordResetEmail(email);
+  } catch (e) { if (e && e.code === 'auth/network-request-failed') { _jfAuthBusy('fp-btn', false); return showAuthError(_jfAuthMsg(e)); } /* never reveal whether an account exists */ }
+  _jfAuthBusy('fp-btn', false);
+  showAuthSuccess('If an account uses ' + email + ', a reset link is on its way. Check your inbox (and spam), then sign in with the new password.');
 }
 
 /* ── Cloud profile record (owner-writable, never includes plan) ─ */
@@ -1866,15 +1883,80 @@ async function sendDoubt() {
 // Simple hash function (not cryptographic, but good enough for local-only app)
 /* [v6] removed: simpleHash — see JEEForge v6 auth layer */
 
-function authSwitchTab(tab) {
-  document.getElementById('tab-signin').classList.toggle('active', tab === 'signin');
-  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
-  const _el0=document.getElementById('signin-form');if(_el0){_el0.style.display=tab === 'signin' ? 'block' : 'none';}
-  const _elSU=document.getElementById('signup-form');if(_elSU)_elSU.style.display=tab==='signup'?'block':'none';
-  const _el1=document.getElementById('auth-error');if(_el1){_el1.style.display='none';}
-  document.getElementById('auth-success').style.display = 'none';
-  // Close social panels on tab switch
-  closeGooglePanel(); closeEmailPanel();
+function authSwitchTab(tab) { jfAuthPage(tab === 'signup' ? 'signup' : 'signin'); }
+
+/* v8.1 sign-in pages: welcome · google · signin · signup · forgot. Only one shows at a time. */
+const _JF_AUTH_TITLES = { signin: 'Sign in', signup: 'Create your free account', forgot: 'Reset your password' };
+function jfAuthPage(name) {
+  const $ = (id) => document.getElementById(id);
+  const inMore = name === 'signin' || name === 'signup' || name === 'forgot';
+  const show = (el, on) => { if (el) el.style.display = on ? 'block' : 'none'; };
+  show($('auth-p-welcome'), name === 'welcome');
+  show($('auth-p-google'), name === 'google');
+  show($('auth-more'), inMore);
+  show($('signin-form'), name === 'signin');
+  show($('signup-form'), name === 'signup');
+  show($('forgot-form'), name === 'forgot');
+  const t = $('auth-page-title'); if (t && _JF_AUTH_TITLES[name]) t.textContent = _JF_AUTH_TITLES[name];
+  const btn = $('auth-more-btn'); if (btn) btn.setAttribute('aria-expanded', String(inMore));
+  document.querySelectorAll('#auth-screen .auth-msg').forEach((m) => { m.className = 'auth-msg'; m.textContent = ''; });
+  document.querySelectorAll('#auth-screen .auth-inp-bad').forEach((x) => x.classList.remove('auth-inp-bad'));
+  const lp = $('jfx-landing'); if (lp) lp.style.display = name === 'welcome' ? '' : 'none';
+  const card = document.querySelector('#auth-screen .auth-card');
+  if (card && card.getBoundingClientRect().top < 0) try { card.scrollIntoView({ block: 'start' }); } catch (e) {}
+  const first = { signin: 'si-username', signup: 'su-name', forgot: 'fp-email' }[name];
+  if (first) { const f = $(first); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }
+}
+function _jfAuthActivePage() {
+  const pages = document.querySelectorAll('#auth-screen .auth-page');
+  for (const p of pages) if (p.offsetParent !== null) return p;
+  return null;
+}
+function _jfAuthBusy(id, on) { const b = document.getElementById(id); if (b) { b.classList.toggle('is-busy', !!on); b.setAttribute('aria-busy', String(!!on)); } }
+function _jfAuthSay(kind, msg, field) {
+  const page = _jfAuthActivePage();
+  const box = page && page.querySelector('.auth-msg');
+  if (!box) { try { if (typeof showToast === 'function') showToast(msg); } catch (e) {} return; }
+  box.className = 'auth-msg ' + (kind === 'err' ? 'is-err' : 'is-ok');
+  box.textContent = (kind === 'err' ? '⚠️ ' : '✅ ') + msg;
+  if (field) {
+    const f = document.getElementById(field);
+    if (f) { f.classList.add('auth-inp-bad'); f.addEventListener('input', () => f.classList.remove('auth-inp-bad'), { once: true }); if (field.endsWith('password') || field === 'su-confirm') f.select && f.select(); try { f.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  // the message is under the button you pressed — bring it into view (no scrolling up to find it)
+  try { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { box.scrollIntoView(); } catch (x) {} }
+}
+
+/* Google page: opening → working → (signed in) · or error / cancelled with what to do next. */
+function jfAuthGoogleState(state, text) {
+  const $ = (id) => document.getElementById(id);
+  if (!$('auth-p-google')) return;
+  if (state !== 'error' || !_jfAuthActivePage() || _jfAuthActivePage().id !== 'auth-p-google') jfAuthPage('google');
+  const S = {
+    opening: ['Opening Google…', 'Pick your Google account in the window that opens.'],
+    working: ['Signing you in…', 'Google said yes. Setting up your account — this takes a few seconds.'],
+    chrome:  ['Finish in Chrome', 'Chrome opened to sign you in with Google. Pick your account there — you come back here by yourself.'],
+    error:   ['Google sign-in did not finish', ''],
+    cancelled: ['Google sign-in was closed', '']
+  }[state] || ['', ''];
+  const busy = state === 'opening' || state === 'working' || state === 'chrome';
+  $('auth-g-spin').style.display = busy ? '' : 'none';
+  $('auth-g-icon').style.display = busy ? 'none' : 'flex';
+  $('auth-g-title').textContent = S[0];
+  $('auth-g-text').textContent = text || S[1];
+  $('auth-g-text').style.display = (text || S[1]) ? '' : 'none';
+  $('auth-g-actions').style.display = busy ? 'none' : 'block';
+  const ch = $('auth-g-chrome'); if (ch) ch.style.display = (!busy && window._jfGoogleBrowser && window.JFNative && JFNative.info && JFNative.info.browserSignIn) ? 'block' : 'none';
+}
+function jfAuthGoogleCancelled() {
+  const app = !!(window.JFNative && JFNative.info && JFNative.info.browserSignIn);
+  jfAuthGoogleState('cancelled', app
+    ? 'Closed the Google window? Tap "Try again". Picked an account but came back here? Tap "Continue in Chrome instead" — it works on every phone.'
+    : 'Closed the Google window? Tap "Try again", or use email or username.');
+}
+async function jfAuthGoogleChrome() {
+  try { if (window._jfGoogleBrowser && await window._jfGoogleBrowser()) return jfAuthGoogleState('chrome'); } catch (e) {}
+  showAuthError('Chrome sign-in could not start. Use email or username for now.');
 }
 
 // ── GOOGLE AUTH ──
@@ -1889,43 +1971,18 @@ function closeGooglePanel() {
 
 // ── EMAIL AUTH ──
 let emailAuthMode = 'signup';
-function authEmailSignUp() {
-  emailAuthMode = 'signup';
-  const _el4=document.getElementById('email-panel-title');if(_el4){_el4.textContent='Email Sign Up';}
-  document.getElementById('email-name-row').style.display = 'block';
-  const _el5=document.getElementById('e-action-btn');if(_el5){_el5.textContent='Create Account →';}
-  closeGooglePanel();
-  const p = document.getElementById('email-auth-panel');
-  p.style.display = p.style.display === 'none' ? 'block' : 'none';
-}
-function authEmailSignIn() {
-  emailAuthMode = 'signin';
-  const _el6=document.getElementById('email-panel-title');if(_el6){_el6.textContent='Email Sign In';}
-  document.getElementById('email-name-row').style.display = 'none';
-  const _el7=document.getElementById('e-action-btn');if(_el7){_el7.textContent='Sign In →';}
-  closeGooglePanel();
-  const p = document.getElementById('email-auth-panel');
-  p.style.display = p.style.display === 'none' ? 'block' : 'none';
-}
-function closeEmailPanel() {
-  const p = document.getElementById('email-auth-panel');
-  if (p) p.style.display = 'none';
-}
+function authEmailSignUp() { jfAuthPage('signup'); }
+function authEmailSignIn() { jfAuthPage('signin'); }
+function closeEmailPanel() {}
 /* [v6] removed: submitEmailAuth — see JEEForge v6 auth layer */
 
-function showAuthError(msg) {
-  const el = document.getElementById('auth-error');
-  el.textContent = '⚠️ ' + msg;
-  el.style.display = 'block';
-  const _el8=document.getElementById('auth-success');if(_el8){_el8.style.display='none';}
+function showAuthError(msg, field) {
+  const page = _jfAuthActivePage();
+  if (page && page.id === 'auth-p-google') jfAuthGoogleState('error');
+  _jfAuthSay('err', msg, field);
 }
 
-function showAuthSuccess(msg) {
-  const el = document.getElementById('auth-success');
-  el.textContent = '✅ ' + msg;
-  el.style.display = 'block';
-  const _el9=document.getElementById('auth-error');if(_el9){_el9.style.display='none';}
-}
+function showAuthSuccess(msg) { _jfAuthSay('ok', msg); }
 
 /* [v6] removed: getUsers — see JEEForge v6 auth layer */
 
@@ -2012,6 +2069,7 @@ function showAuthScreen() {
   const _el14=document.getElementById('splash');if(_el14){_el14.style.display='none';}
   const _elAS=document.getElementById('auth-screen');if(_elAS)_elAS.style.display='flex';
   document.getElementById('auth-screen').classList.add('active');
+  try { jfAuthPage('welcome'); } catch (e) {}
 }
 
 function startOnboardingWithName(name, username) {

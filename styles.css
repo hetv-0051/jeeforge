@@ -1421,3 +1421,45 @@ body.dark .start-btn{box-shadow:var(--shadow);}
 .jfx-topic-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-top:5px;font-size:13px;color:var(--text);cursor:pointer;min-height:40px;}
 .jfx-topic-row b{font-size:12px;color:var(--text3);font-weight:700;}
 .jfx-ch{flex-wrap:wrap;}
+
+/* ── v8.1 SIGN-IN PAGES ── */
+.auth-page{animation:jfAuthIn .22s ease;}
+@keyframes jfAuthIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.auth-page-head{display:flex;align-items:center;gap:8px;margin:0 0 16px;}
+.auth-page-title{font-size:19px;font-weight:900;color:var(--text);letter-spacing:-.3px;margin:0;}
+.auth-back-ico{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:18px;font-weight:800;cursor:pointer;flex-shrink:0;}
+.auth-alt-btn{display:block;width:100%;min-height:50px;margin-top:10px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;}
+.auth-alt-btn:hover{border-color:var(--accent);}
+.auth-alt-ghost{background:transparent;color:var(--accent);border-color:transparent;}
+.auth-link{background:none;border:none;padding:6px 2px;min-height:36px;color:var(--accent);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;}
+.auth-link-right{display:block;margin:2px 0 4px auto;}
+.auth-switch{font-size:13px;color:var(--text3);text-align:center;margin:14px 0 0;}
+.auth-hint{font-size:11.5px;color:var(--text3);line-height:1.45;margin:-4px 0 10px;}
+.auth-back{display:block;margin:14px auto 0;background:none;border:none;color:var(--text3);font-size:13px;font-weight:700;cursor:pointer;min-height:40px;font-family:inherit;}
+.auth-msg{display:none;margin-top:12px;border-radius:12px;padding:11px 14px;font-size:13.5px;font-weight:700;line-height:1.45;text-align:left;}
+.auth-msg.is-err{display:block;background:var(--dangerBg);border:1px solid var(--dangerBdr);color:var(--danger);animation:wrongShake .35s ease;}
+.auth-msg.is-ok{display:block;background:var(--successBg);border:1px solid var(--successBdr);color:var(--success);}
+.auth-inp.auth-inp-bad{border-color:var(--danger) !important;box-shadow:0 0 0 3px rgba(220,38,38,.12);}
+.auth-g-state{text-align:center;padding:6px 0 4px;}
+.auth-g-spin{width:46px;height:46px;margin:4px auto 14px;border-radius:50%;border:4px solid rgba(66,133,244,.18);border-top-color:#4285F4;animation:spin .8s linear infinite;}
+.auth-g-icon{width:46px;height:46px;margin:4px auto 14px;border-radius:50%;background:var(--dangerBg);color:var(--danger);font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.auth-g-text{font-size:13.5px;color:var(--text2);line-height:1.55;margin:8px 0 0;text-align:center;}
+.auth-btn.is-busy{opacity:.7;pointer-events:none;}
+
+/* moving background (same feel as the streak card wave) */
+.auth-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
+.auth-blob{position:absolute;border-radius:50%;will-change:transform;}
+.auth-blob-1{width:340px;height:340px;top:-90px;left:-110px;background:radial-gradient(circle,rgba(79,126,255,.30) 0%,rgba(79,126,255,0) 70%);animation:jfBlob1 16s ease-in-out infinite alternate;}
+.auth-blob-2{width:300px;height:300px;bottom:8%;right:-120px;background:radial-gradient(circle,rgba(124,58,237,.24) 0%,rgba(124,58,237,0) 70%);animation:jfBlob2 19s ease-in-out infinite alternate;}
+.auth-blob-3{width:220px;height:220px;top:38%;left:55%;background:radial-gradient(circle,rgba(16,185,129,.12) 0%,rgba(16,185,129,0) 70%);animation:jfBlob3 23s ease-in-out infinite alternate;}
+@keyframes jfBlob1{to{transform:translate(90px,120px) scale(1.18);}}
+@keyframes jfBlob2{to{transform:translate(-110px,-80px) scale(1.12);}}
+@keyframes jfBlob3{to{transform:translate(-160px,90px) scale(.85);}}
+.auth-wave{position:absolute;left:0;bottom:0;width:200%;height:170px;will-change:transform;}
+.auth-wave-1{fill:rgba(79,126,255,.16);animation:jfWave 9s linear infinite;}
+.auth-wave-2{fill:rgba(124,58,237,.12);height:220px;animation:jfWave 14s linear infinite reverse;}
+@keyframes jfWave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+body.dark .auth-wave-1{fill:rgba(120,160,255,.10);}
+body.dark .auth-wave-2{fill:rgba(167,139,250,.08);}
+#auth-screen::before{z-index:0;}
+@media (prefers-reduced-motion:reduce){.auth-blob,.auth-wave,.auth-page,.auth-msg.is-err{animation:none !important;}}

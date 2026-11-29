@@ -77,8 +77,9 @@ function serve(ctx, apiHost, api) {
   await p.click('#auth-google-main'); await p.waitForTimeout(500);
   check('cancel: picker closed by the student → no Chrome, no error', (await cmds('signInBrowser')).length === 0);
 
+  check('cancel: the Google page says what to do next (Try again / Chrome / email)', await p.isVisible('#auth-g-retry') && await p.isVisible('#auth-g-chrome'));
   await p.evaluate(() => sessionStorage.setItem('__pickermode', 'config'));
-  await p.click('#auth-google-main'); await p.waitForTimeout(800);
+  await p.click('#auth-g-retry'); await p.waitForTimeout(800);
   const sb = await cmds('signInBrowser');
   check('fallback: picker failed (config) → Google sign-in opens in Chrome with a fresh nonce', sb.length === 1 && /^[A-Za-z0-9_-]{43}$/.test(sb[0].args.nonce), sb);
   const nonce = sb[0] && sb[0].args.nonce;

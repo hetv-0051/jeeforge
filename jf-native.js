@@ -71,7 +71,7 @@
     const nonce = newNonce();
     try { localStorage.setItem(NONCE_KEY, JSON.stringify({ n: nonce, at: Date.now() })); } catch (e) { return false; }
     await call('signInBrowser', { nonce }, 10000);
-    toast('Finishing sign-in in Chrome…');
+    if (typeof jfAuthGoogleState === 'function') jfAuthGoogleState('chrome'); else toast('Finishing sign-in in Chrome…');
     return true;
   }
   // Back from Chrome with a one-time code (event while open, or #jfauth= when Android restarted the app).
@@ -80,6 +80,7 @@
     try { saved = JSON.parse(localStorage.getItem(NONCE_KEY) || 'null'); localStorage.removeItem(NONCE_KEY); } catch (e) {}
     if (!saved || !saved.n || Date.now() - saved.at > 10 * 60000) { showAuthError('That sign-in was started too long ago. Tap "Continue with Google" again.'); return; }
     if (!/^[A-Za-z0-9_-]{43}$/.test(String(code || ''))) return;
+    if (typeof jfAuthGoogleState === 'function') jfAuthGoogleState('working');
     try {
       const r = await fetch(API() + '/auth/app-exchange', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, nonce: saved.n }) });
       const j = await r.json().catch(() => ({}));
@@ -110,14 +111,24 @@
     const cid = (typeof JF_CONFIG !== 'undefined' && JF_CONFIG.googleWebClientId) || '';
     if (!cid) {
       if (await browserSignIn().catch(() => false)) return;
-      showAuthError('Google sign-in is not ready in the app yet. Use "More ways to sign in" → email for now.'); return;
+      showAuthError('Google sign-in is not ready in the app yet. Use email or username for now.'); return;
     }
+    const G = (st, t) => { if (typeof jfAuthGoogleState === 'function') jfAuthGoogleState(st, t); };
+    const t0 = Date.now();
+    G('opening');
     try {
       const r = await call('signInGoogle', { clientId: cid }, 120000);
+      G('working');                          // an account was picked: say so at once (it used to look like nothing happened)
       await firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.idToken));
       showAuthSuccess('Signed in with Google!');
     } catch (e) {
-      if (e.code === 'cancelled') return;
+      if (e.code === 'cancelled') {
+        // Android reports "cancelled" both when the student closes the sheet AND when the app is not yet registered with
+        // Google (SHA-1 missing) right after an account is picked. Log it, and offer Chrome sign-in, which always works.
+        logErr('google picker cancelled after ' + Math.round((Date.now() - t0) / 1000) + 's ' + shortType(e.message).replace(/_/g, '.'));
+        if (typeof jfAuthGoogleCancelled === 'function') return jfAuthGoogleCancelled();
+        return;
+      }
       if (e.code === 'no_account') return showAuthError('No Google account on this phone. Add one in phone Settings, or use email.');
       if (/^auth\//.test(e.code || '') && typeof _jfAuthMsg === 'function') { logErr('google credential → firebase: ' + e.code); return showAuthError(_jfAuthMsg(e)); }
       const t = shortType(e.message);
