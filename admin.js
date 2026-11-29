@@ -1,5 +1,5 @@
 /* v8.1 JEEForge admin dashboard (desktop). Sign in with Firebase; every /v1/admin/* route checks the admin claim on
-   the server (set with backend/scripts/set-admin.js). This page only shows what the server returns. No inline
+   the server (first admin: owner email in backend/owner.config.json → "Make me admin"; or backend/scripts/set-admin.js). This page only shows what the server returns. No inline
    scripts (CSP); all text goes through textContent/esc. */
 (function () {
   'use strict';
@@ -65,11 +65,35 @@
       }));
     });
   }
-  function fail(e) { $('msg').textContent = e.status === 403 ? 'This account is not an admin.' : (e.message || 'Something went wrong.'); }
-  function loadAll(fresh) { $('msg').textContent = ''; return Promise.all([loadDash(fresh), loadReports(), loadLog()]).catch(fail); }
+  function loadTesters() {
+    return api('GET', '/admin/testers').then(function (r) {
+      $('tsx').innerHTML = 'Test purchases (pretend Google Play in the test APK): <b>' + (r.sandbox ? 'ON' : 'OFF') + '</b> — set Netlify env PLAY_SANDBOX=on while testing, empty after. ' + r.active.length + ' of ' + r.max + ' tester places used.';
+      $('tactive').innerHTML = table(['Name / username', 'Since', 'Last sign-in', ''], r.active.map(function (x) {
+        return [x.account ? esc(x.name) + ' · <code>' + esc(x.username) + '</code>' : '<span class="muted">signed in with a tester email</span>', dt(x.at), dt(x.last),
+          x.account ? '<button class="ghost" data-pw="' + esc(x.uid) + '" data-un="' + esc(x.username) + '">New password</button>' : ''];
+      }));
+      $('temails').innerHTML = table(['Email', 'From', ''], r.emails.map(function (x) {
+        return [esc(x.email), x.source === 'dashboard' ? 'this page' : '<span class="muted">' + esc(x.source) + ' (change it there)</span>', x.source === 'dashboard' ? '<button class="ghost" data-rm="' + esc(x.email) + '">Remove</button>' : ''];
+      }));
+    });
+  }
+  function showNew(list) {
+    var lines = list.map(function (a) { return a.name + ' — username: ' + a.username + ' — password: ' + a.password; });
+    $('tnew').innerHTML = '<div class="new"><b>Copy these now — passwords are not shown again.</b>' + table(['Name', 'Username', 'Password'], list.map(function (a) { return [esc(a.name), '<code>' + esc(a.username) + '</code>', '<code>' + esc(a.password) + '</code>']; })) +
+      '<p class="row"><button id="tcopy" type="button">Copy all</button><span class="muted">They sign in: app → "Sign in with email or username" → username + password.</span></p></div>';
+    $('tcopy').onclick = function () { var t = lines.join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('tcopy').textContent = 'Copied ✓'; }).catch(function () { window.prompt('Copy:', t); }); };
+  }
+  function fail(e) { $('msg').textContent = e.status === 403 ? 'This account is not an admin.' : e.status === 503 ? 'The server is not set up yet: add FIREBASE_SERVICE_ACCOUNT_JSON in Netlify env, then redeploy.' : (e.message || 'Something went wrong.'); }
+  function loadAll(fresh) { $('msg').textContent = ''; return Promise.all([loadDash(fresh), loadTesters(), loadReports(), loadLog()]).catch(fail); }
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button'); if (!b) return;
+    if (b.dataset.pw) {
+      if (!window.confirm('Make a new password for ' + b.dataset.un + '? The old one stops working.')) return;
+      api('POST', '/admin/testers/password', { uid: b.dataset.pw }).then(function (r) { showNew([{ name: '(new password)', username: r.username, password: r.password }]); return loadLog(); }).catch(fail);
+      return;
+    }
+    if (b.dataset.rm) { api('POST', '/admin/testers/remove', { email: b.dataset.rm }).then(loadTesters).catch(fail); return; }
     if (b.dataset.act) {
       var note = b.dataset.act === 'open' ? '' : (window.prompt('Note (what was done)?', '') || '');
       api('POST', '/admin/reports/resolve', { id: b.dataset.id, status: b.dataset.act, note: note }).then(function () { return Promise.all([loadReports(), loadLog(), loadDash(true)]); }).catch(fail);
@@ -79,6 +103,19 @@
       api('POST', '/admin/grant-plan', { uid: uid, plan: plan, days: plan === 'free' ? 1 : days }).then(function () { return Promise.all([search($('sq').value), loadLog()]); }).catch(fail);
     }
   });
+  $('tmake').addEventListener('click', function () {
+    var names = $('tnames').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!names.length) { $('tmm').textContent = 'Write at least one name.'; return; }
+    $('tmake').disabled = true; $('tmm').textContent = 'Creating ' + names.length + '…';
+    api('POST', '/admin/testers/accounts', { names: names }).then(function (r) { $('tnames').value = ''; $('tmm').textContent = ''; showNew(r.accounts); return Promise.all([loadTesters(), loadLog()]); })
+      .catch(function (e) { $('tmm').textContent = ''; fail(e); }).then(function () { $('tmake').disabled = false; });
+  });
+  $('tef').addEventListener('submit', function (e) { e.preventDefault(); api('POST', '/admin/testers/add', { email: $('tee').value }).then(function () { $('tee').value = ''; return loadTesters(); }).catch(fail); });
+  $('claimb').addEventListener('click', function () {
+    $('cm').textContent = '';
+    api('POST', '/admin/claim-owner').then(function () { return auth.currentUser.getIdToken(true); }).then(function () { location.reload(); })
+      .catch(function (e) { $('cm').textContent = e.status === 503 ? 'The server is not set up yet (Netlify env FIREBASE_SERVICE_ACCOUNT_JSON).' : (e.message || 'Not allowed.'); });
+  });
   $('rs').addEventListener('change', function () { loadReports().catch(fail); });
   $('sf').addEventListener('submit', function (e) { e.preventDefault(); search($('sq').value).catch(fail); });
   $('refresh').addEventListener('click', function () { loadAll(true); });
@@ -87,10 +124,10 @@
   $('lg').addEventListener('click', function () { auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (x) { $('lm').textContent = 'Sign-in failed (' + (x.code || 'error') + ').'; }); });
 
   auth.onAuthStateChanged(function (u) {
-    $('dash').hidden = true; $('refresh').hidden = true; $('out').hidden = !u; $('login').hidden = !!u; $('who').textContent = '';
+    $('dash').hidden = true; $('claim').hidden = true; $('refresh').hidden = true; $('out').hidden = !u; $('login').hidden = !!u; $('who').textContent = '';
     if (!u) return;
     u.getIdTokenResult().then(function (r) {
-      if (!(r.claims && r.claims.admin === true)) { $('msg').textContent = 'This account is not an admin. Run backend/scripts/set-admin.js for it, then sign in again.'; return; }
+      if (!(r.claims && r.claims.admin === true)) { $('claim').hidden = false; return; }
       $('dash').hidden = false; $('refresh').hidden = false; loadAll(false);
     });
   });

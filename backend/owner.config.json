@@ -1,0 +1,4 @@
+{
+  "_note": "Owner emails (private repo). A VERIFIED sign-in with one of these can make itself admin once (Admin page → 'Make me admin'). More can be added in Netlify env OWNER_EMAILS.",
+  "ownerEmails": ["hetv0051@gmail.com"]
+}

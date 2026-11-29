@@ -19,6 +19,9 @@ input,select{padding:7px 10px;border:1px solid var(--border);border-radius:8px;b
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.muted{color:var(--muted)}.err{color:var(--bad);font-weight:600}
 #login{max-width:380px;margin:60px auto}#login input{width:100%;margin:6px 0}#login button{width:100%;margin-top:8px}
 [hidden]{display:none!important}
+h3{font-size:14px;margin:16px 0 6px}textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
+.new{background:rgba(14,159,110,.08);border:1px solid var(--good);border-radius:10px;padding:10px;margin-top:10px}code{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:5px}
+#claim{max-width:480px;margin:40px auto}
 </style></head>
 <body>
 <header><img src="/icons/icon-192.png" alt=""><b>JEEForge admin</b><span class="sp"></span><span id="who" class="muted"></span><button id="refresh" class="ghost" hidden>Refresh</button><button id="out" class="ghost" hidden>Sign out</button></header>
@@ -29,6 +32,11 @@ input,select{padding:7px 10px;border:1px solid var(--border);border-radius:8px;b
     <button id="lg" class="ghost" type="button">Sign in with Google</button>
     <p id="lm" class="err"></p>
   </section>
+  <section id="claim" class="card" hidden>
+    <h2>Not an admin yet</h2>
+    <p>If this is the owner's email, tap below once. The server checks the email is on the owner list and verified.</p>
+    <button id="claimb" type="button">Make me admin</button> <p id="cm" class="err"></p>
+  </section>
   <section id="dash" hidden>
     <div class="tiles" id="tiles"></div>
     <div class="grid2">
@@ -38,6 +46,19 @@ input,select{padding:7px 10px;border:1px solid var(--border);border-radius:8px;b
       <div class="card"><h2>AI doubts per day (14 days)</h2><div id="ai"></div></div>
       <div class="card"><h2>Weakest chapters (all students)</h2><div id="weak"></div></div>
       <div class="card"><h2>Reminders</h2><div id="rem"></div></div>
+    </div>
+    <div class="card" id="testers-card"><h2>Testers</h2>
+      <p class="muted" id="tsx"></p>
+      <h3>Make tester accounts (no email needed)</h3>
+      <p class="muted">One name per line. Each gets a username + password and Pro for 30 days (renews while they test). Passwords are shown <b>only once</b> — copy them now.</p>
+      <textarea id="tnames" rows="5" placeholder="Riya Shah&#10;Aman&#10;Kavya"></textarea>
+      <div class="row" style="margin-top:8px"><button id="tmake" type="button">Create accounts</button><span id="tmm" class="muted"></span></div>
+      <div id="tnew"></div>
+      <h3>Testers (accounts made here and tester emails that signed in)</h3>
+      <div id="tactive"></div>
+      <h3>Tester emails (people who sign in with their own Gmail)</h3>
+      <form id="tef" class="row"><input id="tee" type="email" placeholder="name@gmail.com" required><button type="submit">Add email</button></form>
+      <div id="temails" style="margin-top:8px"></div>
     </div>
     <div class="card"><h2>Question reports</h2><div class="row" style="margin-bottom:8px"><select id="rs"><option value="open">Open</option><option value="fixed">Fixed</option><option value="rejected">Rejected</option><option value="all">All</option></select></div><div id="reports"></div></div>
     <div class="card"><h2>Students</h2><form id="sf" class="row"><input id="sq" placeholder="Search name, email or uid" minlength="2" required><button type="submit">Search</button></form><div id="users" style="margin-top:10px"></div></div>
