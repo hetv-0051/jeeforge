@@ -1527,3 +1527,17 @@ body.dark .streak-card{--streakText:var(--text2);}
 .jf-vec::before{content:'';position:absolute;right:0;top:-.24em;width:.26em;height:.26em;border-top:.09em solid currentColor;border-right:.09em solid currentColor;transform:rotate(45deg) scale(.7);transform-origin:center;}
 .jf-perp{display:inline-block;transform:rotate(180deg);}
 sub{font-size:.7em;line-height:0;}
+
+/* v8.1 formulas as written on paper (jfMath in jf-ui.js) */
+.formula-expr{font-family:'Cambria Math','STIX Two Math','Times New Roman','Noto Serif',Georgia,serif;font-size:18px;line-height:1.5;padding:10px 14px;}
+.jf-mline{padding:3px 0;white-space:normal;}
+.jf-mline+.jf-mline{border-top:1px dashed var(--accentMid);margin-top:4px;padding-top:7px;}
+.jf-frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.15;}
+.jf-frac>.jf-num{padding:0 3px 1px;border-bottom:1.5px solid currentColor;}
+.jf-frac>.jf-den{padding:1px 3px 0;}
+.jf-frac .jf-frac{font-size:.85em;}
+.formula-explain .jf-frac,.important-topic .jf-frac,.formula-var .jf-frac{font-size:.88em;}
+.jf-sqrt{white-space:nowrap;}
+.jf-rad{border-top:1.5px solid currentColor;padding:0 2px;margin-left:1px;}
+sup{font-size:.7em;line-height:0;vertical-align:super;}
+.jf-mathbox{font-family:'Cambria Math','STIX Two Math','Times New Roman','Noto Serif',Georgia,serif;}

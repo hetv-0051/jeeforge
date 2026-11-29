@@ -39,7 +39,7 @@ function createApp(deps) {
     db, auth, rzp, config, now = () => Date.now(), log = console,
     env: {
       ALLOWED_ORIGINS = '', RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
-      GROQ_API_KEY, AI_MODEL = 'llama-3.3-70b-versatile', AI_VISION_MODEL = '', PUBLIC_SITE_URL = '',
+      GROQ_API_KEY, AI_MODEL = 'openai/gpt-oss-120b', AI_VISION_MODEL = '', PUBLIC_SITE_URL = '',
       PLAY_SERVICE_ACCOUNT_JSON = '', PLAY_RTDN_TOKEN = ''
     } = {},
     env: rawEnv = {},
@@ -357,7 +357,7 @@ function createApp(deps) {
     const r = await fetchImpl('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${GROQ_API_KEY}` },
-      body: JSON.stringify({ model: AI_MODEL, messages, max_tokens: 800, temperature: 0.3 })
+      body: JSON.stringify({ model: AI_MODEL, messages, max_tokens: 1500, temperature: 0.3 })
     });
     if (!r.ok) { await usage.aiRefund(req.user.uid); throw new HttpError(502, 'AI provider error'); }
     const j = await r.json();

@@ -4,7 +4,7 @@
    when its final answer matches the official key, then cached at pyqSolutions/{qid} so every later student gets it
    from the database (no AI call, no quota). Supported: single-answer MCQs and numerical answers. */
 const ID = /^[A-Za-z0-9_]{1,48}$/;
-const VISION_DEFAULT = 'meta-llama/llama-4-scout-17b-16e-instruct';
+const VISION_DEFAULT = 'qwen/qwen3.8-27b';   // Groq retired llama-4-scout / llama-3.3 for this key (checked 2026-11-29)
 
 /* Stored keys: MCQ answers are 0-based option indexes (0 = A … 3 = D); numericals are a number (± q.tolerance),
    {min, max} or {any: [[lo, hi], …]}. Returned as option number 1–4, or a list of accepted ranges. */
@@ -102,7 +102,7 @@ function createPyqSol({ db, now, fetchImpl, siteUrl, apiKey, model }) {
       body: JSON.stringify({
         model: model || VISION_DEFAULT, max_tokens: 1400, temperature: 0.2,
         messages: [
-          { role: 'system', content: 'You are an expert JEE and NEET teacher. Write a clear, correct step-by-step solution in your own words, using short steps and simple language. Use plain text and simple math notation. Do not copy text from coaching material.' },
+          { role: 'system', content: 'You are an expert JEE and NEET teacher. Write a clear, correct step-by-step solution in your own words, using short steps and simple language. Use plain text and simple math notation: no LaTeX, no $ signs; write x², √(x+1), (a+b)/(c+d), θ, π, ≤. Do not copy text from coaching material.' },
           { role: 'user', content: parts }
         ]
       })

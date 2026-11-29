@@ -6018,15 +6018,15 @@ function renderNotes(){
       <div class="formula-card-body" id="fc_${cardKey}" style="display:${isOpen?'block':'none'};">
         ${(topic.importantTopics||[]).length>0?`
           <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">📌 Important Topics</div>
-          ${topic.importantTopics.map(t=>`<div class="important-topic">${t}</div>`).join('')}
+          ${topic.importantTopics.map(t=>`<div class="important-topic">${jfMath(t,true)}</div>`).join('')}
           <div style="height:10px;"></div>
         `:''}
         ${(topic.formulas||[]).map(f=>`
           <div class="formula-block">
             <div class="formula-heading">⚡ ${f.name}</div>
-            <div class="formula-expr">${f.expr}</div>
-            <div class="formula-explain">${f.explain}</div>
-            ${f.vars&&f.vars.length>0?`<div class="formula-vars">${f.vars.map(v=>`<span class="formula-var">${v}</span>`).join('')}</div>`:''}
+            <div class="formula-expr">${jfMath(f.expr)}</div>
+            <div class="formula-explain">${jfMath(f.explain,true)}</div>
+            ${f.vars&&f.vars.length>0?`<div class="formula-vars">${f.vars.map(v=>`<span class="formula-var">${jfMath(v,true)}</span>`).join('')}</div>`:''}
           </div>
         `).join('')}
         ${(topic.reactions||[]).map(r=>`
@@ -8089,7 +8089,7 @@ function _fcRenderCard() {
         text-transform:uppercase;margin-bottom:10px;">${card.chapter}</div>
       ${card.isKey ? `<div style="font-size:11px;font-weight:700;color:var(--accent);
         margin-bottom:8px;letter-spacing:0.5px;">⭐ KEY FORMULA</div>` : ''}
-      <div class="fc-formula">${card.formula}</div>
+      <div class="fc-formula jf-mathbox">${jfMath(card.formula)}</div>
       <div class="fc-context">${card.context || 'Tap "Got it" if you can recall this, or "Review Again" to see it later.'}</div>
     `;
     display.style.borderColor = card.isKey ? 'var(--accent)' : 'var(--border)';

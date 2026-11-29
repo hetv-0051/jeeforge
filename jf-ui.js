@@ -471,8 +471,8 @@ function jfFcRender(card) {
   display.innerHTML = '<div class="jfx-flip-in" id="jfx-flip-in">' +
     '<div class="jfx-face jfx-front" style="--fc:' + col + '"><div class="jfx-face-k">' + jfEsc(card.chapter) + (card.section ? ' · ' + jfEsc(card.section) : '') + '</div>' +
       (card.isKey ? '<div class="jfx-face-key">⭐ Key formula</div>' : '') +
-      '<div class="jfx-face-q">' + jfEsc(pa.prompt) + '</div><div class="jfx-face-hint">Tap to flip ↻</div></div>' +
-    '<div class="jfx-face jfx-back" style="--fc:' + col + '"><div class="jfx-face-k">' + jfEsc(card.chapter) + '</div><div class="jfx-face-a">' + jfEsc(pa.answer) + '</div>' +
+      '<div class="jfx-face-q">' + jfMath(pa.prompt, true) + '</div><div class="jfx-face-hint">Tap to flip ↻</div></div>' +
+    '<div class="jfx-face jfx-back" style="--fc:' + col + '"><div class="jfx-face-k">' + jfEsc(card.chapter) + '</div><div class="jfx-face-a jf-mathbox">' + jfMath(pa.answer) + '</div>' +
       '<div class="jfx-face-hint">Knew it? Swipe right or tap “Got it”.</div></div></div>';
   display.onclick = () => jfFcFlip();
   display.onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); jfFcFlip(); } else if (e.key === 'ArrowRight') fcGotIt(); else if (e.key === 'ArrowLeft') fcSkip(); };
@@ -708,3 +708,90 @@ function jfMixCardHTML() {
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
+
+/* ── v8.1 formulas as written on paper: stacked fractions, real powers/subscripts, √ with a bar, one formula per line.
+   jfMath(text, prose): text is our own notes data; output is escaped HTML. prose=true is careful with "/" in words
+   (and/or, H₂/Pt, o/p stay as they are). ── */
+const JF_SUBS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', 'ₐ': 'a', 'ₑ': 'e', 'ₒ': 'o', 'ₓ': 'x', 'ₙ': 'n', 'ᵣ': 'r', 'ᵢ': 'i', 'ⱼ': 'j', 'ₘ': 'm', 'ₚ': 'p', 'ₛ': 's', 'ₜ': 't', 'ₖ': 'k', 'ₗ': 'l', 'ₕ': 'h', 'ᵧ': 'y', '₊': '+', '₋': '−' };
+function jfMathCore(s, prose) {
+  const esc = (c) => (c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '&' ? '&amp;' : c === '"' ? '&quot;' : c);
+  const OPEN = { '(': ')', '[': ']', '{': '}' };
+  // 1. parse into chars and bracket groups
+  function parse(i, close) {
+    const out = [];
+    while (i < s.length) {
+      const c = s[i];
+      if (close && c === close) return [out, i + 1];
+      if (OPEN[c]) { const [kids, j] = parse(i + 1, OPEN[c]); if (j === -1) { out.push({ c }); i++; continue; } out.push({ g: c, kids, close: OPEN[c] }); i = j; continue; }
+      out.push({ c }); i++;
+    }
+    return close ? [out, -1] : [out, i];
+  }
+  const SEP = /[\s=+\-−,;|<>≤≥→⇒⇌±∓:≈~≠∝]/;
+  const plain = (nodes) => nodes.map((n) => (n.c != null ? n.c : n.g + plain(n.kids) + n.close)).join('');
+  const word = /^[A-Za-z]+$/;
+  // 2. render one level
+  function render(nodes, noFrac) {
+    const it = [];   // items: {h: html, sep: bool, sp: bool, grp: inner html or null, txt}
+    const push = (h, extra) => it.push(Object.assign({ h, sep: false, sp: false, grp: null }, extra || {}));
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n.g) { render.single = false; const inner = render(n.kids, noFrac); if (n.g === '(' && render.single && !noFrac) { push(inner, { fr: true }); continue; } push(esc(n.g) + inner + esc(n.close), { grp: n.g === '(' ? inner : null, txt: plain([n]) }); continue; }
+      const c = n.c;
+      if ((c === '^' || c === '_') && i + 1 < nodes.length) {
+        const nx = nodes[i + 1]; let h = '', j = i + 1;
+        if (nx.g) { h = render(nx.kids, true); j = i + 2; }
+        else if (c === '^') { while (j < nodes.length && nodes[j].c != null && /[A-Za-z0-9+\-−∫]/.test(nodes[j].c) && !(j > i + 1 && /[+\-−]/.test(nodes[j].c))) h += esc(nodes[j++].c); }
+        else { let w = ''; while (j < nodes.length && nodes[j].c != null && /[A-Za-z0-9]/.test(nodes[j].c)) w += nodes[j++].c; if (w.length > 1 && nodes[j] && nodes[j].c === '_') { j -= w.length - 1; w = w[0]; } h = esc(w); }
+        if (h && it.length) { it[it.length - 1].h += c === '^' ? '<sup>' + h + '</sup>' : '<sub>' + h + '</sub>'; it[it.length - 1].grp = null; i = j - 1; continue; }
+      }
+      if (JF_SUBS[c]) { let h = ''; let j = i; while (j < nodes.length && JF_SUBS[nodes[j].c]) h += JF_SUBS[nodes[j++].c]; if (it.length && !it[it.length - 1].sp) { it[it.length - 1].h += '<sub>' + esc(h) + '</sub>'; i = j - 1; continue; } }
+      if (c === '⃗' && it.length) { const last = it[it.length - 1]; const m = /^(.*?)((?:&[a-z]+;|.))$/s.exec(last.h); last.h = m ? m[1] + '<span class="jf-vec">' + m[2] + '</span>' : last.h; continue; }
+      if (c === '√' && i + 1 < nodes.length && (nodes[i + 1].g || /[A-Za-z0-9]/.test(nodes[i + 1].c || ''))) {
+        let inner, j = i + 1;
+        if (nodes[j].g) { inner = render(nodes[j].kids, noFrac); j++; } else { let w = ''; while (j < nodes.length && /[A-Za-z0-9.]/.test(nodes[j].c || '')) w += nodes[j++].c; inner = esc(w); }
+        push('<span class="jf-sqrt">√<span class="jf-rad">' + inner + '</span></span>'); i = j - 1; continue;
+      }
+      if (c === '⊥') { push('<span class="jf-perp">T</span>'); continue; }
+      if (!prose && c === '*') { push(' × ', { sep: false }); continue; }
+      push(esc(c), { sep: SEP.test(c), sp: /\s/.test(c), ch: c });
+    }
+    if (noFrac) return it.map((x) => x.h).join('');
+    // 3. fractions: a/b → stacked
+    const relation = (k) => { // prose: only inside a formula-looking stretch (has = or ≥ etc. between ; , separators)
+      let a = k, b = k; while (a > 0 && !/[;,:]/.test(it[a - 1].ch || '')) a--; while (b < it.length - 1 && !/[;,]/.test(it[b + 1].ch || '')) b++;
+      for (let x = a; x <= b; x++) if (/[=≥≤<>≈∝]/.test(it[x].ch || '')) return true; return false; };
+    for (let k = 1; k < it.length - 1; k++) {
+      if (it[k].ch !== '/') continue;
+      const spaced = it[k - 1].sp && it[k + 1].sp;
+      const stop = (x) => x.ch === '/' || (spaced ? x.sep && !x.sp : x.sep);
+      let a = k - 1; if (spaced) while (a >= 0 && it[a].sp) a--; let a0 = a; while (a0 >= 0 && !stop(it[a0])) a0--; a0++;
+      let b = k + 1; if (spaced) while (b < it.length && it[b].sp) b++; let b1 = b; while (b1 < it.length && !stop(it[b1])) b1++;
+      if (a0 > a || b >= b1) continue;
+      const N = it.slice(a0, a + 1), D = it.slice(b, b1);
+      if (spaced) { while (a0 < a && it[a0].sp) a0++; while (b1 > b && it[b1 - 1].sp) b1--; }
+      const N2 = it.slice(a0, a + 1), D2 = it.slice(b, b1); N.length = 0; D.length = 0; N.push(...N2); D.push(...D2);
+      if (prose) {
+        const nt = N.map((x) => x.txt || x.ch || '').join(''), dt = D.map((x) => x.txt || x.ch || '').join('');
+        if (!relation(k)) continue;
+        if (word.test(nt) && word.test(dt) && (nt.length > 2 || dt.length > 2)) continue;
+      }
+      { const U = /^(m|s|kg|g|J|mol|L|K|N|W|C|V|A|h|min|cm|km|Pa|atm|bar|eV|kJ|cal|Hz|mL|dm|T)[²³⁻¹]*$/;
+        const tx = (L) => L.map((x) => (x.txt || x.ch || x.h.replace(/<[^>]+>/g, ''))).join('').replace(/[²³⁻¹]/g, '');
+        if (U.test(tx(N)) && U.test(tx(D))) continue; }
+      const body = (L) => (L.length === 1 && L[0].grp != null ? L[0].grp : L.map((x) => x.h).join(''));
+      const fr = { fr: true, h: '<span class="jf-frac"><span class="jf-num">' + body(N) + '</span><span class="jf-den">' + body(D) + '</span></span>', sep: false, sp: false, grp: null };
+      it.splice(a0, b1 - a0, fr); k = a0;
+    }
+    render.single = it.length === 1 && !!it[0].fr;
+    return it.map((x) => x.h).join('');
+  }
+  return render(parse(0, null)[0]);
+}
+function jfMath(src, prose) {
+  const s = String(src == null ? '' : src);
+  if (prose) return jfMathCore(s, true);
+  // formula box: one formula per line ("; " and " | " start a new line)
+  return s.split(/\s*;\s+|\s+\|\s+/).filter(Boolean).map((part) =>
+    '<div class="jf-mline">' + jfMathCore(part.replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠').replace(/->/g, '→').replace(/(^|[\s=(\[,])-(?=[\s\dA-Za-z(√])/g, '$1−'), false) + '</div>').join('');
+}
