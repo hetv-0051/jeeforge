@@ -17,14 +17,19 @@ class Auth {
     return { uid: m[1], email: m[2] || undefined, email_verified: m[3] === '1' };
   }
   async deleteUser() {}
+  constructor() { this.users = {}; this.claims = {}; this.byEmail = {}; this.n = 0; }
+  async createUser(u) { if (this.byEmail[u.email]) throw Object.assign(new Error('exists'), { code: 'auth/email-already-exists' }); const uid = 'made' + (++this.n); this.users[uid] = { ...u, uid }; this.byEmail[u.email] = uid; return this.users[uid]; }
+  async updateUser(uid, u) { Object.assign(this.users[uid], u); return this.users[uid]; }
+  async getUser(uid) { return { uid, customClaims: this.claims[uid] || null }; }
+  async setCustomUserClaims(uid, c) { this.claims[uid] = c; }
 }
-async function server(env, db = new FakeDb()) {
+async function server(env, db = new FakeDb(), auth = new Auth()) {
   let t = T;
-  const app = createApp({ db, auth: new Auth(), rzp: new FakeRazorpay(), config, env: { TESTER_EMAILS: 'tester1@gmail.com, Tester2@Gmail.com', TESTER_EMAILS_ONLY_ENV: '1', PLAY_SANDBOX: 'on', ...env }, now: () => t, log: quiet, fetchImpl: async () => { throw new Error('Google must not be called for sandbox tokens'); } });
+  const app = createApp({ db, auth, rzp: new FakeRazorpay(), config, env: { TESTER_EMAILS: 'tester1@gmail.com, Tester2@Gmail.com', TESTER_EMAILS_ONLY_ENV: '1', OWNER_EMAILS_ONLY_ENV: '1', PLAY_SANDBOX: 'on', ...env }, now: () => t, log: quiet, fetchImpl: async () => { throw new Error('Google must not be called for sandbox tokens'); } });
   const srv = app.listen(0); const base = 'http://127.0.0.1:' + srv.address().port;
   const post = (p, tok, b) => fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok, 'X-Forwarded-For': '10.0.' + (tok.length % 250) + '.' + (p.length % 250) }, body: JSON.stringify(b || {}) });
   const get = (p, tok) => fetch(base + p, { headers: { Authorization: 'Bearer ' + tok } });
-  return { db, post, get, close: () => srv.close(), setT: (x) => { t = x; } };
+  return { db, auth, post, get, close: () => srv.close(), setT: (x) => { t = x; } };
 }
 const sbx = (n) => 'sandbox_' + String(n).padStart(24, 'x');
 
@@ -109,4 +114,46 @@ test('tester emails from backend/testers.config.json count too (no password stor
   assert.ok(Array.isArray(cfg.emails) && cfg.emails.length >= 1 && !JSON.stringify(cfg).match(/pass(word)?"?\s*:/i));
   const s = await server({ TESTER_EMAILS: '', TESTER_EMAILS_ONLY_ENV: '' });
   try { assert.equal((await (await s.post('/test/pro', 'tok_cf|' + cfg.emails[0] + '|1')).json()).tester, true); } finally { s.close(); }
+});
+
+test('tester accounts from names (no email): username + password once, verified, Pro, admin only, password reset', async () => {
+  const s = await server({ TESTER_EMAILS: '', TESTER_EMAILS_ONLY_ENV: '1' });
+  try {
+    assert.equal((await s.post('/admin/testers/accounts', 'tok_u1|a@x.in|1', { names: ['Riya'] })).status, 403, 'admins only');
+    assert.equal((await s.post('/admin/testers/accounts', 'tok_boss', { names: [] })).status, 400);
+    const r = await (await s.post('/admin/testers/accounts', 'tok_boss', { names: ['Riya Shah', 'Aman', '  '] })).json();
+    assert.equal(r.accounts.length, 2);
+    const a = r.accounts[0];
+    assert.match(a.username, /^riyashah_[2-9]{3}$/); assert.match(a.password, /^[a-z]{6}[2-9]{4}$/);
+    const fb = s.auth.users[a.uid]; assert.equal(fb.email, a.username + '@users.jeeforge.app'); assert.equal(fb.emailVerified, true); assert.equal(fb.displayName, 'Riya Shah');
+    const plan = s.db._get(['users', a.uid, 'plan']); assert.equal(plan.plan, 'pro'); assert.equal(plan.term, 'tester');
+    assert.ok(!JSON.stringify(s.db._get([])).includes(a.password), 'password never stored in the database');
+    // the account renews like any tester at sign-in, without being on an email list
+    s.setT(T + 25 * DAY);
+    assert.deepEqual(await (await s.post('/test/pro', 'tok_' + a.uid + '|' + fb.email + '|1')).json(), { tester: true, granted: true, plan: 'pro' });
+    const l = await (await s.get('/admin/testers', 'tok_boss')).json();
+    assert.ok(l.active.some((x) => x.account && x.username === a.username && x.name === 'Riya Shah'));
+    const pw = await (await s.post('/admin/testers/password', 'tok_boss', { uid: a.uid })).json();
+    assert.equal(pw.username, a.username); assert.notEqual(pw.password, a.password); assert.equal(s.auth.users[a.uid].password, pw.password);
+    assert.equal((await s.post('/admin/testers/password', 'tok_boss', { uid: 'someone' })).status, 404, 'only accounts made here');
+    assert.ok(Object.values(s.db._get(['adminLog'])).some((x) => x.action === 'tester.account'));
+  } finally { s.close(); }
+});
+
+test('first admin: verified owner email in OWNER_EMAILS gets the admin claim; others refused', async () => {
+  const s = await server({ OWNER_EMAILS: 'Owner@Gmail.com' });
+  try {
+    assert.equal((await s.post('/admin/claim-owner', 'tok_o1|owner@gmail.com|0')).status, 403, 'unverified');
+    assert.equal((await s.post('/admin/claim-owner', 'tok_x1|other@gmail.com|1')).status, 403, 'not the owner');
+    assert.deepEqual(await (await s.post('/admin/claim-owner', 'tok_o1|owner@gmail.com|1')).json(), { ok: true, signInAgain: true });
+    assert.equal(s.auth.claims.o1.admin, true);
+  } finally { s.close(); }
+  const off = await server({});
+  try { assert.equal((await off.post('/admin/claim-owner', 'tok_o1|owner@gmail.com|1')).status, 403, 'no OWNER_EMAILS → nobody'); } finally { off.close(); }
+});
+
+test('owner.config.json: the owner email can claim admin', async () => {
+  const em = require('../owner.config.json').ownerEmails[0];
+  const s = await server({ OWNER_EMAILS_ONLY_ENV: '' });
+  try { assert.equal((await s.post('/admin/claim-owner', 'tok_ow|' + em + '|1')).status, 200); assert.equal(s.auth.claims.ow.admin, true); } finally { s.close(); }
 });
