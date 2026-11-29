@@ -297,10 +297,12 @@ select:focus{outline:none;}
 .subj-card{border-radius:var(--radius);padding:16px;border-top:3px solid;position:relative;overflow:hidden;}
 
 /* BOTTOM NAV */
+/* Always at the foot of the screen (v8.0): the wrap is fixed to the viewport; tab panes keep 96px padding for it. */
+.bottom-nav-wrap{position:fixed;left:0;right:0;bottom:0;z-index:100;max-width:480px;margin:0 auto;}
 .bottom-nav{
   background:var(--navBg);border-top:1px solid var(--navBdr);
   display:flex;padding:10px 0;padding-bottom:max(18px,env(safe-area-inset-bottom));
-  position:sticky;bottom:0;z-index:100;
+  position:relative;
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
 }
 .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:4px 0;color:var(--text3);}
@@ -1383,3 +1385,104 @@ body.dark .start-btn{box-shadow:var(--shadow);}
 .btn-primary:active,.jfx-tile:active,.jfx-card:active,.jfx-chip:active,.jfx-daily:active,.jfx-btn2:active{transform:scale(.97)}
 .jf-burst{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:10050;animation:jfBurst .9s cubic-bezier(.2,.8,.2,1) forwards}
 @media (prefers-reduced-motion:reduce){.jf-anim,.splash-logo,.auth-logo,.jf-xp-card .jf-xp-lvl::after,.jf-burst{animation:none!important}.jf-xp-card .jf-xp-fill{transition:none}}
+/* v7.9 pricing: Parent add-on card under the plan cards */
+.jfx-addon{margin-top:14px;}
+.jfx-compare .no{font-size:11px;}
+/* v7.9 Practice tab: search, three big choices, "More"; "Take a test" and "Do these 3 next" rows */
+.jfx-search{margin:14px 0 4px;}
+.jfx-search input{width:100%;min-height:46px;padding:12px 14px;border-radius:var(--radius2);border:1.5px solid var(--inputBdr);background:var(--inputBg);color:var(--text);font-size:15px;font-family:inherit;}
+.jfx-search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,126,255,.15);}
+#jfx-search-res .jfx-chlist{margin-top:8px;}
+.jfx-big3{display:flex;flex-direction:column;gap:10px;}
+.jfx-big,.jfx-next{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;border-radius:var(--radius);border:1.5px solid var(--border);background:var(--card);color:var(--text);text-align:left;cursor:pointer;font-family:inherit;box-shadow:var(--shadow1,0 2px 10px rgba(0,0,0,.05));}
+.jfx-big:hover,.jfx-next:hover{border-color:var(--accent);}
+.jfx-big-ico{font-size:26px;width:46px;height:46px;border-radius:14px;background:var(--accentLight);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.jfx-big-t,.jfx-next-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.jfx-big-t b{font-size:16px;font-weight:900;}
+.jfx-big-t span,.jfx-next-t span{font-size:12px;color:var(--text3);}
+.jfx-next-t b{font-size:14px;font-weight:800;}
+.jfx-next-go{font-size:22px;color:var(--text3);}
+.jfx-next-i{font-size:22px;flex-shrink:0;}
+.jfx-next-n{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.jfx-next3{display:flex;flex-direction:column;gap:8px;margin-bottom:6px;}
+.jfx-more{margin-top:14px;}
+.jfx-more>summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:800;color:var(--accent);cursor:pointer;}
+.jfx-more .jfx-tiles{margin-top:6px;}
+.jfx-more>summary{list-style:none;}
+.jfx-more>summary::-webkit-details-marker{display:none;}
+.jfx-more>summary::before{content:'▸';margin-right:8px;font-size:12px;}
+.jfx-more[open]>summary::before{content:'▾';}
+/* v8.1 chapter → topics list (Practice → Practise a chapter) */
+.jfx-topics{flex-basis:100%;margin-top:6px;}
+.jfx-topics>summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--accent);padding:4px 0;list-style:none;}
+.jfx-topics>summary::-webkit-details-marker{display:none;}
+.jfx-topics>summary::before{content:'▸ ';}
+.jfx-topics[open]>summary::before{content:'▾ ';}
+.jfx-topic-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-top:5px;font-size:13px;color:var(--text);cursor:pointer;min-height:40px;}
+.jfx-topic-row b{font-size:12px;color:var(--text3);font-weight:700;}
+.jfx-ch{flex-wrap:wrap;}
+
+/* ── v8.1 SIGN-IN PAGES ── */
+.auth-page{animation:jfAuthIn .22s ease;}
+@keyframes jfAuthIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.auth-page-head{display:flex;align-items:center;gap:8px;margin:0 0 16px;}
+.auth-page-title{font-size:19px;font-weight:900;color:var(--text);letter-spacing:-.3px;margin:0;}
+.auth-back-ico{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:18px;font-weight:800;cursor:pointer;flex-shrink:0;}
+.auth-alt-btn{display:block;width:100%;min-height:50px;margin-top:10px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;}
+.auth-alt-btn:hover{border-color:var(--accent);}
+.auth-alt-ghost{background:transparent;color:var(--accent);border-color:transparent;}
+.auth-link{background:none;border:none;padding:6px 2px;min-height:36px;color:var(--accent);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;}
+.auth-link-right{display:block;margin:2px 0 4px auto;}
+.auth-switch{font-size:13px;color:var(--text3);text-align:center;margin:14px 0 0;}
+.auth-hint{font-size:11.5px;color:var(--text3);line-height:1.45;margin:-4px 0 10px;}
+.auth-back{display:block;margin:14px auto 0;background:none;border:none;color:var(--text3);font-size:13px;font-weight:700;cursor:pointer;min-height:40px;font-family:inherit;}
+.auth-msg{display:none;margin-top:12px;border-radius:12px;padding:11px 14px;font-size:13.5px;font-weight:700;line-height:1.45;text-align:left;}
+.auth-msg.is-err{display:block;background:var(--dangerBg);border:1px solid var(--dangerBdr);color:var(--danger);animation:wrongShake .35s ease;}
+.auth-msg.is-ok{display:block;background:var(--successBg);border:1px solid var(--successBdr);color:var(--success);}
+.auth-inp.auth-inp-bad{border-color:var(--danger) !important;box-shadow:0 0 0 3px rgba(220,38,38,.12);}
+.auth-g-state{text-align:center;padding:6px 0 4px;}
+.auth-g-spin{width:46px;height:46px;margin:4px auto 14px;border-radius:50%;border:4px solid rgba(66,133,244,.18);border-top-color:#4285F4;animation:spin .8s linear infinite;}
+.auth-g-icon{width:46px;height:46px;margin:4px auto 14px;border-radius:50%;background:var(--dangerBg);color:var(--danger);font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.auth-g-text{font-size:13.5px;color:var(--text2);line-height:1.55;margin:8px 0 0;text-align:center;}
+.auth-btn.is-busy{opacity:.7;pointer-events:none;}
+
+/* moving background (same feel as the streak card wave) */
+.auth-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
+.auth-blob{position:absolute;border-radius:50%;will-change:transform;}
+.auth-blob-1{width:340px;height:340px;top:-90px;left:-110px;background:radial-gradient(circle,rgba(79,126,255,.30) 0%,rgba(79,126,255,0) 70%);animation:jfBlob1 16s ease-in-out infinite alternate;}
+.auth-blob-2{width:300px;height:300px;bottom:8%;right:-120px;background:radial-gradient(circle,rgba(124,58,237,.24) 0%,rgba(124,58,237,0) 70%);animation:jfBlob2 19s ease-in-out infinite alternate;}
+.auth-blob-3{width:220px;height:220px;top:38%;left:55%;background:radial-gradient(circle,rgba(16,185,129,.12) 0%,rgba(16,185,129,0) 70%);animation:jfBlob3 23s ease-in-out infinite alternate;}
+@keyframes jfBlob1{to{transform:translate(90px,120px) scale(1.18);}}
+@keyframes jfBlob2{to{transform:translate(-110px,-80px) scale(1.12);}}
+@keyframes jfBlob3{to{transform:translate(-160px,90px) scale(.85);}}
+.auth-wave{position:absolute;left:0;bottom:0;width:200%;height:170px;will-change:transform;}
+.auth-wave-1{fill:rgba(79,126,255,.16);animation:jfWave 9s linear infinite;}
+.auth-wave-2{fill:rgba(124,58,237,.12);height:220px;animation:jfWave 14s linear infinite reverse;}
+@keyframes jfWave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+body.dark .auth-wave-1{fill:rgba(120,160,255,.10);}
+body.dark .auth-wave-2{fill:rgba(167,139,250,.08);}
+#auth-screen::before{z-index:0;}
+@media (prefers-reduced-motion:reduce){.auth-blob,.auth-wave,.auth-page,.auth-msg.is-err{animation:none !important;}}
+
+/* ── v8.1 STREAK CARD: moving background (same motion as the sign-in screen) ── */
+.streak-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;border-radius:inherit;}
+.streak-card > :not(.streak-bg){position:relative;z-index:1;}
+.streak-card::before,.streak-card::after{z-index:0;}
+.streak-card::before{animation:jfSbFloat1 9s ease-in-out infinite alternate;}
+.streak-card::after{animation:jfSbFloat2 11s ease-in-out infinite alternate;}
+@keyframes jfSbFloat1{to{transform:translate(-40px,26px) scale(1.15);}}
+@keyframes jfSbFloat2{to{transform:translate(60px,-14px) scale(1.25);}}
+.sb-blob{position:absolute;border-radius:50%;will-change:transform;}
+.sb-1{width:180px;height:180px;top:-60px;left:-50px;background:radial-gradient(circle,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 70%);animation:jfSbBlob1 12s ease-in-out infinite alternate;}
+.sb-2{width:160px;height:160px;bottom:-70px;right:10%;background:radial-gradient(circle,rgba(255,214,102,.22) 0%,rgba(255,214,102,0) 70%);animation:jfSbBlob2 15s ease-in-out infinite alternate;}
+@keyframes jfSbBlob1{to{transform:translate(140px,30px) scale(1.2);}}
+@keyframes jfSbBlob2{to{transform:translate(-160px,-20px) scale(.9);}}
+.sb-wave{position:absolute;left:0;bottom:0;width:200%;height:46px;will-change:transform;}
+.sb-w1{fill:rgba(255,255,255,.16);animation:jfWave 7s linear infinite;}
+.sb-w2{fill:rgba(255,255,255,.10);height:58px;animation:jfWave 11s linear infinite reverse;}
+body.dark .sb-w1{fill:rgba(120,160,255,.14);}
+body.dark .sb-w2{fill:rgba(167,139,250,.10);}
+body.dark .sb-1{background:radial-gradient(circle,rgba(120,160,255,.18) 0%,rgba(120,160,255,0) 70%);}
+@media (prefers-reduced-motion:reduce){.sb-blob,.sb-wave,.streak-card::before,.streak-card::after{animation:none !important;}}
+.streak-card{--streakText:rgba(255,255,255,.88);}
+body.dark .streak-card{--streakText:var(--text2);}

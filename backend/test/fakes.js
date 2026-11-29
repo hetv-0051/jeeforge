@@ -50,6 +50,7 @@ class FakeAuth {
   constructor() { this.deleted = []; }
   async verifyIdToken(t) { if (!t.startsWith('tok_')) throw new Error('bad'); return { uid: t.slice(4) }; }
   async deleteUser(uid) { this.deleted.push(uid); }
+  async createCustomToken(uid) { return 'custom_' + uid; }
 }
 
 /** A valid student-details form body (what the client sends). */

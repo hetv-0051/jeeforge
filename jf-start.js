@@ -16,14 +16,8 @@
   const $ = (id) => document.getElementById(id);
 
   /* ── 1. Sign-in: email / username behind one link ── */
-  window.jfAuthMore = function () {
-    const box = $('auth-more'), btn = $('auth-more-btn');
-    if (!box) return;
-    const open = box.style.display === 'none';
-    box.style.display = open ? 'block' : 'none';
-    if (btn) { btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Hide email and username sign-in' : 'Use email or username instead'; }
-    if (open) { const f = $('si-username'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }
-  };
+  // v8.1: "Sign in with email or username" opens the sign-in page (pages live in app.js: jfAuthPage).
+  window.jfAuthMore = function () { if (typeof jfAuthPage === 'function') jfAuthPage('signin'); };
 
   /* ── 2. Welcome screen ── */
   let warm = null;

@@ -1,0 +1,97 @@
+/* v8.1 JEEForge admin dashboard (desktop). Sign in with Firebase; every /v1/admin/* route checks the admin claim on
+   the server (set with backend/scripts/set-admin.js). This page only shows what the server returns. No inline
+   scripts (CSP); all text goes through textContent/esc. */
+(function () {
+  'use strict';
+  var FB = { apiKey: 'AIzaSyDuUJ8r1yG5TO92JTJVR9ssbRHW-2bZSzU', authDomain: 'jeeforge-v-8bf02.firebaseapp.com', projectId: 'jeeforge-v-8bf02' };
+  var API = document.querySelector('meta[name="jf-api"]').content.replace(/\/$/, '');
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var inr = function (paise) { return '₹' + Math.round((paise || 0) / 100).toLocaleString('en-IN'); };
+  var dt = function (t) { return t ? new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—'; };
+  var PLAN = { free: 'Free', basic: 'Plus', pro: 'Pro', max: 'Max (legacy)' };
+  if (!window.firebase || !firebase.initializeApp) { $('msg').textContent = 'Could not load sign-in.'; return; }
+  firebase.initializeApp(FB);
+  var auth = firebase.auth();
+
+  function api(method, path, body) {
+    return auth.currentUser.getIdToken().then(function (t) {
+      return fetch(API + path, { method: method, headers: Object.assign({ Authorization: 'Bearer ' + t }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw Object.assign(new Error(j.error || ('HTTP ' + r.status)), { status: r.status }); return j; }); });
+  }
+  function bars(obj) {
+    var keys = Object.keys(obj), max = Math.max.apply(null, keys.map(function (k) { return obj[k]; }).concat([1]));
+    return '<div class="bars">' + keys.map(function (k) { return '<i title="' + esc(k + ': ' + obj[k]) + '" style="height:' + Math.round(obj[k] / max * 100) + '%"></i>'; }).join('') + '</div><div class="bl"><span>' + esc(keys[0]) + '</span><span>' + esc(keys[keys.length - 1]) + '</span></div>';
+  }
+  function table(cols, rows) { return rows.length ? '<table><thead><tr>' + cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' : '<p class="muted">Nothing yet.</p>'; }
+  function tile(label, value) { return '<div class="tile"><span>' + esc(label) + '</span><b>' + esc(value) + '</b></div>'; }
+
+  function loadDash(fresh) {
+    return api('GET', '/admin/dashboard' + (fresh ? '?fresh=1' : '')).then(function (d) {
+      var dauToday = d.dau[Object.keys(d.dau).pop()] || 0, paid = Object.keys(d.byPlan).filter(function (k) { return k !== 'free'; }).reduce(function (a, k) { return a + d.byPlan[k]; }, 0);
+      $('tiles').innerHTML = tile('Students', d.totalUsers) + tile('Active today', dauToday) + tile('Questions today', d.questionsToday) +
+        tile("Today's 10 finished", d.todays10.completionRate == null ? '—' : d.todays10.completionRate + '% (' + d.todays10.completed + '/' + d.todays10.started + ')') +
+        tile('Paid students', paid) + tile('Revenue (Razorpay)', inr(d.revenue.razorpay.amount)) + tile('Open reports', d.reports.open) + tile('Reminders on', d.reminders.on);
+      $('signups').innerHTML = bars(d.signupsLast30d);
+      $('dau').innerHTML = bars(d.dau);
+      $('ai').innerHTML = bars(d.ai.last14d) + '<p class="muted">' + d.ai.total14d + ' doubts in 14 days' + (d.ai.estCostInr != null ? ' · about ₹' + d.ai.estCostInr.toLocaleString('en-IN') + ' (AI_COST_PER_1K_INR)' : ' · set AI_COST_PER_1K_INR to see a cost estimate') + '</p>';
+      var rz = d.revenue.razorpay, pl = d.revenue.play;
+      $('rev').innerHTML = table(['Source', 'Paid', 'Amount', 'Refunds'], [
+        ['Website (Razorpay)', rz.paid, inr(rz.amount), rz.refunded + ' · ' + inr(rz.refundedAmount)],
+        ['App (Google Play)', pl.granted, '≈ ' + inr(pl.estAmount) + ' <span class="muted">(website price; Play keeps its fee)</span>', pl.revoked + ' revoked · ' + pl.refused + ' refused']
+      ]) + '<p class="muted">Plans: ' + Object.keys(d.byPlan).map(function (k) { return esc(PLAN[k] || k) + ' ' + d.byPlan[k]; }).join(' · ') + '</p>' +
+        '<p class="muted">By month: ' + (Object.keys(rz.byMonth).sort().map(function (m) { return esc(m) + ' ' + inr(rz.byMonth[m]); }).join(' · ') || '—') + '</p>';
+      $('weak').innerHTML = table(['Subject', 'Chapter', 'Accuracy', 'Attempts', 'Students'], d.weakChapters.map(function (w) { return [esc(w.subject), esc(w.chapter), w.accuracy + '%', w.attempts, w.students]; }));
+      $('rem').innerHTML = '<p>' + d.reminders.on + ' students have the daily reminder on.</p>' + table(['Time', 'Students'], d.reminders.topSlots.map(function (s) { return [esc(s.time), s.n]; }));
+      $('who').textContent = 'Updated ' + dt(d.at);
+    });
+  }
+  function loadReports() {
+    return api('GET', '/admin/reports?status=' + encodeURIComponent($('rs').value)).then(function (r) {
+      $('reports').innerHTML = table(['When', 'Question id', 'Report', 'Status', ''], r.reports.map(function (x) {
+        return [dt(x.at), esc(x.qid), esc(x.note) + (x.resolution ? '<br><span class="muted">→ ' + esc(x.resolution) + '</span>' : ''), esc(x.status),
+          x.status === 'open' ? '<button data-act="fixed" data-id="' + esc(x.id) + '">Fixed</button> <button class="ghost" data-act="rejected" data-id="' + esc(x.id) + '">Not a problem</button>' : '<button class="ghost" data-act="open" data-id="' + esc(x.id) + '">Reopen</button>'];
+      }));
+    });
+  }
+  function loadLog() {
+    return api('GET', '/admin/log').then(function (r) { $('log').innerHTML = table(['When', 'Who', 'Action', 'Target', 'Detail'], r.log.map(function (x) { return [dt(x.at), esc(x.by), esc(x.action), esc(x.target), esc(x.detail ? JSON.stringify(x.detail) : '')]; })); });
+  }
+  function search(q) {
+    return api('GET', '/admin/search?q=' + encodeURIComponent(q)).then(function (r) {
+      $('users').innerHTML = table(['Name', 'Email', 'Plan', 'Until', 'Questions', 'Last seen', 'Change plan'], r.users.map(function (u) {
+        return [esc(u.name) + (u.minor ? ' <span class="muted">(under 18)</span>' : ''), esc(u.email), esc(PLAN[u.plan] || u.plan) + (u.planTerm ? ' <span class="muted">' + esc(u.planTerm) + '</span>' : ''), u.plan === 'free' ? '—' : dt(u.planExpiresAt), u.questions, dt(u.lastLoginAt),
+          '<span class="row"><select data-plan="' + esc(u.uid) + '"><option value="basic">Plus</option><option value="pro">Pro</option><option value="free">Free (revoke)</option></select><input data-days="' + esc(u.uid) + '" type="number" min="1" max="3660" value="30" style="width:80px"> days <button data-grant="' + esc(u.uid) + '">Apply</button></span>'];
+      }));
+    });
+  }
+  function fail(e) { $('msg').textContent = e.status === 403 ? 'This account is not an admin.' : (e.message || 'Something went wrong.'); }
+  function loadAll(fresh) { $('msg').textContent = ''; return Promise.all([loadDash(fresh), loadReports(), loadLog()]).catch(fail); }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button'); if (!b) return;
+    if (b.dataset.act) {
+      var note = b.dataset.act === 'open' ? '' : (window.prompt('Note (what was done)?', '') || '');
+      api('POST', '/admin/reports/resolve', { id: b.dataset.id, status: b.dataset.act, note: note }).then(function () { return Promise.all([loadReports(), loadLog(), loadDash(true)]); }).catch(fail);
+    } else if (b.dataset.grant) {
+      var uid = b.dataset.grant, plan = document.querySelector('select[data-plan="' + uid + '"]').value, days = Number(document.querySelector('input[data-days="' + uid + '"]').value);
+      if (!window.confirm('Set ' + (PLAN[plan] || plan) + (plan === 'free' ? '' : ' for ' + days + ' days') + '? This is written to the admin log.')) return;
+      api('POST', '/admin/grant-plan', { uid: uid, plan: plan, days: plan === 'free' ? 1 : days }).then(function () { return Promise.all([search($('sq').value), loadLog()]); }).catch(fail);
+    }
+  });
+  $('rs').addEventListener('change', function () { loadReports().catch(fail); });
+  $('sf').addEventListener('submit', function (e) { e.preventDefault(); search($('sq').value).catch(fail); });
+  $('refresh').addEventListener('click', function () { loadAll(true); });
+  $('out').addEventListener('click', function () { auth.signOut(); });
+  $('lf').addEventListener('submit', function (e) { e.preventDefault(); $('lm').textContent = ''; auth.signInWithEmailAndPassword($('le').value, $('lp').value).catch(function (x) { $('lm').textContent = 'Sign-in failed (' + (x.code || 'error') + ').'; }); });
+  $('lg').addEventListener('click', function () { auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (x) { $('lm').textContent = 'Sign-in failed (' + (x.code || 'error') + ').'; }); });
+
+  auth.onAuthStateChanged(function (u) {
+    $('dash').hidden = true; $('refresh').hidden = true; $('out').hidden = !u; $('login').hidden = !!u; $('who').textContent = '';
+    if (!u) return;
+    u.getIdTokenResult().then(function (r) {
+      if (!(r.claims && r.claims.admin === true)) { $('msg').textContent = 'This account is not an admin. Run backend/scripts/set-admin.js for it, then sign in again.'; return; }
+      $('dash').hidden = false; $('refresh').hidden = false; loadAll(false);
+    });
+  });
+})();

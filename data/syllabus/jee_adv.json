@@ -1,0 +1,727 @@
+{
+ "exam": "JEE_ADV",
+ "source": {
+  "title": "JEE (Advanced) 2026 syllabus (Information Brochure), organising institute IIT Roorkee",
+  "publisher": "Joint Admission Board / IITs",
+  "url": "https://jeeadv.ac.in/",
+  "page": "https://jeeadv.ac.in/syllabus.html",
+  "published": "2025-12-14 (as reported)",
+  "checked": "2026-11-29",
+  "forYear": 2027,
+  "official2027": false,
+  "note": "The JEE (Advanced) 2027 syllabus (IIT Delhi) was not published on 29 Nov 2026 and the 2026 brochure is no longer online. Lists follow the 2026 syllabus (same as 2025). Re-check when IIT Delhi publishes the 2027 brochure."
+ },
+ "subjects": {
+  "physics": [
+   {
+    "id": "p-units",
+    "chapter": "Units and Measurements",
+    "class": 11,
+    "topics": [
+     "Units, SI system and significant figures",
+     "Errors in measurement",
+     "Dimensional analysis"
+    ]
+   },
+   {
+    "id": "p-kinematics",
+    "chapter": "Kinematics",
+    "class": 11,
+    "topics": [
+     "Motion in a straight line and graphs",
+     "Relative velocity",
+     "Projectile motion",
+     "Uniform circular motion (kinematics)"
+    ]
+   },
+   {
+    "id": "p-nlm",
+    "chapter": "Laws of Motion",
+    "class": 11,
+    "topics": [
+     "Newton's laws, momentum and impulse",
+     "Pulleys, constraints and equilibrium of forces",
+     "Friction",
+     "Dynamics of circular motion (banking)"
+    ]
+   },
+   {
+    "id": "p-wep",
+    "chapter": "Work, Energy and Power",
+    "class": 11,
+    "topics": [
+     "Work and the work-energy theorem",
+     "Potential energy, springs and conservation of energy",
+     "Power",
+     "Motion in a vertical circle",
+     "Collisions"
+    ]
+   },
+   {
+    "id": "p-rotation",
+    "chapter": "Rotational Motion",
+    "class": 11,
+    "topics": [
+     "Centre of mass",
+     "Moment of inertia and radius of gyration",
+     "Torque, angular momentum and its conservation",
+     "Rolling motion",
+     "Equilibrium of rigid bodies"
+    ]
+   },
+   {
+    "id": "p-gravitation",
+    "chapter": "Gravitation",
+    "class": 11,
+    "topics": [
+     "Law of gravitation and acceleration due to gravity",
+     "Kepler's laws",
+     "Gravitational potential and energy",
+     "Satellites and escape velocity"
+    ]
+   },
+   {
+    "id": "p-matter",
+    "chapter": "Properties of Solids and Liquids",
+    "class": 11,
+    "topics": [
+     "Elasticity (stress, strain, moduli)",
+     "Fluid pressure, Pascal's law and buoyancy",
+     "Viscosity and Stokes' law",
+     "Bernoulli's principle and continuity",
+     "Surface tension and capillarity",
+     "Thermal expansion and calorimetry",
+     "Heat transfer: conduction, convection, radiation"
+    ]
+   },
+   {
+    "id": "p-thermo",
+    "chapter": "Thermodynamics",
+    "class": 11,
+    "topics": [
+     "First law, heat, work and internal energy",
+     "Thermodynamic processes (isothermal, adiabatic, cyclic)",
+     "Second law, heat engines and refrigerators"
+    ]
+   },
+   {
+    "id": "p-ktg",
+    "chapter": "Kinetic Theory of Gases",
+    "class": 11,
+    "topics": [
+     "Ideal gas equation",
+     "Pressure, temperature and rms speed",
+     "Degrees of freedom and specific heats",
+     "Mean free path"
+    ]
+   },
+   {
+    "id": "p-shm-waves",
+    "chapter": "Oscillations and Waves",
+    "class": 11,
+    "topics": [
+     "Simple harmonic motion",
+     "Spring and pendulum systems",
+     "Wave motion and speed of waves",
+     "Superposition, standing waves, strings and pipes",
+     "Beats",
+     "Doppler effect"
+    ]
+   },
+   {
+    "id": "p-electrostatics",
+    "chapter": "Electrostatics",
+    "class": 12,
+    "topics": [
+     "Charges and Coulomb's law",
+     "Electric field and dipole",
+     "Gauss's law",
+     "Electric potential and potential energy",
+     "Capacitors and dielectrics"
+    ]
+   },
+   {
+    "id": "p-current",
+    "chapter": "Current Electricity",
+    "class": 12,
+    "topics": [
+     "Drift velocity, Ohm's law and resistivity",
+     "Combination of resistors",
+     "Cells, emf and internal resistance",
+     "Kirchhoff's laws, Wheatstone and metre bridge",
+     "Electrical energy and power"
+    ]
+   },
+   {
+    "id": "p-magnetism",
+    "chapter": "Magnetic Effects of Current and Magnetism",
+    "class": 12,
+    "topics": [
+     "Biot–Savart law",
+     "Ampere's law and solenoids",
+     "Force on moving charges (Lorentz force)",
+     "Force and torque on current loops, galvanometer",
+     "Magnetic dipole and bar magnet",
+     "Magnetic materials"
+    ]
+   },
+   {
+    "id": "p-emi-ac",
+    "chapter": "Electromagnetic Induction and Alternating Currents",
+    "class": 12,
+    "topics": [
+     "Faraday's and Lenz's laws, eddy currents",
+     "Self and mutual inductance",
+     "AC: rms values, reactance and impedance",
+     "LCR circuits, resonance and power",
+     "AC generator and transformer",
+     "LR, RC and LC transients"
+    ]
+   },
+   {
+    "id": "p-emw",
+    "chapter": "Electromagnetic Waves",
+    "class": 12,
+    "topics": [
+     "Displacement current and EM wave properties",
+     "Electromagnetic spectrum and uses"
+    ]
+   },
+   {
+    "id": "p-optics",
+    "chapter": "Optics",
+    "class": 12,
+    "topics": [
+     "Reflection and spherical mirrors",
+     "Refraction and total internal reflection",
+     "Lenses and lens maker's formula",
+     "Prism and dispersion",
+     "Optical instruments",
+     "Wavefronts and Huygens' principle",
+     "Interference and Young's double slit",
+     "Diffraction",
+     "Polarisation"
+    ]
+   },
+   {
+    "id": "p-dual",
+    "chapter": "Dual Nature of Matter and Radiation",
+    "class": 12,
+    "topics": [
+     "Photoelectric effect",
+     "Matter waves (de Broglie)"
+    ]
+   },
+   {
+    "id": "p-atoms-nuclei",
+    "chapter": "Atoms and Nuclei",
+    "class": 12,
+    "topics": [
+     "Rutherford and Bohr models, hydrogen spectrum",
+     "Nucleus, mass defect and binding energy",
+     "Nuclear fission and fusion",
+     "Radioactivity and decay",
+     "X-rays"
+    ]
+   },
+   {
+    "id": "p-electronics",
+    "chapter": "Electronic Devices",
+    "class": 12,
+    "topics": [
+     "Semiconductors and p-n junction",
+     "Diode as a rectifier",
+     "LED, photodiode, solar cell and Zener diode",
+     "Logic gates"
+    ]
+   },
+   {
+    "id": "p-experiments",
+    "chapter": "Experimental Skills",
+    "class": 12,
+    "topics": [
+     "Vernier callipers and screw gauge",
+     "Mechanics and heat experiments",
+     "Electricity and optics experiments"
+    ]
+   }
+  ],
+  "chemistry": [
+   {
+    "id": "c-basic",
+    "chapter": "Some Basic Concepts in Chemistry",
+    "class": 11,
+    "topics": [
+     "Laws of chemical combination and atomic masses",
+     "Mole concept and molar mass",
+     "Percentage composition, empirical and molecular formula",
+     "Stoichiometry and limiting reagent"
+    ]
+   },
+   {
+    "id": "c-atom",
+    "chapter": "Atomic Structure",
+    "class": 11,
+    "topics": [
+     "Bohr model and hydrogen spectrum",
+     "Dual nature, uncertainty and EM radiation",
+     "Quantum numbers and orbitals",
+     "Electronic configuration (Aufbau, Pauli, Hund)"
+    ]
+   },
+   {
+    "id": "c-bonding",
+    "chapter": "Chemical Bonding and Molecular Structure",
+    "class": 11,
+    "topics": [
+     "Ionic bonding and lattice enthalpy",
+     "Fajans' rule, polarity and dipole moment",
+     "VSEPR theory and shapes of molecules",
+     "Valence bond theory, hybridisation and resonance",
+     "Molecular orbital theory and bond order",
+     "Hydrogen bonding and metallic bonding"
+    ]
+   },
+   {
+    "id": "c-thermo",
+    "chapter": "Chemical Thermodynamics",
+    "class": 11,
+    "topics": [
+     "System, state functions, work and heat",
+     "First law, enthalpy and heat capacity",
+     "Hess's law and enthalpies of reactions",
+     "Entropy, Gibbs energy and spontaneity",
+     "Gibbs energy and equilibrium constant"
+    ]
+   },
+   {
+    "id": "c-solutions",
+    "chapter": "Solutions",
+    "class": 12,
+    "topics": [
+     "Concentration of solutions",
+     "Raoult's law, ideal and non-ideal solutions",
+     "Colligative properties",
+     "van't Hoff factor and abnormal molar mass"
+    ]
+   },
+   {
+    "id": "c-equilibrium",
+    "chapter": "Equilibrium",
+    "class": 11,
+    "topics": [
+     "Physical equilibria and Henry's law",
+     "Law of mass action, Kc and Kp",
+     "Le Chatelier's principle",
+     "Acids, bases and pH",
+     "Hydrolysis of salts",
+     "Buffer solutions",
+     "Solubility product and common ion effect"
+    ]
+   },
+   {
+    "id": "c-electrochem",
+    "chapter": "Redox Reactions and Electrochemistry",
+    "class": 12,
+    "topics": [
+     "Oxidation number and balancing redox reactions",
+     "Conductance and Kohlrausch's law",
+     "Galvanic cells and electrode potentials",
+     "Nernst equation and Gibbs energy",
+     "Electrolysis and Faraday's laws",
+     "Batteries, fuel cells and corrosion"
+    ]
+   },
+   {
+    "id": "c-kinetics",
+    "chapter": "Chemical Kinetics",
+    "class": 12,
+    "topics": [
+     "Rate of reaction and factors",
+     "Order, molecularity and rate law",
+     "Integrated rate laws and half-life",
+     "Temperature, Arrhenius equation and activation energy",
+     "Collision theory"
+    ]
+   },
+   {
+    "id": "c-periodic",
+    "chapter": "Classification of Elements and Periodicity",
+    "class": 11,
+    "topics": [
+     "Periodic law and the periodic table",
+     "Atomic and ionic radii",
+     "Ionisation enthalpy and electron gain enthalpy",
+     "Electronegativity, valence and reactivity"
+    ]
+   },
+   {
+    "id": "c-pblock",
+    "chapter": "p-Block Elements",
+    "class": 12,
+    "topics": [
+     "Group 13 (boron family)",
+     "Group 14 (carbon family)",
+     "Group 15 (nitrogen family)",
+     "Group 16 (oxygen family)",
+     "Group 17 (halogens)",
+     "Group 18 (noble gases)",
+     "General trends and anomalous first elements"
+    ]
+   },
+   {
+    "id": "c-dfblock",
+    "chapter": "d- and f-Block Elements",
+    "class": 12,
+    "topics": [
+     "Properties of transition elements",
+     "Potassium dichromate and permanganate",
+     "Lanthanoids and lanthanoid contraction",
+     "Actinoids"
+    ]
+   },
+   {
+    "id": "c-coord",
+    "chapter": "Coordination Compounds",
+    "class": 12,
+    "topics": [
+     "Werner's theory, ligands and denticity",
+     "IUPAC nomenclature of complexes",
+     "Isomerism in complexes",
+     "Valence bond theory of complexes",
+     "Crystal field theory, colour and magnetism",
+     "Stability and importance of complexes"
+    ]
+   },
+   {
+    "id": "c-purification",
+    "chapter": "Purification and Characterisation of Organic Compounds",
+    "class": 11,
+    "topics": [
+     "Methods of purification and chromatography",
+     "Qualitative analysis of elements (Lassaigne's test)",
+     "Quantitative analysis (Dumas, Kjeldahl, Carius)"
+    ]
+   },
+   {
+    "id": "c-goc",
+    "chapter": "Some Basic Principles of Organic Chemistry",
+    "class": 11,
+    "topics": [
+     "Classification and IUPAC nomenclature",
+     "Structural isomerism",
+     "Stereoisomerism (geometrical and optical)",
+     "Reaction intermediates (carbocations, radicals, carbanions)",
+     "Electronic effects (inductive, resonance, hyperconjugation)",
+     "Acidity and basicity of organic compounds",
+     "Types of organic reactions"
+    ]
+   },
+   {
+    "id": "c-hydrocarbons",
+    "chapter": "Hydrocarbons",
+    "class": 11,
+    "topics": [
+     "Alkanes and conformations",
+     "Alkenes (Markovnikov, peroxide effect, ozonolysis)",
+     "Alkynes",
+     "Benzene, aromaticity and electrophilic substitution"
+    ]
+   },
+   {
+    "id": "c-halo",
+    "chapter": "Organic Compounds Containing Halogens",
+    "class": 12,
+    "topics": [
+     "Preparation and properties of haloalkanes",
+     "SN1, SN2 and elimination mechanisms",
+     "Haloarenes",
+     "Polyhalogen compounds and uses"
+    ]
+   },
+   {
+    "id": "c-oxygen",
+    "chapter": "Organic Compounds Containing Oxygen",
+    "class": 12,
+    "topics": [
+     "Alcohols",
+     "Phenols",
+     "Ethers",
+     "Aldehydes and ketones: nucleophilic addition",
+     "Aldol, Cannizzaro and haloform reactions",
+     "Carboxylic acids and derivatives"
+    ]
+   },
+   {
+    "id": "c-nitrogen",
+    "chapter": "Organic Compounds Containing Nitrogen",
+    "class": 12,
+    "topics": [
+     "Amines: structure and basicity",
+     "Preparation and reactions of amines",
+     "Diazonium salts"
+    ]
+   },
+   {
+    "id": "c-biomolecules",
+    "chapter": "Biomolecules",
+    "class": 12,
+    "topics": [
+     "Carbohydrates",
+     "Amino acids and proteins",
+     "Enzymes, vitamins and hormones",
+     "Nucleic acids"
+    ]
+   },
+   {
+    "id": "c-practical",
+    "chapter": "Principles Related to Practical Chemistry",
+    "class": 12,
+    "topics": [
+     "Detection of elements and functional groups",
+     "Qualitative salt analysis",
+     "Titrations and indicators",
+     "Preparations and experiments"
+    ]
+   },
+   {
+    "id": "c-states",
+    "chapter": "States of Matter: Gases and Liquids",
+    "class": 11,
+    "topics": [
+     "Gas laws and ideal gas equation",
+     "Dalton's and Graham's laws",
+     "Kinetic theory and molecular speeds",
+     "Real gases and van der Waals equation",
+     "Liquid state: vapour pressure, viscosity, surface tension"
+    ]
+   },
+   {
+    "id": "c-solid",
+    "chapter": "Solid State",
+    "class": 12,
+    "topics": [
+     "Crystal lattices and unit cells",
+     "Packing efficiency, density and voids",
+     "Defects and properties of solids"
+    ]
+   },
+   {
+    "id": "c-surface",
+    "chapter": "Surface Chemistry",
+    "class": 12,
+    "topics": [
+     "Adsorption and isotherms",
+     "Catalysis",
+     "Colloids and emulsions"
+    ]
+   },
+   {
+    "id": "c-hydrogen",
+    "chapter": "Hydrogen",
+    "class": 11,
+    "topics": [
+     "Hydrogen, hydrides, water and hydrogen peroxide"
+    ]
+   },
+   {
+    "id": "c-sblock",
+    "chapter": "s-Block Elements",
+    "class": 11,
+    "topics": [
+     "Alkali metals",
+     "Alkaline earth metals"
+    ]
+   },
+   {
+    "id": "c-metallurgy",
+    "chapter": "Isolation of Metals (Metallurgy)",
+    "class": 12,
+    "topics": [
+     "Ores, concentration and extraction of metals"
+    ]
+   },
+   {
+    "id": "c-environment",
+    "chapter": "Environmental Chemistry",
+    "class": 11,
+    "topics": [
+     "Pollution of air, water and soil"
+    ]
+   },
+   {
+    "id": "c-polymers",
+    "chapter": "Polymers",
+    "class": 12,
+    "topics": [
+     "Polymers: types and preparation"
+    ]
+   },
+   {
+    "id": "c-everyday",
+    "chapter": "Chemistry in Everyday Life",
+    "class": 12,
+    "topics": [
+     "Drugs, food chemicals and cleansing agents"
+    ]
+   }
+  ],
+  "mathematics": [
+   {
+    "id": "m-sets",
+    "chapter": "Sets, Relations and Functions",
+    "class": 11,
+    "topics": [
+     "Sets, Venn diagrams and power set",
+     "Relations and equivalence relations",
+     "Functions: types and composition",
+     "Domain, range and inverse of functions"
+    ]
+   },
+   {
+    "id": "m-complex-quad",
+    "chapter": "Complex Numbers and Quadratic Equations",
+    "class": 11,
+    "topics": [
+     "Algebra of complex numbers",
+     "Modulus, argument and Argand plane",
+     "Cube roots of unity and De Moivre",
+     "Quadratic equations and nature of roots",
+     "Relations between roots and coefficients"
+    ]
+   },
+   {
+    "id": "m-matrices",
+    "chapter": "Matrices and Determinants",
+    "class": 12,
+    "topics": [
+     "Matrix algebra and types of matrices",
+     "Determinants and their properties",
+     "Adjoint and inverse",
+     "Systems of linear equations"
+    ]
+   },
+   {
+    "id": "m-pnc",
+    "chapter": "Permutations and Combinations",
+    "class": 11,
+    "topics": [
+     "Fundamental principle of counting",
+     "Permutations",
+     "Combinations and selections"
+    ]
+   },
+   {
+    "id": "m-binomial",
+    "chapter": "Binomial Theorem",
+    "class": 11,
+    "topics": [
+     "General and middle terms",
+     "Binomial coefficients and their properties"
+    ]
+   },
+   {
+    "id": "m-sequences",
+    "chapter": "Sequence and Series",
+    "class": 11,
+    "topics": [
+     "Arithmetic progression",
+     "Geometric progression",
+     "Arithmetic and geometric means",
+     "Special series and summation"
+    ]
+   },
+   {
+    "id": "m-calculus-diff",
+    "chapter": "Limit, Continuity and Differentiability",
+    "class": 12,
+    "topics": [
+     "Limits",
+     "Continuity and differentiability",
+     "Methods of differentiation",
+     "Rate of change and monotonicity",
+     "Maxima and minima",
+     "Tangents, normals and mean value theorems"
+    ]
+   },
+   {
+    "id": "m-integrals",
+    "chapter": "Integral Calculus",
+    "class": 12,
+    "topics": [
+     "Indefinite integration (substitution, parts, partial fractions)",
+     "Definite integrals and properties",
+     "Area under curves"
+    ]
+   },
+   {
+    "id": "m-de",
+    "chapter": "Differential Equations",
+    "class": 12,
+    "topics": [
+     "Order and degree; forming equations",
+     "Variable separable equations",
+     "Homogeneous differential equations",
+     "Linear differential equations"
+    ]
+   },
+   {
+    "id": "m-coord",
+    "chapter": "Co-ordinate Geometry",
+    "class": 11,
+    "topics": [
+     "Basics: distance, section formula and locus",
+     "Straight lines",
+     "Circles",
+     "Parabola",
+     "Ellipse",
+     "Hyperbola"
+    ]
+   },
+   {
+    "id": "m-3d",
+    "chapter": "Three Dimensional Geometry",
+    "class": 12,
+    "topics": [
+     "Direction cosines and ratios",
+     "Lines in space and shortest distance",
+     "Planes"
+    ]
+   },
+   {
+    "id": "m-vectors",
+    "chapter": "Vector Algebra",
+    "class": 12,
+    "topics": [
+     "Vectors, components and addition",
+     "Scalar (dot) product",
+     "Vector (cross) product",
+     "Scalar triple product"
+    ]
+   },
+   {
+    "id": "m-stats-prob",
+    "chapter": "Statistics and Probability",
+    "class": 11,
+    "topics": [
+     "Mean, median and mode",
+     "Variance, standard deviation and mean deviation",
+     "Probability basics and addition theorem",
+     "Conditional probability, multiplication theorem and Bayes",
+     "Random variables and probability distributions"
+    ]
+   },
+   {
+    "id": "m-trig",
+    "chapter": "Trigonometry",
+    "class": 11,
+    "topics": [
+     "Trigonometric identities and functions",
+     "Trigonometric equations",
+     "Inverse trigonometric functions",
+     "Properties of triangles"
+    ]
+   }
+  ]
+ }
+}

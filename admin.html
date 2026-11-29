@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — JEEForge</title><meta name="jf-api" content="/v1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="/icons/favicon-32.png"><style>
+:root{--bg:#F6F8FC;--card:#fff;--text:#0F172A;--muted:#475569;--accent:#1D6AE5;--border:#E2E8F0;--good:#0E9F6E;--bad:#DC2626;--bar:#BFD3F8}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1116;--card:#181D27;--text:#DCE3EE;--muted:#A9B4C6;--accent:#7A9CFF;--border:#272F3D;--good:#34C38F;--bad:#F07178;--bar:#2F4A7A}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--card);position:sticky;top:0;z-index:2}
+header img{width:30px;height:30px;border-radius:8px}header b{font-size:16px}header .sp{flex:1}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 60px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}.tile span{display:block;color:var(--muted);font-size:12px}.tile b{font-size:24px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;overflow-x:auto}
+h2{font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:3px;height:90px}.bars i{flex:1;background:var(--bar);border-radius:3px 3px 0 0;min-height:1px}.bl{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+button,select,input{font:inherit}button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:7px 12px;cursor:pointer}button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}button.bad{background:var(--bad)}
+input,select{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.muted{color:var(--muted)}.err{color:var(--bad);font-weight:600}
+#login{max-width:380px;margin:60px auto}#login input{width:100%;margin:6px 0}#login button{width:100%;margin-top:8px}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<header><img src="/icons/icon-192.png" alt=""><b>JEEForge admin</b><span class="sp"></span><span id="who" class="muted"></span><button id="refresh" class="ghost" hidden>Refresh</button><button id="out" class="ghost" hidden>Sign out</button></header>
+<main>
+  <section id="login" class="card" hidden>
+    <h2>Sign in (admin only)</h2>
+    <form id="lf"><input id="le" type="email" placeholder="Email" autocomplete="username" required><input id="lp" type="password" placeholder="Password" autocomplete="current-password" required><button type="submit">Sign in</button></form>
+    <button id="lg" class="ghost" type="button">Sign in with Google</button>
+    <p id="lm" class="err"></p>
+  </section>
+  <section id="dash" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="grid2">
+      <div class="card"><h2>Sign-ups per day (30 days)</h2><div id="signups"></div></div>
+      <div class="card"><h2>Daily active students (answered ≥ 1 question)</h2><div id="dau"></div></div>
+      <div class="card"><h2>Revenue</h2><div id="rev"></div></div>
+      <div class="card"><h2>AI doubts per day (14 days)</h2><div id="ai"></div></div>
+      <div class="card"><h2>Weakest chapters (all students)</h2><div id="weak"></div></div>
+      <div class="card"><h2>Reminders</h2><div id="rem"></div></div>
+    </div>
+    <div class="card"><h2>Question reports</h2><div class="row" style="margin-bottom:8px"><select id="rs"><option value="open">Open</option><option value="fixed">Fixed</option><option value="rejected">Rejected</option><option value="all">All</option></select></div><div id="reports"></div></div>
+    <div class="card"><h2>Students</h2><form id="sf" class="row"><input id="sq" placeholder="Search name, email or uid" minlength="2" required><button type="submit">Search</button></form><div id="users" style="margin-top:10px"></div></div>
+    <div class="card"><h2>Admin log (last 100)</h2><div id="log"></div></div>
+  </section>
+  <p id="msg" class="err"></p>
+</main>
+<script src="/vendor/firebase/firebase-app-compat.js"></script>
+<script src="/vendor/firebase/firebase-auth-compat.js"></script>
+<script src="/admin.js"></script></body></html>

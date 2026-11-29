@@ -65,6 +65,16 @@ const JF_CONFIG = {
                         (window.matchMedia && matchMedia('(display-mode: standalone)').matches)))
                         ? location.host : 'jeeforge-v-8bf02.firebaseapp.com',
   firebaseProjectId:  'jeeforge-v-8bf02',
+  // v7.9 daily reminders (Firebase Cloud Messaging). All three are public values from the Firebase console; the reminder
+  // row stays hidden until they are filled. Project settings → General → Your apps (web app): appId; Project number =
+  // firebaseSenderId. Project settings → Cloud Messaging → Web Push certificates → Generate key pair: fcmVapidKey.
+  // v8.0 Android app: Google sign-in uses the phone's account picker and needs the Web client ID (Firebase console →
+  // Authentication → Sign-in method → Google → Web SDK configuration → "Web client ID"; it ends in .apps.googleusercontent.com).
+  // Public value. Until it is set, the app offers email sign-in only.
+  googleWebClientId:  '886813888833-3mq3ir7q3lc8rsg28geb6rhkulshu2qr.apps.googleusercontent.com',
+  firebaseAppId:      '',
+  firebaseSenderId:   '',
+  fcmVapidKey:        '',
   // Razorpay key id is now returned by the backend with each order.
   // v7.6.1: the API runs on this same site as a Netlify Function at /v1 (tools' local test host keeps its mock API).
   backendUrl:       (location.hostname === 'jeeforge.test' ? 'https://api.jeeforge.example' : location.origin + '/v1'),
@@ -89,7 +99,14 @@ const JF_PLAN_STYLE = {                                        // presentation o
   pro:   { icon: '🔥', color: '#7C3AED', bg: 'linear-gradient(135deg,#EDE9FE,#DDD6FE)' },
   max:   { icon: '👑', color: '#D97706', bg: 'linear-gradient(135deg,#FEF3C7,#FDE68A)' }
 };
-const JF_TERM_LABEL = { monthly: 'Monthly', yearly: 'Yearly', exam_pass: 'Exam pass' };
+const JF_TERM_LABEL = { monthly: 'Monthly', yearly: 'Yearly', exam_pass: 'Exam pass', exam_pass_next: 'Exam pass (next year)' };
+/* v7.9: "Exam pass 2027" / "Exam pass 2028" from the pass end dates in the plan config. */
+function jfPassEnd(term, cfg) { cfg = cfg || JF_PLAN_CONFIG || {}; return Date.parse(term === 'exam_pass_next' ? cfg.examPassNextEndsAt : cfg.examPassEndsAt); }
+function jfTermLabel(term, cfg) {
+  if (term === 'exam_pass' || term === 'exam_pass_next') { const e = jfPassEnd(term, cfg); return e ? 'Exam pass ' + new Date(e).getFullYear() : JF_TERM_LABEL[term]; }
+  return JF_TERM_LABEL[term] || term;
+}
+function jfTermOpen(term, cfg) { cfg = cfg || JF_PLAN_CONFIG || {}; return term === 'exam_pass' ? !!cfg.examPassOpen : term === 'exam_pass_next' ? !!cfg.examPassNextOpen : true; }
 const JF_FEATURE_LABEL = {
   full_syllabus: 'Full Class 11 + 12 syllabus', all_solutions: 'Solutions for every question',
   daily_practice: 'Daily practice set', topic_tests: 'Topic tests', sectional_tests: 'Sectional tests',
@@ -120,6 +137,7 @@ async function loadPlanConfig() {
     if (r.ok) {
       const c = await r.json();
       c.examPassOpen = (Date.parse(c.examPassEndsAt) - Date.now()) / 86400000 >= (c.minExamPassDays || 14);
+      c.examPassNextOpen = !!c.examPassNextEndsAt && (Date.parse(c.examPassNextEndsAt) - Date.now()) / 86400000 >= (c.minExamPassDays || 14);
       c._static = true;
       JF_PLAN_CONFIG = JF_PLAN_CONFIG || c;
     }
@@ -128,9 +146,16 @@ async function loadPlanConfig() {
 }
 function jfRupees(paise) { return '₹' + Math.round(paise / 100).toLocaleString('en-IN'); }
 function jfPlanName(id) {
-  const p = JF_PLAN_CONFIG && JF_PLAN_CONFIG.plans[id];
-  return p ? p.name : (id.charAt(0).toUpperCase() + id.slice(1));
+  const p = JF_PLAN_CONFIG && (JF_PLAN_CONFIG.plans[id] || (JF_PLAN_CONFIG.addons || {})[id]);
+  if (p) return p.name;
+  if (id === 'basic') return 'Plus';
+  if (id === 'parent') return 'Parent add-on';
+  return id.charAt(0).toUpperCase() + id.slice(1);
 }
+/* v7.9 add-ons (users/{uid}/addons, written by the server after payment). */
+let _jfAddons = {};
+function jfIsAddon(id) { return !!(JF_PLAN_CONFIG ? (JF_PLAN_CONFIG.addons || {})[id] : id === 'parent'); }
+function jfAddonActive(id) { const r = _jfAddons && _jfAddons[id]; return !!(r && r.expiresAt > Date.now()); }
 function jfPlanRank(id) {
   const p = JF_PLAN_CONFIG && JF_PLAN_CONFIG.plans[id];
   return p ? p.rank : Math.max(0, JF_PLAN_IDS.indexOf(id));
@@ -146,12 +171,17 @@ function jfCheapestPrice(planId) {
 }
 
 
-const JF_FEATURE_FALLBACK = {"full_syllabus": "free", "all_solutions": "free", "formula_physics": "free", "daily_practice": "free", "topic_tests": "free", "sectional_tests": "free", "formula_all": "basic", "pyq_jee_main_neet": "basic", "chapter_analytics": "basic", "pyq_jee_advanced": "pro", "spaced_revision": "pro", "weak_chapter_drills": "pro", "exam_booster": "pro", "full_analytics": "pro", "weekly_adaptive_plan": "pro", "concept_notes": "pro", "mock_review_report": "max", "percentile_estimate": "pro", "college_list": "max", "replan_after_mock": "max", "parent_weekly_report": "max"};   // copy of backend/plans.config.json features
+const JF_FEATURE_FALLBACK = {"full_syllabus": "free", "all_solutions": "free", "formula_physics": "free", "daily_practice": "free", "topic_tests": "free", "sectional_tests": "free", "formula_all": "free", "chapter_analytics": "free", "pyq_jee_main_neet": "basic", "spaced_revision": "basic", "weak_chapter_drills": "basic", "exam_booster": "basic", "full_analytics": "basic", "weekly_adaptive_plan": "basic", "pyq_jee_advanced": "pro", "concept_notes": "pro", "percentile_estimate": "pro", "mock_review_report": "pro", "replan_after_mock": "pro", "parent_weekly_report": "parent", "college_list": "parent"}   // copy of backend/plans.config.json features
 function isPlanAllowed(feature) {
   const key = JF_LEGACY_FEATURE[feature] || feature;
   const feats = (JF_PLAN_CONFIG && JF_PLAN_CONFIG.features) || JF_FEATURE_FALLBACK;   // never 'everything unlocked' when /plans is unreachable
   const minPlan = feats[key];
   if (!minPlan) return true;                      // ungated
+  if (jfIsAddon(minPlan)) {                       // v7.9: add-on feature (e.g. parent report)
+    const a = (JF_PLAN_CONFIG && (JF_PLAN_CONFIG.addons || {})[minPlan]) || { requires: 'basic', includedWith: ['max'] };
+    if ((a.includedWith || []).includes(getUserPlan())) return true;
+    return jfAddonActive(minPlan) && isPlanAtLeast(a.requires || 'basic');
+  }
   return isPlanAtLeast(minPlan);
 }
 /** can(feature): true if the user's server-loaded plan unlocks it (config-driven). */
@@ -168,7 +198,7 @@ function jfLockedCardHTML(feature, title) {
   return '<div class="card" style="padding:18px;text-align:center;margin-bottom:12px;">'
     + '<div style="font-size:24px;margin-bottom:6px;">🔒</div>'
     + '<div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:4px;">' + (title || JF_FEATURE_LABEL[feature] || 'Premium feature') + '</div>'
-    + '<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">Included in ' + (min ? jfPlanName(min) : 'a paid plan') + ' and above.</div>'
+    + '<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">' + (min && jfIsAddon(min) ? 'Part of the ' + jfPlanName(min) + ' (with Plus or Pro).' : 'Included in ' + (min ? jfPlanName(min) : 'a paid plan') + ' and above.') + '</div>'
     + '<button data-onclick="showUpgradeSheet(\'' + feature + '\')" style="padding:10px 18px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;cursor:pointer;">See plans</button></div>';
 }
 async function jfStartTrial() {
@@ -205,7 +235,7 @@ function _jfPlanCardsHTML(currentPlan) {
   const cfg = JF_PLAN_CONFIG;
   if (!cfg) return '<div style="padding:16px;text-align:center;color:var(--text3);font-size:13px;">Plans are unavailable right now. Check your connection and try again.</div>';
   const curRank = jfPlanRank(currentPlan);
-  const paid = Object.keys(cfg.plans).filter(id => cfg.plans[id].rank > 0).sort((a, b) => cfg.plans[a].rank - cfg.plans[b].rank);
+  const paid = Object.keys(cfg.plans).filter(id => cfg.plans[id].rank > 0 && Object.keys(cfg.plans[id].prices || {}).length).sort((a, b) => cfg.plans[a].rank - cfg.plans[b].rank);
   return paid.map(pid => {
     const p = cfg.plans[pid], st = JF_PLAN_STYLE[pid] || JF_PLAN_STYLE.free, lim = cfg.limits[pid] || {};
     const isCurrent = pid === currentPlan;
@@ -217,10 +247,10 @@ function _jfPlanCardsHTML(currentPlan) {
     Object.keys(cfg.features).forEach(f => {
       if (cfg.features[f] === pid && !JF_FEATURE_NOT_BUILT.has(f) && JF_FEATURE_LABEL[f]) perks.push(JF_FEATURE_LABEL[f]);
     });
-    const terms = ['monthly', 'exam_pass', 'yearly'].filter(t => p.prices[t] && (t !== 'exam_pass' || cfg.examPassOpen));
+    const terms = ['monthly', 'exam_pass', 'exam_pass_next', 'yearly'].filter(t => p.prices[t] && jfTermOpen(t, cfg));
     const buttons = lower
       ? `<div style="font-size:12px;color:var(--text3);text-align:center;padding:6px 0;">Included in your current plan</div>`
-      : terms.map(t => `<button data-onclick="initiateRazorpayPayment('${pid}','${t}')" style="flex:1;min-width:0;padding:10px 6px;border-radius:10px;border:1.5px solid ${st.color};background:${t === 'exam_pass' ? st.color : 'transparent'};color:${t === 'exam_pass' ? '#fff' : st.color};font-size:12px;font-weight:800;cursor:pointer;line-height:1.3;">${JF_TERM_LABEL[t]}<br>${jfRupees(p.prices[t])}</button>`).join('');
+      : terms.map(t => `<button data-onclick="initiateRazorpayPayment('${pid}','${t}')" style="flex:1;min-width:0;padding:10px 6px;border-radius:10px;border:1.5px solid ${st.color};background:${t === 'exam_pass' ? st.color : 'transparent'};color:${t === 'exam_pass' ? '#fff' : st.color};font-size:12px;font-weight:800;cursor:pointer;line-height:1.3;">${jfTermLabel(t, cfg)}<br>${jfRupees(p.prices[t])}</button>`).join('');
     return `
       <div class="upgrade-plan-card${isCurrent ? ' highlight' : ''}" style="border-color:${st.color}20;">
         <div style="padding:14px 16px;background:${st.bg};">
@@ -250,7 +280,7 @@ function updatePlanBadge() {
   const plan = getUserPlanV5();
   const badgeEl = document.getElementById('plan-tier-badge');
   if (!badgeEl) return;
-  const labels = { free:'FREE', basic:'BASIC', pro:'PRO', max:'MAX' };
+  const labels = { free:'FREE', basic:'PLUS', pro:'PRO', max:'MAX' };
   const icons  = { free:'', basic:'⚡', pro:'🔥', max:'👑' };
   badgeEl.className = 'plan-tier-badge plan-badge-' + plan;
   badgeEl.textContent = (icons[plan] ? icons[plan] + ' ' : '') + labels[plan];
@@ -269,7 +299,7 @@ function showPaymentLoading(show) {
 function showPaymentSuccess(plan) {
   // Close upgrade sheet, show congrats
   closeUpgradeSheet();
-  showToast('🎉 ' + plan.name + ' plan activated! Welcome aboard.', 'success');
+  showToast('🎉 ' + plan.name + (/add-on/i.test(plan.name) ? ' is active!' : ' plan activated! Welcome aboard.'), 'success');
   updatePlanBadge();
   renderHome();
   // v7.7: tell website buyers their plan is active and how to use it in the Android app (same account).
@@ -282,7 +312,7 @@ function showPaymentSuccess(plan) {
    UPGRADE SHEET
    ═══════════════════════════════════════════════════ */
 function showUpgradeSheet(featureName) {
-  if (JF_IS_PLAY_BUILD) { showToast('This feature isn\'t available in the app yet.', 'info'); return; }
+  if (JF_IS_PLAY_BUILD && !JF_NATIVE_APP) { showToast('This feature isn\'t available in the app yet.', 'info'); return; }
   const overlay = document.getElementById('upgrade-sheet-overlay');
   const banner  = document.getElementById('upgrade-feature-banner');
   const cards   = document.getElementById('upgrade-plan-cards');
@@ -296,7 +326,7 @@ function showUpgradeSheet(featureName) {
   const key = JF_LEGACY_FEATURE[featureName] || featureName;
   const minPlan = JF_PLAN_CONFIG && JF_PLAN_CONFIG.features[key];
   if (banner) {
-    banner.textContent = minPlan ? (JF_FEATURE_LABEL[key] || 'This feature') + ' is included in ' + jfPlanName(minPlan) + ' and above.' : '';
+    banner.textContent = !minPlan ? '' : (JF_FEATURE_LABEL[key] || 'This feature') + (jfIsAddon(minPlan) ? ' is part of the ' + jfPlanName(minPlan) + ' (with Plus or Pro).' : ' is included in ' + jfPlanName(minPlan) + ' and above.');
     banner.style.display = minPlan ? 'block' : 'none';
   }
   if (cards) {
@@ -1014,11 +1044,14 @@ let _jfFbReady = false;
 /* Running inside the Google Play (TWA) app? The Android wrapper opens /?src=twa */
 /* Play Store build (store mode, see jf-store.js). v7.6: kept in sessionStorage, not localStorage — the Android app (TWA)
    shares Chrome's storage with the website, so a localStorage flag also hid prices on the website after one app launch. */
+/* v8.0: the Android app (android/project) gives its pages JFNativeBridge (only on https://jeeforge.netlify.app). In the app,
+   free files come from inside the APK and plans are bought with Google Play Billing (jf-native.js). */
+const JF_NATIVE_APP = !!(window.JFNativeBridge && typeof window.JFNativeBridge.postMessage === 'function');
 const JF_IS_PLAY_BUILD = (function () {
   try {
     localStorage.removeItem('jf_play_build');   // pre-v7.6 flag
     const p = new URLSearchParams(location.search);
-    if (p.get('src') === 'twa' || p.get('src') === 'play' || document.referrer.indexOf('android-app://') === 0) sessionStorage.setItem('jf_store_build', '1');
+    if (JF_NATIVE_APP || p.get('src') === 'twa' || p.get('src') === 'play' || p.get('src') === 'app' || document.referrer.indexOf('android-app://') === 0) sessionStorage.setItem('jf_store_build', '1');
     return sessionStorage.getItem('jf_store_build') === '1';
   } catch (e) { return false; }
 })();
@@ -1126,6 +1159,8 @@ async function refreshPlanFromServer() {
   try {
     const data = await _jfFbGet('users/' + _jfUser.uid + '/plan');
     _jfPlan = (data && typeof data === 'object') ? data : { plan: 'free', planExpiresAt: 0 };
+    const ad = await _jfFbGet('users/' + _jfUser.uid + '/addons').catch(() => null);
+    _jfAddons = (ad && typeof ad === 'object') ? ad : {};
   } catch (e) {
     console.warn('[JEEForge] plan fetch failed:', e.message);
   }
@@ -1284,33 +1319,41 @@ async function authSignUp() {
   const username = document.getElementById('su-username').value.trim().toLowerCase();
   const password = document.getElementById('su-password').value;
   const confirmP = document.getElementById('su-confirm').value;
-  if (!name) return showAuthError('Please enter your name.');
-  if (!/^[a-z0-9_]{3,20}$/.test(username)) return showAuthError('Username: 3–20 chars, letters/numbers/underscore.');
-  if (!_jfValidPassword(password)) return showAuthError('Password: min 8 characters, include a letter and a number.');
-  if (password !== confirmP) return showAuthError('Passwords do not match.');
+  const isEmail  = username.includes('@');
+  if (!name) return showAuthError('Please enter your name.', 'su-name');
+  if (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(username)) return showAuthError('That email does not look right. Check it, e.g. name@gmail.com.', 'su-username');
+  if (!isEmail && !/^[a-z0-9_]{3,20}$/.test(username)) return showAuthError('Username: 3–20 letters, numbers or _ (no spaces). Or enter your email.', 'su-username');
+  if (!_jfValidPassword(password)) return showAuthError('Password: at least 8 characters, with a letter and a number.', 'su-password');
+  if (password !== confirmP) return showAuthError('The two passwords are not the same.', 'su-confirm');
+  _jfAuthBusy('su-btn', true);
   try {
-    await _jfCreateAccount(_jfUsernameToEmail(username), password, name, 'username');
-    showAuthSuccess('Account created! Welcome, ' + name + '!');
+    await _jfCreateAccount(isEmail ? username : _jfUsernameToEmail(username), password, name, isEmail ? 'email' : 'username');
+    showAuthSuccess(isEmail ? 'Account created! We sent you a link to verify your email.' : 'Account created! Welcome, ' + name + '!');
     // onAuthStateChanged → _jfOnSignedIn handles the rest
   } catch (e) {
-    showAuthError(e.code === 'auth/email-already-in-use' ? 'Username already taken.' : _jfAuthMsg(e));
-  }
+    showAuthError(e.code === 'auth/email-already-in-use' ? (isEmail ? 'An account with this email already exists. Sign in instead.' : 'That username is taken. Try another one.') : _jfAuthMsg(e), e.code === 'auth/email-already-in-use' ? 'su-username' : null);
+  } finally { _jfAuthBusy('su-btn', false); }
 }
 
 async function authSignIn() {
   if (!_jfRequireFb()) return;
   const raw      = document.getElementById('si-username').value;
   const password = document.getElementById('si-password').value;
-  if (!raw.trim()) return showAuthError('Enter your username or email.');
-  if (!password)   return showAuthError('Please enter your password.');
+  if (!raw.trim()) return showAuthError('Enter your email or username.', 'si-username');
+  if (!password)   return showAuthError('Enter your password.', 'si-password');
+  _jfAuthBusy('si-btn', true);
   try {
     await firebase.auth().signInWithEmailAndPassword(_jfLoginIdToEmail(raw), password);
     showAuthSuccess('Welcome back! 🎉');
-  } catch (e) { showAuthError(_jfAuthMsg(e)); }
+  } catch (e) {
+    const wrong = /user-not-found|wrong-password|invalid-credential|invalid-login-credentials/.test(e.code || '');
+    showAuthError(wrong ? 'Wrong email/username or password. Check them and try again — or tap "Forgot password?".' : _jfAuthMsg(e), wrong ? 'si-password' : null);
+  } finally { _jfAuthBusy('si-btn', false); }
 }
 
 async function _jfGoogle() {
   if (!_jfRequireFb()) return;
+  jfAuthGoogleState('opening');
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
@@ -1320,11 +1363,12 @@ async function _jfGoogle() {
       return;
     }
     await firebase.auth().signInWithPopup(provider);
-    showAuthSuccess('Signed in with Google!');
+    jfAuthGoogleState('working');
   } catch (e) {
     if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
       try { await firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider()); return; } catch (e2) {}
     }
+    if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return jfAuthGoogleCancelled();
     showAuthError(_jfAuthMsg(e));
   }
 }
@@ -1333,6 +1377,7 @@ function authGoogleSignIn() { _jfGoogle(); }
 function submitGoogleAuth() { _jfGoogle(); }
 
 async function submitEmailAuth() {
+  if (!document.getElementById('e-email')) return jfAuthPage(emailAuthMode === 'signin' ? 'signin' : 'signup');
   if (!_jfRequireFb()) return;
   const isSignup = emailAuthMode === 'signup';
   const name     = isSignup ? _jfCleanName(document.getElementById('e-name').value) : '';
@@ -1354,14 +1399,21 @@ async function submitEmailAuth() {
   } catch (e) { showAuthError(_jfAuthMsg(e)); }
 }
 
-async function authForgotPassword() {
+function authForgotPassword() {
+  const raw = ((document.getElementById('si-username') || {}).value || '').trim();
+  jfAuthPage('forgot');
+  const f = document.getElementById('fp-email'); if (f && raw.includes('@') && !f.value) f.value = raw;
+}
+async function jfSendReset() {
   if (!_jfRequireFb()) return;
-  const raw = (document.getElementById('si-username') || {}).value || '';
-  if (!raw.includes('@')) return showAuthError('Enter your account email above, then tap "Forgot password".');
+  const email = ((document.getElementById('fp-email') || {}).value || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAuthError('Enter the email of your account, e.g. name@gmail.com.', 'fp-email');
+  _jfAuthBusy('fp-btn', true);
   try {
-    await firebase.auth().sendPasswordResetEmail(raw.trim().toLowerCase());
-  } catch (e) { /* do not reveal whether account exists */ }
-  showAuthSuccess('If an account exists for that email, a reset link has been sent.');
+    await firebase.auth().sendPasswordResetEmail(email);
+  } catch (e) { if (e && e.code === 'auth/network-request-failed') { _jfAuthBusy('fp-btn', false); return showAuthError(_jfAuthMsg(e)); } /* never reveal whether an account exists */ }
+  _jfAuthBusy('fp-btn', false);
+  showAuthSuccess('If an account uses ' + email + ', a reset link is on its way. Check your inbox (and spam), then sign in with the new password.');
 }
 
 /* ── Cloud profile record (owner-writable, never includes plan) ─ */
@@ -1579,6 +1631,8 @@ async function jfPullProgress() {
   let cloud = null;
   try { cloud = await Promise.race([_jfFbGet('users/' + uid + '/progress'), new Promise((r) => setTimeout(() => r(null), 5000))]); } catch (e) { return; }
   const data = (cloud && cloud.data) || {};
+  // v8.1 fast start: the app may already be open; keep what was done since then (flush, merge, reload, all in one go).
+  if (_jfBooted) { try { saveUserData(uid); } catch (e) {} }
   USER_DATA_KEYS.forEach((k) => {
     if (!data[k]) return;
     let remote; try { remote = JSON.parse(data[k]); } catch (e) { return; }
@@ -1586,6 +1640,7 @@ async function jfPullProgress() {
     const merged = _jfMergeVal(local, remote);
     try { localStorage.setItem(k + '_' + uid, JSON.stringify(merged)); } catch (e) {}
   });
+  if (_jfBooted) { try { _jfLoadLocalUserData(uid); } catch (e) {} }
 }
 async function jfPushProgress(useBeacon) {
   if (!_jfUser || !_jfSyncDirty) return;
@@ -1671,6 +1726,19 @@ function checkAuthAndBoot() {
   firebase.auth().getRedirectResult().catch((e) => { if (e && e.code && e.code !== 'auth/no-auth-event') { console.warn('[auth] redirect', e.code); try { showAuthError(_jfAuthMsg(e)); } catch (x) {} } });
   firebase.auth().onAuthStateChanged(async (user) => {
     if (user) {
+      // v8.1 fast start: a returning student on this phone opens at once with what the phone already has (profile,
+      // progress, the last known plan for display); plan, consent, cloud progress and exam lock load right after and
+      // the screen refreshes. The server still checks the plan for anything paid. Before: 5 network waits first.
+      const ses = getSession();
+      if (!_jfBooted && ses && ses.uid === user.uid && localStorage.getItem('jf_profile_' + user.uid)) {
+        _jfUser = user; _jfBooted = true;
+        const pc = LS.get('jf_plan_cache', null); if (pc && typeof pc === 'object' && pc.plan) _jfPlan = pc;
+        _jfEnterApp(user.uid, user.displayName);
+        window._jfFastStart = true;
+        try { await _jfOnSignedIn(user); } catch (e) { console.warn('[boot] background sign-in steps', e && e.message); }
+        try { if (typeof renderProfile === 'function' && navTab === 'profile') renderProfile(); switchTab(navTab || 'home'); } catch (e) {}
+        return;
+      }
       await _jfOnSignedIn(user);
       if (!_jfBooted) { _jfBooted = true; _jfEnterApp(user.uid, user.displayName); }
     } else {
@@ -1815,15 +1883,80 @@ async function sendDoubt() {
 // Simple hash function (not cryptographic, but good enough for local-only app)
 /* [v6] removed: simpleHash — see JEEForge v6 auth layer */
 
-function authSwitchTab(tab) {
-  document.getElementById('tab-signin').classList.toggle('active', tab === 'signin');
-  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
-  const _el0=document.getElementById('signin-form');if(_el0){_el0.style.display=tab === 'signin' ? 'block' : 'none';}
-  const _elSU=document.getElementById('signup-form');if(_elSU)_elSU.style.display=tab==='signup'?'block':'none';
-  const _el1=document.getElementById('auth-error');if(_el1){_el1.style.display='none';}
-  document.getElementById('auth-success').style.display = 'none';
-  // Close social panels on tab switch
-  closeGooglePanel(); closeEmailPanel();
+function authSwitchTab(tab) { jfAuthPage(tab === 'signup' ? 'signup' : 'signin'); }
+
+/* v8.1 sign-in pages: welcome · google · signin · signup · forgot. Only one shows at a time. */
+const _JF_AUTH_TITLES = { signin: 'Sign in', signup: 'Create your free account', forgot: 'Reset your password' };
+function jfAuthPage(name) {
+  const $ = (id) => document.getElementById(id);
+  const inMore = name === 'signin' || name === 'signup' || name === 'forgot';
+  const show = (el, on) => { if (el) el.style.display = on ? 'block' : 'none'; };
+  show($('auth-p-welcome'), name === 'welcome');
+  show($('auth-p-google'), name === 'google');
+  show($('auth-more'), inMore);
+  show($('signin-form'), name === 'signin');
+  show($('signup-form'), name === 'signup');
+  show($('forgot-form'), name === 'forgot');
+  const t = $('auth-page-title'); if (t && _JF_AUTH_TITLES[name]) t.textContent = _JF_AUTH_TITLES[name];
+  const btn = $('auth-more-btn'); if (btn) btn.setAttribute('aria-expanded', String(inMore));
+  document.querySelectorAll('#auth-screen .auth-msg').forEach((m) => { m.className = 'auth-msg'; m.textContent = ''; });
+  document.querySelectorAll('#auth-screen .auth-inp-bad').forEach((x) => x.classList.remove('auth-inp-bad'));
+  const lp = $('jfx-landing'); if (lp) lp.style.display = name === 'welcome' ? '' : 'none';
+  const card = document.querySelector('#auth-screen .auth-card');
+  if (card && card.getBoundingClientRect().top < 0) try { card.scrollIntoView({ block: 'start' }); } catch (e) {}
+  const first = { signin: 'si-username', signup: 'su-name', forgot: 'fp-email' }[name];
+  if (first) { const f = $(first); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }
+}
+function _jfAuthActivePage() {
+  const pages = document.querySelectorAll('#auth-screen .auth-page');
+  for (const p of pages) if (p.offsetParent !== null) return p;
+  return null;
+}
+function _jfAuthBusy(id, on) { const b = document.getElementById(id); if (b) { b.classList.toggle('is-busy', !!on); b.setAttribute('aria-busy', String(!!on)); } }
+function _jfAuthSay(kind, msg, field) {
+  const page = _jfAuthActivePage();
+  const box = page && page.querySelector('.auth-msg');
+  if (!box) { try { if (typeof showToast === 'function') showToast(msg); } catch (e) {} return; }
+  box.className = 'auth-msg ' + (kind === 'err' ? 'is-err' : 'is-ok');
+  box.textContent = (kind === 'err' ? '⚠️ ' : '✅ ') + msg;
+  if (field) {
+    const f = document.getElementById(field);
+    if (f) { f.classList.add('auth-inp-bad'); f.addEventListener('input', () => f.classList.remove('auth-inp-bad'), { once: true }); if (field.endsWith('password') || field === 'su-confirm') f.select && f.select(); try { f.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  // the message is under the button you pressed — bring it into view (no scrolling up to find it)
+  try { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { box.scrollIntoView(); } catch (x) {} }
+}
+
+/* Google page: opening → working → (signed in) · or error / cancelled with what to do next. */
+function jfAuthGoogleState(state, text) {
+  const $ = (id) => document.getElementById(id);
+  if (!$('auth-p-google')) return;
+  if (state !== 'error' || !_jfAuthActivePage() || _jfAuthActivePage().id !== 'auth-p-google') jfAuthPage('google');
+  const S = {
+    opening: ['Opening Google…', 'Pick your Google account in the window that opens.'],
+    working: ['Signing you in…', 'Google said yes. Setting up your account — this takes a few seconds.'],
+    chrome:  ['Finish in Chrome', 'Chrome opened to sign you in with Google. Pick your account there — you come back here by yourself.'],
+    error:   ['Google sign-in did not finish', ''],
+    cancelled: ['Google sign-in was closed', '']
+  }[state] || ['', ''];
+  const busy = state === 'opening' || state === 'working' || state === 'chrome';
+  $('auth-g-spin').style.display = busy ? '' : 'none';
+  $('auth-g-icon').style.display = busy ? 'none' : 'flex';
+  $('auth-g-title').textContent = S[0];
+  $('auth-g-text').textContent = text || S[1];
+  $('auth-g-text').style.display = (text || S[1]) ? '' : 'none';
+  $('auth-g-actions').style.display = busy ? 'none' : 'block';
+  const ch = $('auth-g-chrome'); if (ch) ch.style.display = (!busy && window._jfGoogleBrowser && window.JFNative && JFNative.info && JFNative.info.browserSignIn) ? 'block' : 'none';
+}
+function jfAuthGoogleCancelled() {
+  const app = !!(window.JFNative && JFNative.info && JFNative.info.browserSignIn);
+  jfAuthGoogleState('cancelled', app
+    ? 'Closed the Google window? Tap "Try again". Picked an account but came back here? Tap "Continue in Chrome instead" — it works on every phone.'
+    : 'Closed the Google window? Tap "Try again", or use email or username.');
+}
+async function jfAuthGoogleChrome() {
+  try { if (window._jfGoogleBrowser && await window._jfGoogleBrowser()) return jfAuthGoogleState('chrome'); } catch (e) {}
+  showAuthError('Chrome sign-in could not start. Use email or username for now.');
 }
 
 // ── GOOGLE AUTH ──
@@ -1838,43 +1971,18 @@ function closeGooglePanel() {
 
 // ── EMAIL AUTH ──
 let emailAuthMode = 'signup';
-function authEmailSignUp() {
-  emailAuthMode = 'signup';
-  const _el4=document.getElementById('email-panel-title');if(_el4){_el4.textContent='Email Sign Up';}
-  document.getElementById('email-name-row').style.display = 'block';
-  const _el5=document.getElementById('e-action-btn');if(_el5){_el5.textContent='Create Account →';}
-  closeGooglePanel();
-  const p = document.getElementById('email-auth-panel');
-  p.style.display = p.style.display === 'none' ? 'block' : 'none';
-}
-function authEmailSignIn() {
-  emailAuthMode = 'signin';
-  const _el6=document.getElementById('email-panel-title');if(_el6){_el6.textContent='Email Sign In';}
-  document.getElementById('email-name-row').style.display = 'none';
-  const _el7=document.getElementById('e-action-btn');if(_el7){_el7.textContent='Sign In →';}
-  closeGooglePanel();
-  const p = document.getElementById('email-auth-panel');
-  p.style.display = p.style.display === 'none' ? 'block' : 'none';
-}
-function closeEmailPanel() {
-  const p = document.getElementById('email-auth-panel');
-  if (p) p.style.display = 'none';
-}
+function authEmailSignUp() { jfAuthPage('signup'); }
+function authEmailSignIn() { jfAuthPage('signin'); }
+function closeEmailPanel() {}
 /* [v6] removed: submitEmailAuth — see JEEForge v6 auth layer */
 
-function showAuthError(msg) {
-  const el = document.getElementById('auth-error');
-  el.textContent = '⚠️ ' + msg;
-  el.style.display = 'block';
-  const _el8=document.getElementById('auth-success');if(_el8){_el8.style.display='none';}
+function showAuthError(msg, field) {
+  const page = _jfAuthActivePage();
+  if (page && page.id === 'auth-p-google') jfAuthGoogleState('error');
+  _jfAuthSay('err', msg, field);
 }
 
-function showAuthSuccess(msg) {
-  const el = document.getElementById('auth-success');
-  el.textContent = '✅ ' + msg;
-  el.style.display = 'block';
-  const _el9=document.getElementById('auth-error');if(_el9){_el9.style.display='none';}
-}
+function showAuthSuccess(msg) { _jfAuthSay('ok', msg); }
 
 /* [v6] removed: getUsers — see JEEForge v6 auth layer */
 
@@ -1961,6 +2069,7 @@ function showAuthScreen() {
   const _el14=document.getElementById('splash');if(_el14){_el14.style.display='none';}
   const _elAS=document.getElementById('auth-screen');if(_elAS)_elAS.style.display='flex';
   document.getElementById('auth-screen').classList.add('active');
+  try { jfAuthPage('welcome'); } catch (e) {}
 }
 
 function startOnboardingWithName(name, username) {
@@ -3422,7 +3531,7 @@ const SYLLABUS = {
   },
   chemistry:{
     name:"Chemistry",icon:"🧪",color:"#059669",
-    chapters:["Some Basic Concepts in Chemistry","Atomic Structure","Chemical Bonding & Molecular Structure","Chemical Thermodynamics","Solutions","Equilibrium","Redox Reactions & Electrochemistry","Chemical Kinetics","Solid State","Surface Chemistry","Environmental Chemistry","Classification of Elements & Periodicity","P-Block Elements","D & F Block Elements","Co-ordination Compounds","Some Basic Principles of Organic Chemistry","Hydrocarbons","Organic Compounds (Halogens)","Organic Compounds (Oxygen)","Organic Compounds (Nitrogen)","Biomolecules","Practical Chemistry"],
+    chapters:["Some Basic Concepts in Chemistry","Atomic Structure","Chemical Bonding & Molecular Structure","Chemical Thermodynamics","Solutions","Equilibrium","Redox Reactions & Electrochemistry","Chemical Kinetics","Solid State","Surface Chemistry","Environmental Chemistry","Classification of Elements & Periodicity","P-Block Elements","D & F Block Elements","Co-ordination Compounds","Some Basic Principles of Organic Chemistry","Hydrocarbons","Purification and Characterisation of Organic Compounds","Organic Compounds (Halogens)","Organic Compounds (Oxygen)","Organic Compounds (Nitrogen)","Biomolecules","Practical Chemistry"],
     units:[
       {unit:"🧮 PHYSICAL CHEMISTRY",color:"#0891B2",chapters:[
         {name:"Some Basic Concepts in Chemistry",cls:"11",mainW:"Medium",advW:"Low",type:"Formula Based",pyq:"25+",icon:"🧮"},
@@ -3437,6 +3546,7 @@ const SYLLABUS = {
       {unit:"🧬 ORGANIC CHEMISTRY",color:"#059669",chapters:[
         {name:"Some Basic Principles of Organic Chemistry",cls:"11",mainW:"🔥 Very High",advW:"🔥 Very High",type:"🧠 Concept Heavy — GOC",pyq:"70+",icon:"🔗"},
         {name:"Hydrocarbons",cls:"11",mainW:"High",advW:"High",type:"🧠 Concept Heavy",pyq:"50+",icon:"⛽"},
+        {name:"Purification and Characterisation of Organic Compounds",cls:"11",mainW:"Medium",advW:"Medium",type:"Memory Based",pyq:"20+",icon:"🧪"},
         {name:"Organic Compounds (Halogens)",cls:"12",mainW:"High",advW:"High",type:"🧠 Mechanism Depth",pyq:"45+",icon:"🌡️"},
         {name:"Organic Compounds (Oxygen)",cls:"12",mainW:"High",advW:"High",type:"🧠 Mechanism Depth",pyq:"55+",icon:"🫧"},
         {name:"Organic Compounds (Nitrogen)",cls:"12",mainW:"Medium",advW:"Medium",type:"Memory Based",pyq:"35+",icon:"🟦"},
@@ -3451,6 +3561,15 @@ const SYLLABUS = {
         {name:"Surface Chemistry",cls:"12",mainW:"Low–Medium",advW:"Low",type:"Memory Based",pyq:"20+",icon:"🪞"},
         {name:"Environmental Chemistry",cls:"11",mainW:"Low",advW:"Low",type:"Memory Based",pyq:"10+",icon:"🌱"},
         {name:"Practical Chemistry",cls:"12",mainW:"Medium",advW:"Low",type:"Memory Based",pyq:"15+",icon:"🧫"},
+      ]},
+      // v8.1: in the JEE Advanced syllabus only (removed from JEE Main 2027 and NEET UG)
+      {unit:"🎯 JEE ADVANCED ONLY",color:"#B45309",badge:"Not in JEE Main / NEET",chapters:[
+        {name:"States of Matter: Gases and Liquids",cls:"11",advW:"Medium",type:"Formula Based",icon:"💨"},
+        {name:"Hydrogen",cls:"11",advW:"Low",type:"Memory Based",icon:"💧"},
+        {name:"s-Block Elements",cls:"11",advW:"Medium",type:"Memory Based",icon:"🧂"},
+        {name:"Isolation of Metals (Metallurgy)",cls:"12",advW:"Low",type:"Memory Based",icon:"⛏️"},
+        {name:"Polymers",cls:"12",advW:"Low",type:"Memory Based",icon:"🧵"},
+        {name:"Chemistry in Everyday Life",cls:"12",advW:"Low",type:"Memory Based",icon:"💊"},
       ]}
     ]
   },
@@ -3636,6 +3755,8 @@ const Q_TYPE = { MCQ:'mcq', NUM:'num', AR:'ar' };
 // num = numerical answer (integer/decimal), o:null, a:<number>, tolerance:<number>
 // ar  = assertion-reason, standard 4 options
 function getQType(q) { return q.type || Q_TYPE.MCQ; }
+/* v8.1: questions written by JEEForge carry src "jf" */
+function jfSrcLabel(src) { return src === 'jf' ? 'JEEForge original' : src; }
 
 // ═══════════════════════════════════════════════════════════════
 // QUESTION BANK — 500+ Questions from Source Documents
@@ -4125,6 +4246,8 @@ let sesStats={correct:0,total:0};
 
 /* [v6] removed: getUserPlan — see JEEForge v6 auth layer */
 /* [v6] removed: setUserPlan — see JEEForge v6 auth layer */
+/* ISO week id like "2026-48" (the streak freeze resets every Monday). */
+function jfIsoWeek(t){const d=new Date(t||Date.now());d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+'-'+(1+Math.round(((d-w1)/86400000-3+(w1.getDay()+6)%7)/7));}
 function isPlanAtLeast(required) { return jfPlanRank(getUserPlan()) >= jfPlanRank(required); }
 function getFreeQuestionsToday(){
   const today = new Date().toDateString();
@@ -4655,7 +4778,9 @@ function migrateV28ToV29() {
 // ═══════════════════════════════════════════════════════════════
 window.addEventListener('DOMContentLoaded',()=>{
   // Register service worker — inlined as Blob so it works in single-file deployments
-  if ('serviceWorker' in navigator) {
+  // v8.0: the Android app serves its files from inside the APK, so it needs no service worker (and must not keep one).
+  if (JF_NATIVE_APP && 'serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
+  else if ('serviceWorker' in navigator) {
     // v7.7: only remove stray workers that are not /sw.js. (The old check unregistered our own worker on every load,
     // so the app could not open offline.)
     navigator.serviceWorker.getRegistrations().then(regs=>{
@@ -4683,7 +4808,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   if(sd.lastDate&&sd.lastDate!==todayStr()&&sd.lastDate!==yest){
     // Streak freeze: one missed day per week is forgiven automatically.
     const dayBefore=new Date(Date.now()-2*86400000).toDateString();
-    const wk=(()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+'-'+(1+Math.round(((d-w1)/86400000-3+(w1.getDay()+6)%7)/7));})();
+    const wk=jfIsoWeek();
     if(sd.lastDate===dayBefore && sd.count>0 && LS.get('jf_freeze_week','')!==wk){
       LS.set('jf_freeze_week',wk); sd.lastDate=yest; LS.set("jf_streak",sd);
       setTimeout(()=>showToast('🧊 Streak freeze used — your '+sd.count+'-day streak is safe. 1 freeze per week.','info'),2500);
@@ -4705,7 +4830,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     checkPlanExpiry();
     // AUTH CHECK
     checkAuthAndBoot();
-  },1800);
+  },120);   // v8.1: was 1800 ms of splash before anything happened (Play check: start < 2 s on a mid phone)
 });
 
 // ═══════════════════════════════════════════════════════════════
@@ -4852,7 +4977,7 @@ function switchTab(tab){
     }
   });
   if(tab!=='practice') _spacedReviewMode=false;
-  if(tab==='practice') openDiffModal();
+  // v7.9: the Practice tab opens on its hub (three big choices). Adaptive practice is under "More" (openDiffModal).
   if(tab==='progress'){renderProgress();renderAnalytics();}
   if(tab==='profile') renderProfile();
   if(tab==='mistakes'){renderMistakeBook();}
@@ -5034,6 +5159,14 @@ function renderHome(){
   })();
   // Streak card
   (document.getElementById('streak-count')||{}).innerHTML=`${streakData.count} <span class="streak-unit">days</span>`;
+  // v7.9: show the weekly streak freeze (1 missed day a week is forgiven automatically at app start)
+  (function(){
+    const used = LS.get('jf_freeze_week','') === jfIsoWeek();
+    let el = document.getElementById('jf-freeze');
+    const anchor = document.getElementById('streak-best');
+    if (!el && anchor && anchor.parentNode) { el = document.createElement('div'); el.id = 'jf-freeze'; el.style.cssText = 'font-size:11px;color:rgba(255,255,255,0.8);margin-top:3px;'; anchor.parentNode.parentNode.insertBefore(el, anchor.parentNode.nextSibling); }
+    if (el) el.textContent = used ? '🧊 Streak freeze used this week · new one on Monday' : '🧊 1 streak freeze ready · a missed day this week is forgiven';
+  })();
   // v5.0: Best streak secondary stat
   const _bestStreak = Math.max(LS.get('jf_best_streak', 0), streakData.count);
   LS.set('jf_best_streak', _bestStreak);
@@ -5220,7 +5353,8 @@ function launchChapterMode(){
   const [subj,ch]=val.split('|||');
   document.querySelector('[data-onclick="this.closest(\'div\').parentNode.remove()"]')?.closest('div')?.parentNode?.remove();
   document.querySelectorAll('div').forEach(d=>{if(d.style.zIndex==='2000')d.remove();});
-  let pool=Q.filter(q=>q.s===subj&&q.ch===ch).map(shuffleQuestion);
+  const _sid=jfSylIdFor(subj,ch);
+  let pool=Q.filter(q=>q.s===subj&&(q.ch===ch||(_sid&&q.c===_sid))).map(shuffleQuestion);
   if(!pool.length){alert("No questions for this chapter yet!");return;}
   pool=fisherShuffle(pool);
   quizPool=pool;qIdx=0;currentDiff=null;
@@ -5338,7 +5472,7 @@ function _renderQuizInner(){
     <span style="font-size:12px;color:var(--text3);">${q.ch}</span>
     <span class="diff-badge" style="background:${dc.bg};color:${dc.col};border:1px solid ${dc.bdr};">${q.d?.toUpperCase()}</span>
     ${(weakChapSel[q.s]||[]).includes(q.ch)?`<span class="diff-badge" style="color:var(--warn);background:var(--warnBg);border-color:var(--warnBdr);">🎯 Priority</span>`:''}
-    ${q.pyq?jfPyqBadge(q):(q.src?`<span style="font-size:10px;color:var(--text3);background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:2px 6px;">📖 ${q.src}</span>`:'')}
+    ${q.pyq?jfPyqBadge(q):(q.src?`<span style="font-size:10px;color:var(--text3);background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:2px 6px;">📖 ${jfEsc(jfSrcLabel(q.src))}</span>`:'')}
     ${q.type&&q.type!=='mcq'?`<span class="jfx-badge">${JF_TYPE_LABEL[q.type]||q.type}</span>`:''}${typeof jfHotBadge==='function'?jfHotBadge(q):''}
   `;
   
@@ -5490,7 +5624,7 @@ function renderQuizResult(){
             <span style="font-size:12px;color:var(--success);">${jfT(q,q.con)}</span>
         <button data-onclick="jfReportQuestion(${jfEsc(JSON.stringify(String(q.id)))})" style="display:block;margin-top:8px;background:none;border:none;color:var(--text3);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">Report an error in this question</button>
           </div>
-          ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${q.src}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
+          ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${jfEsc(jfSrcLabel(q.src))}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
         </div>
         <button data-onclick="nextQuestion()" class="btn-primary" style="margin-top:14px;">Next Question →</button>
       `;
@@ -5539,7 +5673,7 @@ function renderQuizResult(){
         <span style="font-size:12px;color:var(--success);">${jfT(q,q.con)}</span>
         <button data-onclick="jfReportQuestion(${jfEsc(JSON.stringify(String(q.id)))})" style="display:block;margin-top:8px;background:none;border:none;color:var(--text3);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">Report an error in this question</button>
       </div>
-      ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${q.src}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
+      ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${jfEsc(jfSrcLabel(q.src))}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
     </div>
     <button data-onclick="nextQuestion()" class="btn-primary" style="margin-top:14px;">Next Question →</button>
     ${isPlanAtLeast('pro')
@@ -5663,10 +5797,21 @@ function updateStatsFor(correct,q){
 // ═══════════════════════════════════════════════════════════════
 // SYLLABUS TAB
 // ═══════════════════════════════════════════════════════════════
+/* v8.1: the Syllabus tab's chapter names → official chapter id in jf-syllabus.js (questions carry it as q.c). */
+const JF_SYL_NAME_ALIAS={'physics & measurement':'p-units','oscillation & waves':'p-shm-waves','electromagnetic induction & ac':'p-emi-ac',
+  'organic compounds (halogens)':'c-halo','organic compounds (oxygen)':'c-oxygen','organic compounds (nitrogen)':'c-nitrogen','practical chemistry':'c-practical',
+  'excretory products & elimination':'b-excretion','biodiversity & conservation':'b-biodiversity','reproduction in organisms':'b-repro-organisms','digestion & absorption':'b-digestion'};
+function jfSylIdFor(subj,name){
+  if(!window.JF_SYL)return null;
+  const n=String(name||'').toLowerCase();if(JF_SYL_NAME_ALIAS[n])return JF_SYL_NAME_ALIAS[n];
+  const norm=(x)=>String(x).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+  return (JF_SYL.order[subj]||[]).find((id)=>norm(JF_SYL.chapters[id].n)===norm(name))||null;
+}
+function jfExamLetter(){return profile.exam==='NEET'?'N':profile.exam==='JEE_ADV'?'A':'M';}
 function renderSyllabus(){
   const isNEET=profile.exam==="NEET";
   const subjs=subjectsForExam(isNEET?"NEET":"JEE");
-  (document.getElementById('syl-head')||{}).textContent=`Syllabus — ${(profile.exam||"JEE").replace("_"," ")} 2026`;
+  (document.getElementById('syl-head')||{}).textContent=profile.exam==='NEET'?'NEET UG syllabus · NMC (latest official: 2026)':profile.exam==='JEE_ADV'?'JEE Advanced syllabus · IIT (latest official: 2026)':'Official NTA syllabus · JEE Main 2027';
   
   const wBadgeColor=(w)=>{
     if(!w)return{bg:'var(--card2)',col:'var(--text3)'};
@@ -5724,7 +5869,11 @@ function renderSyllabus(){
             ${unit.chapters.map((ch,ci)=>{
               const chName=ch.name||ch;
               const isPriority=(weakChapSel[subj]||[]).includes(chName);
-              const qCount=Q.filter(q=>q.s===subj&&q.ch===chName).length;
+              const sylId=jfSylIdFor(subj,chName),syl=sylId&&JF_SYL.chapters[sylId];
+              const qCount=Q.filter(q=>q.s===subj&&(q.ch===chName||(sylId&&q.c===sylId))).length;
+              const offExam=syl&&!syl.x.includes(jfExamLetter());
+              const tps=syl?Object.keys(syl.t).filter(t=>{const x=syl.t[t];return (typeof x==='string'?x:syl.x).includes(jfExamLetter());}):[];
+              const tN=(t)=>Q.filter(q=>q.c===sylId&&q.t===t).length;
               const wb=wBadgeColor(ch.mainW);
               const tb=typeColor(ch.type);
               return `<div style="background:var(--cardBg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:5px;margin-left:8px;">
@@ -5733,6 +5882,7 @@ function renderSyllabus(){
                   <span style="font-size:13px;font-weight:700;color:var(--text);flex:1;">${chName}</span>
                   ${ch.cls?`<span style="font-size:10px;font-weight:700;background:var(--accentLight);color:var(--accent);border-radius:4px;padding:1px 6px;">Cl.${ch.cls}</span>`:''}
                   ${isPriority?`<span style="font-size:10px;font-weight:700;background:var(--warnBg);padding:1px 7px;border-radius:10px;border:1px solid var(--warnBdr);color:var(--warn);">⚑</span>`:''}
+                  ${offExam?`<span style="font-size:10px;font-weight:700;background:var(--card2);padding:1px 7px;border-radius:10px;border:1px solid var(--border);color:var(--text3);">${syl.x?'Not in your exam':'Not in current syllabus'}</span>`:''}
                 </div>
                 ${ch.mainW||ch.type||ch.pyq?`
                 <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px;">
@@ -5741,6 +5891,7 @@ function renderSyllabus(){
                   ${ch.pyq?`<span style="font-size:10px;color:var(--text3);padding:2px 7px;border-radius:8px;background:var(--card2);">📊 ${ch.pyq} PYQs</span>`:''}
                   ${qCount>0?`<span style="font-size:10px;color:var(--accent);font-weight:700;">${qCount}Q available</span>`:''}
                 </div>`:''}
+                ${tps.length&&!offExam?`<details class="jfx-topics" style="margin-bottom:6px;"><summary>${tps.length} official topic${tps.length===1?'':'s'}</summary>${tps.map(t=>{const n=tN(t);return `<button class="jfx-topic-row" data-onclick="jfTopicPracticeT('${subj}','${encodeURIComponent('c:'+sylId).replace(/'/g,'%27')}','${encodeURIComponent(t).replace(/'/g,'%27')}')"><span>${jfEsc(t)}</span><b>${n?n+' Q':'coming soon'}</b></button>`;}).join('')}</details>`:''}
                 <button data-onclick="practiceChapter(this.dataset.subj,this.dataset.ch)" data-subj="${subj}" data-ch="${chName}" style="background:${S.color}11;border:1px solid ${S.color}44;border-radius:7px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;color:${S.color};width:100%;">▶ Practice This Chapter</button>
               </div>`;
             }).join('')}
@@ -5767,7 +5918,8 @@ function practiceChapter(subj,ch){
   // Build pool specifically for this subject/chapter
   const _el29=document.getElementById('diff-modal');if(_el29){_el29.style.display='none';}
   const pool=buildPool(null, subj);
-  const chPool=pool.filter(q=>q.ch===ch);
+  const _sid=jfSylIdFor(subj,ch);
+  const chPool=pool.filter(q=>q.ch===ch||(_sid&&q.c===_sid));
   const usePool=chPool.length>=2?chPool:pool;
   if(!usePool.length){alert("No questions for this chapter yet. Try Adaptive!");return;}
   quizPool=usePool;qIdx=0;
@@ -6188,7 +6340,7 @@ function renderProfile() {
     }
   }
   if(pRow){
-    const next = plan==='free' ? 'basic' : plan==='max' ? null : 'max';
+    const next = plan==='free' ? 'basic' : plan==='basic' ? 'pro' : null;   // v7.9: Max is no longer sold
     const price = next && jfCheapestPrice(next);
     if(!next || JF_IS_PLAY_BUILD) pRow.style.display='none';
     else { pRow.style.display='block'; pRow.querySelector('span').textContent = price ? 'Upgrade to ' + jfPlanName(next) + ' from ' + jfRupees(price) + ' →' : 'See plans →'; }
@@ -7761,7 +7913,9 @@ function _reCalcManual(score, maxMarks, examKey) {
 /* v7.7 College list (Max). Broad tiers only, from recent official closing-rank trends for the General category.
    JEE Main ranks lead to NITs, IIITs and GFTIs (JoSAA); IITs admit through JEE Advanced. Not a guarantee. */
 function _reCollegeLocked() {
-  return can('college_list') ? null : ['🔒 College list · Included in ' + (typeof jfPlanName === 'function' ? jfPlanName('max') : 'Max')];
+  // v7.9: the college list comes with the Parent add-on (legacy Max keeps it)
+  const _cl = (JF_PLAN_CONFIG && JF_PLAN_CONFIG.features.college_list) || 'parent';
+  return can('college_list') ? null : ['🔒 College list · ' + (jfIsAddon(_cl) ? 'Part of the ' + jfPlanName(_cl) : 'Included in ' + jfPlanName(_cl))];
 }
 function _rePredictCollege(air, isNEET) {
   const lock = _reCollegeLocked(); if (lock) return lock;
@@ -8796,8 +8950,8 @@ function jfOpenDetailsForm(done, beforePurchase) {
 async function jfRenderParentCorner() {
   const box = document.getElementById('parent-corner');
   if (!box) return;
-  if (JF_IS_PLAY_BUILD) { box.innerHTML = ''; return; }
-  const det = _jfUser ? await jfLoadDetails() : null;
+  // v8.1: the app shows the parent report too (the Parent add-on is sold in the app); paying rows stay website-only.
+  const det = _jfUser && !JF_IS_PLAY_BUILD ? await jfLoadDetails() : null;
   const d = (det && det.details) || null;
   const link = LS.get('jf_parent_link', null);
   const minor = _jfConsent && _jfConsent.minor;
@@ -8805,13 +8959,13 @@ async function jfRenderParentCorner() {
   const b = (label, fn, primary) => `<button data-onclick="${fn}" style="flex-shrink:0;padding:8px 12px;border-radius:9px;border:1.5px solid var(--accent);background:${primary ? 'var(--accent)' : 'transparent'};color:${primary ? '#fff' : 'var(--accent)'};font-size:12px;font-weight:800;cursor:pointer;">${label}</button>`;
   let report;
   if (!can('parent_weekly_report')) report = row('📊', 'Parent progress link 🔒', 'A read-only page for your parent: this week\'s questions, accuracy, mocks, weak chapters. ' + (JF_PLAN_CONFIG ? 'Included in ' + jfPlanName(JF_PLAN_CONFIG.features.parent_weekly_report) + '.' : ''), b('See plans', "showUpgradeSheet('parent_weekly_report')"));
-  else if (link) report = row('📊', 'Parent progress link · on', 'Your parent can open it any time. It always shows the latest week.', b('Send', 'jfShareParentLink()', true) + ' ' + b('Turn off', 'jfRevokeParentLink()'));
+  else if (link) report = row('📊', 'Parent progress link · on', 'Send this week\'s summary on WhatsApp. On the report page your parent can also choose to get it every Sunday.', b('Send on WhatsApp', 'jfShareParentLink()', true) + ' ' + b('Turn off', 'jfRevokeParentLink()'));
   else report = row('📊', 'Parent progress link', 'Make a read-only page your parent can open on WhatsApp. No login needed.', b('Create', 'jfCreateParentLink()', true));
   box.innerHTML = `<div class="sec-head">Parent corner</div><div class="card" style="padding:4px 0;margin-bottom:12px;">
     ${report}
-    ${row('💳', 'Ask a parent to pay', 'Sends a secure Razorpay link' + (d ? ' straight to ' + _e(d.parentName) + '\'s phone' : '') + '.', b('Choose plan', 'openPlanSheet()'))}
+    ${JF_IS_PLAY_BUILD ? '' : row('💳', 'Ask a parent to pay', 'Sends a secure Razorpay link' + (d ? ' straight to ' + _e(d.parentName) + '\'s phone' : '') + '.', b('Choose plan', 'openPlanSheet()'))}
     ${minor ? row('✅', 'Parent approval (under 18)', _jfConsent.consent === 'granted' ? 'Approved. Cloud backup and AI doubts are on.' : 'Needed for cloud backup and AI doubts.', _jfConsent.consent === 'granted' ? '' : b('Ask', 'jfShowParentConsentSheet()')) : ''}
-    ${row('🧾', 'Student details', d ? _e(d.fullName) + ' · ' + _e(d.city) + ' · parent ' + _e(d.parentName) : 'Not filled yet. Needed before buying a plan.', b(d ? 'Edit' : 'Fill', 'jfOpenDetailsForm(null,false)'))}
+    ${JF_IS_PLAY_BUILD ? '' : row('🧾', 'Student details', d ? _e(d.fullName) + ' · ' + _e(d.city) + ' · parent ' + _e(d.parentName) : 'Not filled yet. Needed before buying a plan.', b(d ? 'Edit' : 'Fill', 'jfOpenDetailsForm(null,false)'))}
   </div>`;
 }
 async function jfCreateParentLink() {
@@ -8823,10 +8977,20 @@ async function jfRevokeParentLink() {
   try { await jfApi('/parent-report/revoke', {}); LS.remove('jf_parent_link'); jfRenderParentCorner(); showToast('Parent link turned off.', 'info'); }
   catch (e) { showToast(e.message || 'Could not turn it off.', 'warn'); }
 }
+/* v8.1: this week's numbers from the phone's own activity log (same data the parent report uses). */
+function jfWeekSummary() {
+  const act = LS.get('jf_activity', {}) || {}; let q = 0, c = 0, days = 0;
+  for (let i = 0; i < 7; i++) { const d = new Date(Date.now() + 330 * 60000 - i * 86400000).toISOString().slice(0, 10); const a = act[d]; if (a && a.q) { q += a.q; c += a.c || 0; days++; } }
+  return { q, acc: q ? Math.round(c / q * 100) : null, days };
+}
+function jfWeekText(link) {
+  const w = jfWeekSummary(), name = ((profile && profile.name) || 'My').split(' ')[0];
+  return name + '\'s JEEForge week: ' + w.q + ' questions' + (w.acc != null ? ', ' + w.acc + '% correct' : '') + ', studied ' + w.days + ' of 7 days.\nFull report (updates every day): ' + link;
+}
 async function jfShareParentLink() {
   const link = LS.get('jf_parent_link', null); if (!link) return;
   const d = _jfDetails && _jfDetails.details;
-  const text = 'My JEEForge progress report (updates every day): ' + link;
+  const text = jfWeekText(link);
   if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) {} }
   window.open('https://wa.me/' + (d && d.parentMobile ? '91' + d.parentMobile : '') + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
 }

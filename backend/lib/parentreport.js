@@ -80,15 +80,18 @@ function createParentReport({ db, config, now = () => Date.now(), publicSiteUrl 
   const val = async (p) => (await db.ref(p).get()).val();
   const FEATURE = 'parent_weekly_report';
 
+  // v7.9: the parent report can come from an add-on (config.addons.parent) or a plan; P.featureAllowed decides.
   async function allowed(uid) {
+    return P.featureAllowed(config, await val(`users/${uid}/plan`), await val(`users/${uid}/addons`), FEATURE, now());
+  }
+  function lockedMsg() {
     const min = config.features[FEATURE];
-    if (!min) return true;
-    const a = P.activePlan(config, await val(`users/${uid}/plan`), now());
-    return P.rankOf(config, a ? a.plan : 'free') >= P.rankOf(config, min);
+    const name = (P.addonDef(config, min) || config.plans[min] || {}).name || 'a paid plan';
+    return 'Parent report is part of the ' + name;
   }
 
   async function createLink(uid) {
-    if (!(await allowed(uid))) return { status: 402, error: 'Parent report is part of the ' + config.plans[config.features[FEATURE]].name + ' plan' };
+    if (!(await allowed(uid))) return { status: 402, error: lockedMsg() };
     const token = crypto.randomBytes(24).toString('hex');
     const h = sha(token);
     const old = await val(`parent_links/${uid}`);

@@ -30,6 +30,12 @@
         "plan": {
           ".write": false
         },
+        "addons": {
+          ".write": false
+        },
+        "reminder": {
+          ".write": false
+        },
         "exam": {
           ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || (data.child('changes').val() === 0 && newData.child('changes').val() === 1))",
           ".validate": "newData.hasChildren(['exam', 'changes', 'setAt'])",
@@ -56,6 +62,9 @@
           }
         },
         "details": {
+          ".write": false
+        },
+        "parent": {
           ".write": false
         }
       }
@@ -113,6 +122,38 @@
       ".write": false
     },
     "parent_tokens": {
+      ".read": false,
+      ".write": false
+    },
+    "reminders": {
+      ".read": false,
+      ".write": false
+    },
+    "playPurchases": {
+      ".read": false,
+      ".write": false
+    },
+    "testerEmails": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": false
+    },
+    "testers": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": false
+    },
+    "webhookEvents": {
+      ".read": false,
+      ".write": false
+    },
+    "adminLog": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": false
+    },
+    "wa_numbers": {
+      ".read": false,
+      ".write": false
+    },
+    "appAuthCodes": {
       ".read": false,
       ".write": false
     },

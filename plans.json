@@ -1,6 +1,7 @@
 {
  "currency": "INR",
  "examPassEndsAt": "2027-05-31T23:59:59+05:30",
+ "examPassNextEndsAt": "2028-05-31T23:59:59+05:30",
  "plans": {
   "free": {
    "name": "Free",
@@ -8,37 +9,53 @@
    "prices": {}
   },
   "basic": {
-   "name": "Basic",
+   "name": "Plus",
    "rank": 1,
    "prices": {
-    "monthly": 7900,
-    "exam_pass": 34900,
-    "yearly": 59900
+    "monthly": 9900,
+    "exam_pass": 69900,
+    "exam_pass_next": 119900
    }
   },
   "pro": {
    "name": "Pro",
    "rank": 2,
    "prices": {
-    "monthly": 14900,
-    "exam_pass": 69900,
-    "yearly": 119900
+    "monthly": 19900,
+    "exam_pass": 119900,
+    "exam_pass_next": 199900
    }
   },
   "max": {
    "name": "Max",
    "rank": 3,
+   "prices": {},
+   "legacy": true
+  }
+ },
+ "addons": {
+  "parent": {
+   "name": "Parent add-on",
+   "requires": "basic",
+   "includedWith": [
+    "max"
+   ],
    "prices": {
-    "monthly": 29900,
-    "exam_pass": 129900,
-    "yearly": 219900
-   }
+    "monthly": 4900,
+    "exam_pass": 29900,
+    "exam_pass_next": 49900
+   },
+   "features": [
+    "parent_weekly_report",
+    "college_list"
+   ]
   }
  },
  "durations": {
   "monthly": 30,
   "yearly": 365,
-  "exam_pass": "until examPassEndsAt"
+  "exam_pass": "until examPassEndsAt",
+  "exam_pass_next": "until examPassNextEndsAt"
  },
  "limits": {
   "free": {
@@ -51,15 +68,15 @@
   "basic": {
    "questionsPerDay": null,
    "pyqPerDay": null,
-   "mocksPerMonth": 2,
-   "aiDoubtsPerDay": 10,
+   "mocksPerMonth": 4,
+   "aiDoubtsPerDay": 15,
    "mistakeBookMax": null
   },
   "pro": {
    "questionsPerDay": null,
    "pyqPerDay": null,
    "mocksPerMonth": null,
-   "aiDoubtsPerDay": 30,
+   "aiDoubtsPerDay": 50,
    "mistakeBookMax": null
   },
   "max": {
@@ -77,27 +94,69 @@
   "daily_practice": "free",
   "topic_tests": "free",
   "sectional_tests": "free",
-  "formula_all": "basic",
+  "formula_all": "free",
+  "chapter_analytics": "free",
   "pyq_jee_main_neet": "basic",
-  "chapter_analytics": "basic",
+  "spaced_revision": "basic",
+  "weak_chapter_drills": "basic",
+  "exam_booster": "basic",
+  "full_analytics": "basic",
+  "weekly_adaptive_plan": "basic",
   "pyq_jee_advanced": "pro",
-  "spaced_revision": "pro",
-  "weak_chapter_drills": "pro",
-  "exam_booster": "pro",
-  "full_analytics": "pro",
-  "weekly_adaptive_plan": "pro",
   "concept_notes": "pro",
-  "mock_review_report": "max",
   "percentile_estimate": "pro",
-  "college_list": "max",
-  "replan_after_mock": "max",
-  "parent_weekly_report": "max"
+  "mock_review_report": "pro",
+  "replan_after_mock": "pro",
+  "parent_weekly_report": "parent",
+  "college_list": "parent"
  },
  "trial": {
   "planId": "pro",
   "days": 7
  },
  "minExamPassDays": 14,
- "_note": "Prices are in paise. null means unlimited. A feature value is the lowest plan that unlocks it. After editing, run node tools/sync_plans.js to refresh /plans.json.",
+ "_note": "Prices are in paise. null means unlimited. A feature value is the lowest plan that unlocks it, or an add-on id (addons.<id>.features). Plans with no prices are not sold any more but stay valid for people who bought them (Max = legacy). exam_pass ends at examPassEndsAt, exam_pass_next at examPassNextEndsAt. After editing, run node tools/sync_plans.js to refresh /plans.json.",
+ "play": {
+  "_note": "v8.0 Google Play one-time products for the Android app. Create these product ids in Play Console (Monetize → Products → In-app products) at the same prices as the website. The server maps id → plan/term; the app shows the price Google returns.",
+  "packageName": "com.jeeforge.app",
+  "products": {
+   "plus_month": {
+    "plan": "basic",
+    "term": "monthly"
+   },
+   "plus_pass": {
+    "plan": "basic",
+    "term": "exam_pass"
+   },
+   "plus_pass_next": {
+    "plan": "basic",
+    "term": "exam_pass_next"
+   },
+   "pro_month": {
+    "plan": "pro",
+    "term": "monthly"
+   },
+   "pro_pass": {
+    "plan": "pro",
+    "term": "exam_pass"
+   },
+   "pro_pass_next": {
+    "plan": "pro",
+    "term": "exam_pass_next"
+   },
+   "parent_month": {
+    "addon": "parent",
+    "term": "monthly"
+   },
+   "parent_pass": {
+    "addon": "parent",
+    "term": "exam_pass"
+   },
+   "parent_pass_next": {
+    "addon": "parent",
+    "term": "exam_pass_next"
+   }
+  }
+ },
  "_source": "static copy of backend/plans.config.json — display only"
 }

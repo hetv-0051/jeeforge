@@ -1,0 +1,292 @@
+{
+ "generated": "2026-11-29",
+ "bank": {
+  "total": 5513,
+  "physics": 1465,
+  "chemistry": 1484,
+  "mathematics": 1321,
+  "biology": 1243,
+  "withSolution": 5513,
+  "jfOriginalsV81": 1190,
+  "jfComputed": 510,
+  "jfConceptualUnderReview": 680
+ },
+ "pastPapers": {
+  "uniqueQuestions": 10039,
+  "JEE_MAIN": {
+   "questions": 8078,
+   "papers": 91,
+   "years": "2021–2024"
+  },
+  "JEE_ADV": {
+   "questions": 808,
+   "papers": 19,
+   "years": "2007–2025"
+  },
+  "NEET": {
+   "questions": 1153,
+   "papers": 6,
+   "years": "2020–2025"
+  }
+ },
+ "totalDistinctQuestions": 15552,
+ "syllabus": {
+  "JEE_MAIN": {
+   "chapters": 54,
+   "topics": 234,
+   "source": "Syllabus for JEE (Main) - 2027, Paper 1 (B.E./B.Tech.)",
+   "official2027": true
+  },
+  "JEE_ADV": {
+   "chapters": 63,
+   "topics": 264,
+   "source": "JEE (Advanced) 2026 syllabus (Information Brochure), organising institute IIT Roorkee",
+   "official2027": false
+  },
+  "NEET": {
+   "chapters": 72,
+   "topics": 276,
+   "source": "NEET (UG) 2026 syllabus, finalised by the National Medical Commission (NMC)",
+   "official2027": false
+  }
+ },
+ "exams": {
+  "JEE_MAIN": {
+   "questions": 11764,
+   "own": 3857,
+   "pastPaper": 7907,
+   "series": [
+    {
+     "id": "JM_MINI",
+     "title": "Mini Mocks",
+     "pattern": "15 Q · 60 marks · 30 min · NTA marking",
+     "tests": 30
+    },
+    {
+     "id": "JM_PYQ",
+     "title": "Real NTA Questions — JEE Main (PYQ mix)",
+     "pattern": "75 real JEE Main PYQs from different shifts · 300 marks · 3 h",
+     "tests": 30
+    },
+    {
+     "id": "JM_FULL",
+     "title": "JEE Main Full Tests",
+     "pattern": "NTA pattern · 75 Q · 300 marks · 3 h",
+     "tests": 30
+    },
+    {
+     "id": "JM_C11",
+     "title": "JEE Main Part Tests — Class 11",
+     "pattern": "Class 11 syllabus · 75 Q · 3 h",
+     "tests": 15
+    },
+    {
+     "id": "JM_C12",
+     "title": "JEE Main Part Tests — Class 12",
+     "pattern": "Class 12 syllabus · 75 Q · 3 h",
+     "tests": 9
+    },
+    {
+     "id": "JM_PHY",
+     "title": "Sectional Tests — Physics",
+     "pattern": "25 Q · 100 marks · 1 h",
+     "tests": 30
+    },
+    {
+     "id": "JM_CHE",
+     "title": "Sectional Tests — Chemistry",
+     "pattern": "25 Q · 100 marks · 1 h",
+     "tests": 30
+    },
+    {
+     "id": "JM_MAT",
+     "title": "Sectional Tests — Maths",
+     "pattern": "25 Q · 100 marks · 1 h",
+     "tests": 30
+    },
+    {
+     "id": "JM_SPEED",
+     "title": "Speed Drills",
+     "pattern": "30 Q · 40 min · +4/−1",
+     "tests": 30
+    }
+   ],
+   "topicTests": 581,
+   "mockTests": 234
+  },
+  "JEE_ADV": {
+   "questions": 13125,
+   "own": 4239,
+   "pastPaper": 8886,
+   "series": [
+    {
+     "id": "JA_MINI",
+     "title": "Mini Mocks (Adv)",
+     "pattern": "15 Q · hard + extreme · 45 min",
+     "tests": 30
+    },
+    {
+     "id": "JA_PYQ",
+     "title": "Real IIT Questions — JEE Advanced (PYQ mix)",
+     "pattern": "Real JEE Advanced / IIT-JEE PYQs (2007–2025) · 42 Q · 3 h",
+     "tests": 11
+    },
+    {
+     "id": "JA_FULL",
+     "title": "JEE Advanced Full Tests",
+     "pattern": "Paper-style · hard + extreme · 42 Q · 144 marks · 3 h",
+     "tests": 14
+    },
+    {
+     "id": "JA_C11",
+     "title": "JEE Advanced Part Tests — Class 11",
+     "pattern": "Class 11 syllabus · 42 Q · 3 h",
+     "tests": 11
+    },
+    {
+     "id": "JA_C12",
+     "title": "JEE Advanced Part Tests — Class 12",
+     "pattern": "Class 12 syllabus · 42 Q · 3 h",
+     "tests": 3
+    },
+    {
+     "id": "JA_PHY",
+     "title": "Sectional Tests — Physics (Adv)",
+     "pattern": "Hard + extreme · 14 Q · 48 marks · 1 h",
+     "tests": 23
+    },
+    {
+     "id": "JA_CHE",
+     "title": "Sectional Tests — Chemistry (Adv)",
+     "pattern": "Hard + extreme · 14 Q · 48 marks · 1 h",
+     "tests": 16
+    },
+    {
+     "id": "JA_MAT",
+     "title": "Sectional Tests — Maths (Adv)",
+     "pattern": "Hard + extreme · 14 Q · 48 marks · 1 h",
+     "tests": 14
+    }
+   ],
+   "topicTests": 638,
+   "mockTests": 122
+  },
+  "NEET": {
+   "questions": 4994,
+   "own": 3841,
+   "pastPaper": 1153,
+   "series": [
+    {
+     "id": "NT_MINI",
+     "title": "Mini Mocks",
+     "pattern": "15 Q · 60 marks · 30 min · NTA marking",
+     "tests": 30
+    },
+    {
+     "id": "NT_PYQ",
+     "title": "Real NTA Questions — NEET (PYQ mix)",
+     "pattern": "180 real NEET PYQs (2020–2025) · 720 marks · 3 h",
+     "tests": 6
+    },
+    {
+     "id": "NT_FULL",
+     "title": "NEET UG Full Tests",
+     "pattern": "NTA pattern · 180 Q · 720 marks · 3 h",
+     "tests": 11
+    },
+    {
+     "id": "NT_C11",
+     "title": "NEET Part Tests — Class 11",
+     "pattern": "Class 11 syllabus · 90 Q · 360 marks · 90 min",
+     "tests": 13
+    },
+    {
+     "id": "NT_C12",
+     "title": "NEET Part Tests — Class 12",
+     "pattern": "Class 12 syllabus · 90 Q · 360 marks · 90 min",
+     "tests": 10
+    },
+    {
+     "id": "NT_PHY",
+     "title": "Sectional Tests — Physics",
+     "pattern": "45 Q · 180 marks · 45 min",
+     "tests": 30
+    },
+    {
+     "id": "NT_CHE",
+     "title": "Sectional Tests — Chemistry",
+     "pattern": "45 Q · 180 marks · 45 min",
+     "tests": 28
+    },
+    {
+     "id": "NT_BIO",
+     "title": "Sectional Tests — Biology",
+     "pattern": "Botany 45 + Zoology 45 · 90 min",
+     "tests": 11
+    },
+    {
+     "id": "NT_SPEED",
+     "title": "Speed Drills",
+     "pattern": "40 Q · 40 min · +4/−1",
+     "tests": 30
+    }
+   ],
+   "topicTests": 299,
+   "mockTests": 169
+  }
+ },
+ "plans": {
+  "trialDays": 7,
+  "limits": {
+   "free": {
+    "questionsPerDay": 30,
+    "pyqPerDay": 10,
+    "mocksPerMonth": 1,
+    "aiDoubtsPerDay": 3,
+    "mistakeBookMax": 50
+   },
+   "basic": {
+    "questionsPerDay": null,
+    "pyqPerDay": null,
+    "mocksPerMonth": 4,
+    "aiDoubtsPerDay": 15,
+    "mistakeBookMax": null
+   },
+   "pro": {
+    "questionsPerDay": null,
+    "pyqPerDay": null,
+    "mocksPerMonth": null,
+    "aiDoubtsPerDay": 50,
+    "mistakeBookMax": null
+   },
+   "max": {
+    "questionsPerDay": null,
+    "pyqPerDay": null,
+    "mocksPerMonth": null,
+    "aiDoubtsPerDay": 100,
+    "mistakeBookMax": null
+   }
+  },
+  "prices": {
+   "Plus": {
+    "monthly": 9900,
+    "exam_pass": 69900,
+    "exam_pass_next": 119900
+   },
+   "Pro": {
+    "monthly": 19900,
+    "exam_pass": 119900,
+    "exam_pass_next": 199900
+   }
+  },
+  "addons": {
+   "Parent add-on": {
+    "monthly": 4900,
+    "exam_pass": 29900,
+    "exam_pass_next": 49900
+   }
+  },
+  "examPassEndsAt": "2027-05-31T23:59:59+05:30",
+  "examPassNextEndsAt": "2028-05-31T23:59:59+05:30"
+ }
+}

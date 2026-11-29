@@ -74,6 +74,11 @@ test('gate: classify — public, gated, and sneaky paths', () => {
   for (const p of ['/data/pyq/img/main/../adv/a.webp', '/data/pyq/img/main/%2E%2E/adv/a.webp', '/data/pyq/img/main/..%2Fadv/a.webp', '/data/pyq/%E0%A4%A.json'])
     assert.strictEqual(c(p), 'bad', p);
   assert.strictEqual(c('/api/gate'), 'ping');
+  // v8.1 security pass: more unusual spellings of gated paths must never come out "public" (they fail closed).
+  for (const p of ['/data/pyq/./JEE_ADV/x.json', '/data/pyq\\JEE_ADV/x.json', '/data/pyq/JEE_ADV%2Fx.json', '/data/pyq/JEE_ADV./x.json', '/data/pyq/practice_ADV.json;x',
+    '/data/pyq/practice_ADV.json%00', '/data/pyq/practice_adv.JSON', '/data/pyq/JEE_ADV', '/data/pyq/JEE_ADV/', '/data/pyq/%4AEE_ADV/x.json', '/data/pyq/img/ADV/a.webp',
+    '/./data/pyq/JEE_ADV/x.json', '/data/pyq/practice_ADV.json/', '/data/pyq//practice_ADV.json'])
+    assert.notStrictEqual(c(p), 'public', p);
 });
 
 test('gate: public files need nothing', async () => {

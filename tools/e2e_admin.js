@@ -1,0 +1,63 @@
+/* v8.1 /admin.html: sign-in, non-admin refused, dashboard tiles + charts, reports queue (resolve), student search +
+   change plan (confirm), admin log, user text escaped (XSS). Fake Firebase + fake /v1/admin/*.
+   Run: NODE_PATH=$(npm root -g) node tools/e2e_admin.js */
+const { chromium } = require('playwright'); const fs = require('fs');
+const ROOT = require('path').join(__dirname, '..');
+let fails = 0;
+const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (info !== undefined ? ' ' + JSON.stringify(info).slice(0, 300) : '')); if (!cond) fails++; };
+const T = Date.now(); const days = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [new Date(T - (n - 1 - i) * 864e5).toISOString().slice(0, 10), i % 5]));
+const DASH = { at: T, totalUsers: 120, signupsLast30d: days(30), dau: days(14), questionsToday: 640, todays10: { started: 40, completed: 30, completionRate: 75 }, byPlan: { free: 100, basic: 15, pro: 5 }, byExam: {},
+  revenue: { razorpay: { paid: 18, amount: 1258200, refunded: 1, refundedAmount: 9900, byMonth: { '2026-12': 1258200 } }, play: { granted: 4, revoked: 1, refused: 0, estAmount: 479600, byProduct: {} } },
+  ai: { last14d: days(14), total14d: 28, estCostInr: null }, weakChapters: [{ subject: 'physics', chapter: 'Optics', attempts: 400, accuracy: 41, students: 30 }], reminders: { on: 22, topSlots: [{ time: '07:30', n: 9 }] }, reports: { open: 1, total: 3 } };
+const EVIL = '<img src=x id=pwn onerror="window.__xss=1">';
+(async () => {
+  const b = await chromium.launch(); const api = []; const errs = [];
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { localStorage.setItem('__mock_users', JSON.stringify({ 'boss@x.com': 'goodpass123', 'kid@x.com': 'goodpass123' })); });
+  await ctx.route(/googleapis\.com|securetoken|identitytoolkit|firebaseapp\.com|gstatic\.com/, (r) => r.abort());
+  await ctx.route(/^https:\/\/jeeforge\.test\//, (r) => {
+    const u = new URL(r.request().url()); const f = decodeURIComponent(u.pathname);
+    if (f.startsWith('/v1/')) {
+      const p = f.slice(3); api.push(r.request().method() + ' ' + p + (u.search || '') + ' ' + (r.request().postData() || '') + ' ' + (r.request().headers().authorization || ''));
+      const J = (o, st) => r.fulfill({ status: st || 200, contentType: 'application/json', body: JSON.stringify(o) });
+      if (!/^Bearer TOKEN_uid_bossxcom$/.test(r.request().headers().authorization || '')) return J({ error: 'Admin only' }, 403);
+      if (p === '/admin/dashboard') return J(DASH);
+      if (p === '/admin/reports') return J({ reports: [{ id: 'r1', qid: '101', note: 'answer wrong ' + EVIL, at: T, status: 'open' }] });
+      if (p === '/admin/reports/resolve') return J({ ok: true });
+      if (p === '/admin/search') return J({ users: [{ uid: 'uid_riya', name: 'Riya ' + EVIL, email: 'r@x.in', plan: 'free', planTerm: '', planExpiresAt: null, questions: 120, lastLoginAt: T, minor: true }] });
+      if (p === '/admin/grant-plan') return J({ ok: true });
+      if (p === '/admin/log') return J({ log: [{ id: 'l1', at: T, by: 'uid_bossxcom', action: 'plan.grant', target: 'uid_riya', detail: { plan: 'pro', days: 30 } }] });
+      return J({}, 404);
+    }
+    if (/vendor\/firebase\/firebase-app-compat/.test(f)) return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(ROOT + '/tools/fbmock.js', 'utf8') });
+    if (/vendor\/firebase\//.test(f)) return r.fulfill({ contentType: 'text/javascript', body: '' });
+    const fp = ROOT + f; if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' });
+    r.fulfill({ body: fs.readFileSync(fp), contentType: f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' });
+  });
+  const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
+  const dialogs = []; p.on('dialog', (d) => { dialogs.push(d.message()); if (d.type() === 'prompt') d.accept('key corrected'); else d.accept(); });
+  await p.goto('https://jeeforge.test/admin.html'); await p.waitForTimeout(600);
+  check('signed out: login form shown, dashboard hidden', await p.isVisible('#login') && !(await p.isVisible('#dash')));
+  await p.fill('#le', 'kid@x.com'); await p.fill('#lp', 'goodpass123'); await p.click('#lf button'); await p.waitForTimeout(600);
+  check('non-admin: refused with a clear message, no admin data requested', /not an admin/.test(await p.textContent('#msg')) && !(await p.isVisible('#dash')) && api.length === 0);
+  await p.click('#out'); await p.waitForTimeout(300);
+  await p.fill('#le', 'boss@x.com'); await p.fill('#lp', 'goodpass123'); await p.click('#lf button'); await p.waitForTimeout(1200);
+  const tiles = (await p.textContent('#tiles')).replace(/\s+/g, ' ');
+  check("admin: tiles (students, Today's 10, paid, revenue, open reports, reminders)", /Students ?120/.test(tiles) && /75% \(30\/40\)/.test(tiles) && /Paid students ?20/.test(tiles) && /₹12,582/.test(tiles) && /Open reports ?1/.test(tiles) && /Reminders on ?22/.test(tiles), tiles);
+  check('admin: charts for sign-ups (30), DAU (14), AI (14)', (await p.$$('#signups .bars i')).length === 30 && (await p.$$('#dau .bars i')).length === 14 && (await p.$$('#ai .bars i')).length === 14);
+  const rev = await p.textContent('#rev');
+  check('admin: revenue shows Razorpay, refunds and Play estimate', /Razorpay/.test(rev) && /1 · ₹99/.test(rev) && /≈ ₹4,796/.test(rev), rev.slice(0, 200));
+  check('admin: weakest chapters and reminder slots', /Optics/.test(await p.textContent('#weak')) && /07:30/.test(await p.textContent('#rem')));
+  check('admin: requests carry the admin ID token', api.filter((x) => /admin/.test(x)).every((x) => /Bearer TOKEN_uid_bossxcom/.test(x)));
+  check('XSS: report text shown as text, not HTML', await p.evaluate(() => !document.getElementById('pwn') && !window.__xss && /<img/.test(document.getElementById('reports').textContent)));
+  await p.click('#reports button[data-act="fixed"]'); await p.waitForTimeout(500);
+  check('reports: "Fixed" asks for a note and posts it', api.some((x) => /POST \/admin\/reports\/resolve .*"id":"r1".*"status":"fixed".*key corrected/.test(x)));
+  await p.fill('#sq', 'riya'); await p.click('#sf button'); await p.waitForTimeout(500);
+  check('search: student row (escaped), under-18 marked', /Riya/.test(await p.textContent('#users')) && /under 18/.test(await p.textContent('#users')) && await p.evaluate(() => !document.getElementById('pwn')));
+  await p.selectOption('select[data-plan="uid_riya"]', 'pro'); await p.fill('input[data-days="uid_riya"]', '45'); await p.click('button[data-grant="uid_riya"]'); await p.waitForTimeout(500);
+  check('change plan: confirm first, then grant-plan with uid, plan, days', dialogs.some((d) => /Set Pro for 45 days/.test(d)) && api.some((x) => /POST \/admin\/grant-plan .*"uid":"uid_riya".*"plan":"pro".*"days":45/.test(x)));
+  check('admin log listed', /plan\.grant/.test(await p.textContent('#log')));
+  check('no page errors', errs.length === 0, errs);
+  await b.close();
+  console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);
+})();

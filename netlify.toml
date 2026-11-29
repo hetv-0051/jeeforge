@@ -8,7 +8,15 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
-  included_files = ["backend/plans.config.json"]
+  included_files = ["backend/plans.config.json", "backend/testers.config.json"]
+
+# v7.9 daily study reminders: every 15 minutes, sends the push to students whose time it is (backend/lib/remind.js).
+[functions."remind"]
+  schedule = "*/15 * * * *"
+
+# v8.1 weekly parent report on WhatsApp: Sunday 19:00 IST = 13:30 UTC (backend/lib/whatsapp.js). Does nothing without WA_* keys.
+[functions."parentwa"]
+  schedule = "30 13 * * 0"
 
 # The API (backend/app.js) runs as the Netlify Function "api" at /v1/* (payments, quotas, AI, consent, admin).
 [[redirects]]
@@ -82,5 +90,5 @@
 [[headers]]
   for = "/"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://checkout.razorpay.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://jeeforge-v-8bf02-default-rtdb.asia-southeast1.firebasedatabase.app wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.jeeforge.example https://lumberjack.razorpay.com; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://jeeforge-v-8bf02.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://checkout.razorpay.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://jeeforge-v-8bf02-default-rtdb.asia-southeast1.firebasedatabase.app wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://api.jeeforge.example https://lumberjack.razorpay.com; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://jeeforge-v-8bf02.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
     Cross-Origin-Opener-Policy = "same-origin-allow-popups"

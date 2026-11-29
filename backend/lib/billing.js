@@ -15,11 +15,15 @@ class HttpError extends Error {
 function createBilling({ db, rzp, config, now = () => Date.now(), log = console }) {
   const val = async (path) => (await db.ref(path).get()).val();
 
+  // v7.9: planId may also be an add-on id (config.addons), bought on top of a paid plan.
   async function quoteFor(uid, planId, term) {
-    const q = P.quote(config, await val(`users/${uid}/plan`), planId, term, now());
+    const q = P.addonDef(config, planId)
+      ? P.quoteAddon(config, await val(`users/${uid}/plan`), await val(`users/${uid}/addons/${planId}`), planId, term, now())
+      : P.quote(config, await val(`users/${uid}/plan`), planId, term, now());
     if (!q.ok) throw new HttpError(q.status, q.error);
     return q;
   }
+  const productName = (planId) => (P.addonDef(config, planId) || config.plans[planId]).name;
 
   /** POST /create-order */
   async function createOrder(uid, planId, term) {
@@ -31,7 +35,7 @@ function createBilling({ db, rzp, config, now = () => Date.now(), log = console 
       notes: { uid, planId, term }
     });
     await db.ref(`orders/${order.id}`).set({
-      uid, planId, term, kind: 'checkout', quoteKind: q.kind,
+      uid, planId, term, kind: 'checkout', quoteKind: q.kind, ...(q.addon ? { addon: true } : {}),
       listAmount: q.listAmount, credit: q.credit, amount: q.amount,
       status: 'created', createdAt: now()
     });
@@ -41,7 +45,6 @@ function createBilling({ db, rzp, config, now = () => Date.now(), log = console 
   /** POST /parent-link – Razorpay Payment Link a parent can pay over WhatsApp. */
   async function createParentLink(uid, planId, term, parent) {
     const q = await quoteFor(uid, planId, term);
-    const plan = config.plans[planId];
     // With saved student details, Razorpay also texts/emails the link to the parent directly.
     const contact = parent && parent.mobile ? {
       customer: { name: parent.name, contact: '+91' + parent.mobile, ...(parent.email ? { email: parent.email } : {}) },
@@ -51,13 +54,13 @@ function createBilling({ db, rzp, config, now = () => Date.now(), log = console 
       ...contact,
       amount: q.amount,
       currency: config.currency,
-      description: `JEEForge ${plan.name} (${term.replace('_', ' ')})`,
+      description: `JEEForge ${productName(planId)} (${term.replace(/_/g, ' ')})`,
       expire_by: Math.floor(now() / 1000) + 7 * 86400,
       reminder_enable: true,
       notes: { uid, planId, term }
     });
     await db.ref(`orders/${link.id}`).set({
-      uid, planId, term, kind: 'link', quoteKind: q.kind,
+      uid, planId, term, kind: 'link', quoteKind: q.kind, ...(q.addon ? { addon: true } : {}),
       listAmount: q.listAmount, credit: q.credit, amount: q.amount,
       status: 'created', createdAt: now()
     });
@@ -90,12 +93,19 @@ function createBilling({ db, rzp, config, now = () => Date.now(), log = console 
     });
     if (!claim.committed) return { result: 'already' };
 
-    const decision = P.planAfterPayment(config, await val(`users/${order.uid}/plan`), order, payment.id, orderKey, t);
     const updates = {
       [`payments/${payment.id}`]: { orderKey, uid: order.uid, amount: payment.amount, at: t, refunded: false },
       [`orders/${orderKey}/paymentId`]: payment.id,
       [`orders/${orderKey}/paidAt`]: t
     };
+    if (order.addon && P.addonDef(config, order.planId)) {
+      const rec = P.addonAfterPayment(config, await val(`users/${order.uid}/addons/${order.planId}`), order, payment.id, orderKey, t);
+      updates[`orders/${orderKey}/status`] = 'paid';
+      updates[`users/${order.uid}/addons/${order.planId}`] = rec;
+      await db.ref().update(updates);
+      return { result: 'activated', addon: order.planId, record: rec };
+    }
+    const decision = P.planAfterPayment(config, await val(`users/${order.uid}/plan`), order, payment.id, orderKey, t);
     if (!decision.ok) {
       // Money taken but a higher plan is already active (e.g. two tabs). Flag for manual refund.
       updates[`orders/${orderKey}/status`] = 'needs_refund';
@@ -134,6 +144,12 @@ function createBilling({ db, rzp, config, now = () => Date.now(), log = console 
     if (cur && cur.lastPaymentId === refund.payment_id) {
       updates[`users/${pay.uid}/plan`] = { plan: 'free', planExpiresAt: 0, revokedAt: now(), revokedPaymentId: refund.payment_id };
     }
+    const addons = (await val(`users/${pay.uid}/addons`)) || {};
+    Object.keys(addons).forEach((id) => {
+      if (addons[id] && addons[id].lastPaymentId === refund.payment_id) {
+        updates[`users/${pay.uid}/addons/${id}`] = { expiresAt: 0, revokedAt: now(), revokedPaymentId: refund.payment_id };
+      }
+    });
     await db.ref().update(updates);
     return { result: 'revoked' };
   }

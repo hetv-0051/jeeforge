@@ -7,16 +7,52 @@
    ═══════════════════════════════════════════════════════════════ */
 
 /* ── 1. PRICING WINDOW ─────────────────────────────────────────── */
-const JF_TERMS_ORDER = ['monthly', 'yearly', 'exam_pass'];
+/* v7.9 pricing: Free · Plus · Pro, monthly or as an exam pass (this season / next season), + Parent add-on. */
+const JF_TERMS_ORDER = ['monthly', 'exam_pass', 'exam_pass_next', 'yearly'];
 const JF_TERM_MONTHS = { monthly: 1, yearly: 12 };
 let _jfPlanTerm = null, _jfPlanCur = 'free';
 function jfPlanTerms(cfg) {
-  return JF_TERMS_ORDER.filter((t) => (t !== 'exam_pass' || cfg.examPassOpen) &&
+  return JF_TERMS_ORDER.filter((t) => jfTermOpen(t, cfg) &&
     Object.keys(cfg.plans).some((id) => cfg.plans[id].prices && cfg.plans[id].prices[t]));
 }
 function jfTermMonths(cfg, t) {
-  if (t === 'exam_pass') return Math.max(1, Math.round((Date.parse(cfg.examPassEndsAt) - Date.now()) / (30.44 * 86400000)));
+  if (t === 'exam_pass' || t === 'exam_pass_next') return Math.max(1, Math.round((jfPassEnd(t, cfg) - Date.now()) / (30.44 * 86400000)));
   return JF_TERM_MONTHS[t] || 1;
+}
+/* v8.0: a price to show. Website: from plans.config.json (paise). Android app: from Google Play (jf-native.js sets
+   window.jfPlayPrice). Returns { text, value, fmt } (value in rupees, fmt(n) formats rupees), { loading: true }, or null
+   (not sold here). */
+function jfPriceOf(pid, term, paise) {
+  if (typeof window.jfPlayPrice === 'function') return window.jfPlayPrice(pid, term);
+  return paise ? { text: jfRupees(paise), value: paise / 100, fmt: (v) => jfRupees(Math.round(v * 100)) } : null;
+}
+function jfPriceBtn(label, pr) {
+  return !pr ? '<button class="jfx-plan-cta ghost" disabled>Not available in the app yet</button>'
+    : pr.loading ? '<button class="jfx-plan-cta ghost" disabled>Loading price…</button>' : null;
+}
+function jfTillDate(t, cfg) { return new Date(jfPassEnd(t, cfg)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
+/* Parent add-on card: weekly parent report + college list, bought on top of Plus or Pro. */
+function jfAddonHTML(cfg, term) {
+  const id = 'parent', a = (cfg.addons || {})[id];
+  if (!a) return '';
+  const price = (a.prices || {})[term], pr = price ? jfPriceOf(id, term, price) : null;
+  const plan = _jfPlanCur, need = a.requires || 'basic';
+  const included = (a.includedWith || []).includes(plan);
+  const eligible = !included && jfPlanRank(plan) >= jfPlanRank(need) && !(typeof _jfPlan !== 'undefined' && _jfPlan && _jfPlan.term === 'trial');
+  const feats = (a.features || []).map((f) => JF_FEATURE_LABEL[f]).filter(Boolean);
+  let cta;
+  if (included) cta = '<div class="jfx-plan-free">✓ Included in your ' + jfEsc(jfPlanName(plan)) + ' plan</div>';
+  else if (jfAddonActive(id)) cta = '<div class="jfx-plan-free">✓ Active until ' + new Date(_jfAddons[id].expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '</div>' +
+    (price && eligible && pr && !pr.loading ? '<button class="jfx-plan-parent" data-onclick="initiateRazorpayPayment(\'' + id + '\',\'' + term + '\')">Extend · ' + pr.text + '</button>' : '');
+  else if (!price) cta = '<div class="jfx-plan-free">Not sold for this option. Pick monthly or an exam pass.</div>';
+  else if (eligible && jfPriceBtn('', pr)) cta = jfPriceBtn('', pr);
+  else if (eligible) cta = '<button class="jfx-plan-cta" style="background:#0F766E" id="jfx-addon-buy" data-onclick="initiateRazorpayPayment(\'' + id + '\',\'' + term + '\')">Add for ' + pr.text + '</button>' +
+    '<button class="jfx-plan-parent" data-onclick="jfAskParent(\'' + id + '\',\'' + term + '\')">Ask a parent to pay</button>';
+  else cta = '<button class="jfx-plan-cta ghost" disabled>Needs ' + jfEsc(jfPlanName(need)) + ' or Pro first</button>';
+  return '<div class="jfx-plan jfx-addon" id="jfx-addon-parent" style="--pc:#0F766E"><div class="jfx-plan-top" style="background:linear-gradient(135deg,#CCFBF1,#99F6E4)">' +
+    '<div class="jfx-plan-name">👪 ' + jfEsc(a.name) + '</div><div class="jfx-plan-tag2">For parents: add to Plus or Pro</div>' +
+    (price && pr ? '<div class="jfx-plan-price">+' + (pr.loading ? '…' : pr.text) + '<small> / ' + (term === 'monthly' ? 'month' : 'till ' + jfTillDate(term, cfg)) + '</small></div>' : '') +
+    '</div><ul class="jfx-plan-list">' + feats.map((x) => '<li>' + jfEsc(x) + '</li>').join('') + '</ul>' + cta + '</div>';
 }
 function jfPlanPerks(cfg, pid) {
   const lim = cfg.limits[pid] || {}, out = [];
@@ -32,12 +68,14 @@ function jfPlansHTML(cur) {
   _jfPlanCur = cur || 'free';
   if (!cfg) return '<div id="jfx-plans" class="jfx-plans"><div class="jfx-loading"><span class="jfx-spin"></span>Loading plans…</div></div>';
   const terms = jfPlanTerms(cfg);
-  const term = terms.includes(_jfPlanTerm) ? _jfPlanTerm : (terms.includes('yearly') ? 'yearly' : terms[0]);
+  const term = terms.includes(_jfPlanTerm) ? _jfPlanTerm : (terms.includes('exam_pass') ? 'exam_pass' : terms[0]);
   _jfPlanTerm = term;
-  const ids = Object.keys(cfg.plans).sort((a, b) => cfg.plans[a].rank - cfg.plans[b].rank);
+  // Plans with no prices (Max) are no longer sold; they show only to people who have them.
+  const ids = Object.keys(cfg.plans).filter((id) => cfg.plans[id].rank === 0 || Object.keys(cfg.plans[id].prices || {}).length || id === cur)
+    .sort((a, b) => cfg.plans[a].rank - cfg.plans[b].rank);
   const curRank = jfPlanRank(_jfPlanCur);
   const tabs = '<div class="jfx-seg jfx-term-seg" role="tablist" aria-label="Billing period">' + terms.map((t) =>
-    '<button role="tab" aria-selected="' + (t === term) + '" class="' + (t === term ? 'on' : '') + '" data-onclick="jfSetPlanTerm(\'' + t + '\')">' + JF_TERM_LABEL[t] + '</button>').join('') + '</div>';
+    '<button role="tab" aria-selected="' + (t === term) + '" class="' + (t === term ? 'on' : '') + '" data-onclick="jfSetPlanTerm(\'' + t + '\')">' + jfTermLabel(t, cfg) + '</button>').join('') + '</div>';
   const months = jfTermMonths(cfg, term);
   const cards = ids.map((pid, i) => {
     const p = cfg.plans[pid], st = JF_PLAN_STYLE[pid] || JF_PLAN_STYLE.free;
@@ -47,20 +85,22 @@ function jfPlansHTML(cur) {
     const isCur = pid === _jfPlanCur, lower = p.rank < curRank;
     const own = Object.keys(cfg.features).filter((f) => cfg.features[f] === pid && JF_FEATURE_LABEL[f] && !JF_FEATURE_NOT_BUILT.has(f)).map((f) => JF_FEATURE_LABEL[f]);
     const prev = i > 0 ? cfg.plans[ids[i - 1]].name : null;
-    const monthly = p.prices && p.prices.monthly;
-    const save = (!isFree && monthly && term !== 'monthly') ? Math.round((1 - price / (monthly * months)) * 100) : 0;
+    const pr = isFree ? null : jfPriceOf(pid, term, price);
+    const mpr = (!isFree && term !== 'monthly' && p.prices && p.prices.monthly) ? jfPriceOf(pid, 'monthly', p.prices.monthly) : null;
+    const save = (pr && pr.value && mpr && mpr.value) ? Math.round((1 - pr.value / (mpr.value * months)) * 100) : 0;
     let cta;
     if (isCur) cta = '<button class="jfx-plan-cta ghost" disabled>✓ Your current plan</button>';
     else if (isFree) cta = '<div class="jfx-plan-free">Free forever · no card needed</div>';
     else if (lower) cta = '<button class="jfx-plan-cta ghost" disabled>Included in your plan</button>';
-    else cta = '<button class="jfx-plan-cta" style="background:' + st.color + '" data-onclick="initiateRazorpayPayment(\'' + pid + '\',\'' + term + '\')">Get ' + jfEsc(p.name) + ' · ' + jfRupees(price) + '</button>' +
+    else if (jfPriceBtn('', pr)) cta = jfPriceBtn('', pr);
+    else cta = '<button class="jfx-plan-cta" style="background:' + st.color + '" data-onclick="initiateRazorpayPayment(\'' + pid + '\',\'' + term + '\')">Get ' + jfEsc(p.name) + ' · ' + pr.text + '</button>' +
       '<button class="jfx-plan-parent" data-onclick="jfAskParent(\'' + pid + '\',\'' + term + '\')">Ask a parent to pay</button>';
     return '<div class="jfx-plan' + (pid === 'pro' ? ' pop' : '') + (isCur ? ' cur' : '') + '" style="--pc:' + st.color + '">' +
-      (pid === 'pro' && !isCur ? '<div class="jfx-plan-tag">Most popular</div>' : '') +
+      (pid === 'pro' && !isCur ? '<div class="jfx-plan-tag">Most complete</div>' : '') +
       '<div class="jfx-plan-top" style="background:' + st.bg + '"><div class="jfx-plan-name">' + st.icon + ' ' + jfEsc(p.name) + '</div>' + jfPlanTagline(pid) +
       (isFree ? '<div class="jfx-plan-price">₹0</div><div class="jfx-plan-sub">forever</div>'
-        : '<div class="jfx-plan-price">' + jfRupees(price) + '<small> / ' + (term === 'exam_pass' ? 'till ' + cfg.examPassEndsAt.slice(0, 10) : JF_TERM_LABEL[term].toLowerCase().replace('ly', '').replace('half-year', '6 months').replace('quarter', '3 months').replace('month', 'month').replace('year', 'year')) + '</small></div>' +
-          '<div class="jfx-plan-sub">' + (months > 1 ? '≈ ' + jfRupees(Math.round(price / months)) + ' a month' : 'billed once') + (save > 0 ? ' · <b>save ' + save + '%</b>' : '') + '</div>') +
+        : '<div class="jfx-plan-price">' + (!pr ? '—' : pr.loading ? '…' : pr.text) + '<small> / ' + (term === 'exam_pass' || term === 'exam_pass_next' ? 'till ' + jfTillDate(term, cfg) : term === 'yearly' ? 'year' : 'month') + '</small></div>' +
+          '<div class="jfx-plan-sub">' + (months > 1 && pr && pr.value ? '≈ ' + pr.fmt(pr.value / months) + ' a month' : 'billed once') + (save > 0 ? ' · <b>save ' + save + '%</b>' : '') + '</div>') +
       '</div><ul class="jfx-plan-list">' +
       (prev && !isFree ? '<li class="all">Everything in ' + jfEsc(prev) + ', plus:</li>' : '') +
       jfPlanPerks(cfg, pid).map((x) => '<li>' + jfEsc(x) + '</li>').join('') +
@@ -71,23 +111,23 @@ function jfPlansHTML(cur) {
   const rows = [['Practice questions / day', 'questionsPerDay'], ['PYQs / day', 'pyqPerDay'], ['Full mocks / month', 'mocksPerMonth'], ['AI doubts / day', 'aiDoubtsPerDay']]
     .map((r) => '<tr><td>' + r[0] + '</td>' + ids.map((id) => '<td>' + lim(id, r[1]) + '</td>').join('') + '</tr>').join('') +
     Object.keys(cfg.features).filter((f) => JF_FEATURE_LABEL[f]).map((f) => '<tr><td>' + jfEsc(JF_FEATURE_LABEL[f]) + '</td>' +
-      ids.map((id) => '<td>' + (cfg.plans[id].rank >= jfPlanRank(cfg.features[f]) ? '<span class="yes">✓</span>' : '<span class="no">—</span>') + '</td>').join('') + '</tr>').join('');
+      ids.map((id) => '<td>' + (jfIsAddon(cfg.features[f])
+        ? (((cfg.addons[cfg.features[f]] || {}).includedWith || []).includes(id) ? '<span class="yes">✓</span>' : cfg.plans[id].rank >= jfPlanRank((cfg.addons[cfg.features[f]] || {}).requires || 'basic') ? '<span class="no">add-on</span>' : '<span class="no">—</span>')
+        : (cfg.plans[id].rank >= jfPlanRank(cfg.features[f]) ? '<span class="yes">✓</span>' : '<span class="no">—</span>')) + '</td>').join('') + '</tr>').join('');
   const compare = '<details class="jfx-compare"><summary>Compare all features</summary><div class="jfx-compare-wrap"><table><thead><tr><th></th>' +
     ids.map((id) => '<th style="color:' + (JF_PLAN_STYLE[id] || {}).color + '">' + jfEsc(cfg.plans[id].name) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div></details>';
-  const missing = JF_TERMS_ORDER.filter((t) => t !== 'exam_pass' && !terms.includes(t));
-  const soon = (typeof jfTrack === 'function' && jfTrack() === 'NEET') ? '' : '<div class="jfx-soon"><span class="jfx-soon-tag">Coming soon</span><b>🚀 JEE Main + Advanced plan</b>' +
-    '<span>One dedicated plan for students preparing for both JEE Main and JEE Advanced. Until it launches, Pro already includes JEE Advanced PYQs and mocks.</span></div>';
-  return '<div id="jfx-plans" class="jfx-plans">' + tabs + '<div class="jfx-plan-grid">' + cards + '</div>' + soon + compare +
-    '<p class="jfx-plan-note">One-time payment, no auto-renewal. Upgrading credits your unused days.' +
-    (cfg._static ? ' The amount is confirmed at checkout.' : '') +
-    (missing.length ? ' ' + missing.map((t) => JF_TERM_LABEL[t]).join(' and ') + ' plans are coming soon.' : '') + '</p></div>';
+  return '<div id="jfx-plans" class="jfx-plans">' + tabs + '<div class="jfx-plan-grid">' + cards + '</div>' + jfAddonHTML(cfg, term) + compare +
+    '<p class="jfx-plan-note">' + (typeof window.jfPlayPrice === 'function'
+      ? 'Paid through Google Play. One payment, no auto-renewal: monthly gives 30 days, an exam pass lasts until the date shown. Upgrading from Plus to Pro turns your unused days into extra Pro days.'
+      : 'One-time payment, no auto-renewal. An exam pass lasts until the date shown. Upgrading from Plus to Pro credits your unused days.' +
+        (cfg._static ? ' The amount is confirmed at checkout.' : '')) + '</p></div>';
 }
 /* What each plan means for the student's exam (same prices; Pro is the 'Main + Advanced' plan for JEE). */
 function jfPlanTagline(pid) {
   const ex = (typeof profile !== 'undefined' && profile && profile.exam) || 'JEE_MAIN';
   const T = ex === 'NEET'
-    ? { free: 'Start NEET practice', basic: 'NEET complete: all NEET PYQs & practice', pro: 'NEET + JEE Physics & Chemistry PYQs, all mocks, rank estimate', max: 'Everything + college list & parent reports' }
-    : { free: 'Start JEE practice', basic: 'JEE Main complete: all JEE Main PYQs & practice', pro: 'JEE Main + Advanced: Advanced PYQs, all mocks, rank estimate', max: 'Everything + college list & parent reports' };
+    ? { free: 'Start NEET practice', basic: 'NEET complete: unlimited practice, all NEET PYQs, drills & analytics', pro: 'For top ranks: all mocks, concept notes, rank estimate, mock review + JEE Physics & Chemistry PYQs', max: 'Everything + college list & parent reports' }
+    : { free: 'Start JEE practice', basic: 'JEE Main complete: unlimited practice, all JEE Main PYQs, drills & analytics', pro: 'For top ranks: JEE Advanced, all mocks, concept notes, rank estimate, mock review', max: 'Everything + college list & parent reports' };
   return T[pid] ? '<div class="jfx-plan-tag2">' + jfEsc(T[pid]) + '</div>' : '';
 }
 function jfSetPlanTerm(t) {
@@ -195,6 +235,8 @@ function jfRenderPracticeHub() {
   const streak = (() => { const st = jfDailyState(); let n = 0; for (let i = 0; i < 60; i++) { const d = jfISTDate(Date.now() - i * 86400000); const x = st[d]; if (x && x.done.length >= x.ids.length) n++; else if (i > 0) break; } return n; })();
   const pct = Math.round(doneN / total * 100);
   const tile = (icon, title, sub, onclick, cls) => '<button class="jfx-tile ' + (cls || '') + '" data-onclick="' + onclick + '"><span class="jfx-tile-ico">' + icon + '</span><b>' + title + '</b><span>' + sub + '</span></button>';
+  const big = (icon, title, sub, onclick, id) => '<button class="jfx-big" id="' + id + '" data-onclick="' + onclick + '"><span class="jfx-big-ico">' + icon + '</span><span class="jfx-big-t"><b>' + title + '</b><span>' + jfEsc(sub) + '</span></span><span class="jfx-next-go">›</span></button>';
+  const mistakes = (typeof getMistakeBook === 'function' ? getMistakeBook() : []).length;
   const c = jfBankCounts();
   pe.style.textAlign = 'left'; pe.style.padding = '4px 0 20px';
   pe.innerHTML =
@@ -205,17 +247,66 @@ function jfRenderPracticeHub() {
       '<div class="jfx-daily-txt"><span class="jfx-daily-k">DAILY PRACTICE · ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + '</span>' +
       '<b>' + (doneN >= total ? 'Done for today ✓' : doneN ? 'Continue today\'s 10' : 'Today\'s 10 questions') + '</b>' +
       '<span>Same set for every ' + JF_TRACKS[track].short + ' student today' + (streak ? ' · 🔥 ' + streak + '-day streak' : '') + '</span></div><span class="jfx-daily-go">›</span></button>' +
-    '<div class="jfx-h2">Choose how to practise</div><div class="jfx-tiles">' +
+    // v7.9 (IMPROVEMENTS "Next"): three big choices; everything else under "More".
+    '<div class="jfx-search"><input id="jfx-search" type="search" autocomplete="off" placeholder="Search a chapter or topic, e.g. projectile" aria-label="Search a chapter or topic" data-oninput="jfPracticeSearch(this.value)"/><div id="jfx-search-res" aria-live="polite"></div></div>' +
+    '<div class="jfx-h2">What do you want to do?</div><div class="jfx-big3">' +
+      big('📚', 'Practise a chapter', 'Any chapter · untimed, answer after each', 'jfOpenTopicPicker()', 'jfx-big-ch') +
+      big('📝', 'Take a test', 'Mini mock (15 Q · 30 min), full mocks, papers', 'jfOpenTestPicker()', 'jfx-big-test') +
+      big('🔁', 'Revise mistakes', mistakes ? mistakes + ' question' + (mistakes === 1 ? '' : 's') + ' to fix' : 'Nothing yet. Wrong answers land here', 'openMistakeBook()', 'jfx-big-mb') +
+    '</div><details class="jfx-more"><summary>More ways to practise</summary><div class="jfx-tiles">' +
       tile('🎯', 'Adaptive practice', 'Difficulty grows with you', 'openDiffModal()') +
       tile('💪', 'Weak-chapter drill', 'Your 3 weakest chapters', 'jfWeakDrill()') +
-      tile('📚', 'Topic test', 'Any chapter · timed or untimed', 'jfOpenTopicPicker()') +
       tile('🧩', 'Sectional test', 'One subject, exam pattern', 'jfOpenSectional()') +
-      tile('📝', 'Full mock test', 'Real pattern · instant analysis', 'openMockSetup(null,\'' + exam + '\')') +
       tile('📜', 'Previous year papers', 'Practise or take as a test', 'openPYQScreen()') +
       tile('🔥', 'Most asked topics', 'Chapters PYQs repeat most', 'jfOpenMostAsked()') +
       tile('🃏', 'Flashcards', 'Flip-to-recall formulas', 'jfOpenFlashPicker()') +
-      tile('🔁', 'Mistake book', 'Retry what you got wrong', 'openMistakeBook()') +
-    '</div>';
+    '</div></details>';
+}
+/* "Take a test": mini mock first, then the longer formats. */
+function jfOpenTestPicker() {
+  const exam = jfExamNow();
+  const row = (icon, t, sub, fn, id) => '<button class="jfx-next" id="' + id + '" data-onclick="' + fn + '"><span class="jfx-next-i">' + icon + '</span><span class="jfx-next-t"><b>' + t + '</b><span>' + sub + '</span></span><span class="jfx-next-go">›</span></button>';
+  jfSheet('jfx-testpick', '<div class="jfx-h1">📝 Take a test</div><div class="jfx-sub" style="margin-bottom:12px;">Timed, with the real marking. Results show what to do next.</div><div class="jfx-next3">' +
+    row('⚡', 'Mini mock', '15 questions · ' + (exam === 'JEE_ADV' && jfAdvUnlocked() ? '45' : '30') + ' minutes · real marking', 'jfStartMini()', 'tp-mini') +
+    row('📘', 'Full mock test', 'Full length, real exam pattern', "document.getElementById('jfx-testpick').remove();openMockSetup(null,'" + exam + "')", 'tp-full') +
+    row('🧩', 'Sectional test', 'One subject, exam pattern', "document.getElementById('jfx-testpick').remove();jfOpenSectional()", 'tp-sec') +
+    row('📚', 'Topic test', 'One chapter · 15 questions', "document.getElementById('jfx-testpick').remove();jfOpenTopicPicker()", 'tp-topic') +
+    row('📜', 'Previous year paper', 'Real papers · official answers', "document.getElementById('jfx-testpick').remove();openPYQScreen()", 'tp-pyq') +
+    '</div><button class="jfx-btn2" data-onclick="document.getElementById(\'jfx-testpick\').remove()">Close</button>').style.zIndex = 8000;
+}
+/* Search: chapter names, and questions whose text or key idea mentions the words (a "topic"). */
+let _jfSearchT = null;
+function jfPracticeSearch(v) {
+  clearTimeout(_jfSearchT);
+  _jfSearchT = setTimeout(() => jfPracticeSearchNow(v), 180);
+}
+async function jfPracticeSearchNow(v) {
+  const box = document.getElementById('jfx-search-res'); if (!box) return;
+  const qy = String(v || '').trim().toLowerCase();
+  if (qy.length < 2) { box.innerHTML = ''; return; }
+  const exam = jfExamNow(), track = jfExamTrack(exam);
+  if (!window.JF_BANKS[track]) { box.innerHTML = '<div class="jfx-sub">Loading questions…</div>'; await jfEnsureTrackBank(track); }
+  const words = qy.split(/\s+/).filter(Boolean);
+  const has = (t) => { t = String(t || '').toLowerCase(); return words.every((w) => t.includes(w)); };
+  const chs = [];
+  JF_TRACKS[track].subjects.forEach((subj) => jfTopicChapters(subj, exam).forEach((x) => { if (has(x.name)) chs.push({ subj, ch: x.ch, name: x.name, n: x.n }); }));
+  const hits = Q.filter((q) => JF_TRACKS[track].subjects.includes(q.s) && jfInExamFor(q, exam) && jfIsChoice(getQType(q)) && (has(q.q) || has(q.con) || has(q.t)));
+  const enc = (ch) => encodeURIComponent(ch).replace(/'/g, '%27');
+  box.innerHTML = (chs.length || hits.length) ? '<div class="jfx-chlist">' +
+    chs.slice(0, 6).map((x) => '<div class="jfx-ch"><div class="jfx-ch-t"><b>' + jfEsc(x.name) + '</b><span>' + jfEsc(JF_SUBJ_NAME[x.subj]) + ' · ' + x.n + ' questions</span></div>' +
+      '<button class="jfx-chip" data-onclick="jfTopicPractice(\'' + x.subj + '\',\'' + enc(x.ch) + '\')">Practise</button>' +
+      '<button class="jfx-chip on" data-onclick="jfTopicTest(\'' + x.subj + '\',\'' + enc(x.ch) + '\')">Test</button></div>').join('') +
+    (hits.length ? '<button class="jfx-next" id="jfx-search-topic" data-onclick="jfSearchPractice(\'' + enc(qy) + '\')"><span class="jfx-next-i">🔎</span><span class="jfx-next-t"><b>' +
+      jfFmt(hits.length) + ' question' + (hits.length === 1 ? '' : 's') + ' about “' + jfEsc(qy) + '”</b><span>Practise ' + Math.min(20, hits.length) + ' of them now</span></span><span class="jfx-next-go">›</span></button>' : '') +
+    '</div>' : '<div class="jfx-sub" style="padding:8px 2px;">Nothing found for “' + jfEsc(qy) + '”. Try a chapter name or a shorter word.</div>';
+}
+function jfSearchPractice(enc) {
+  const qy = decodeURIComponent(enc).toLowerCase(), words = qy.split(/\s+/).filter(Boolean);
+  const has = (t) => { t = String(t || '').toLowerCase(); return words.every((w) => t.includes(w)); };
+  const exam = jfExamNow(), track = jfExamTrack(exam);
+  const pool = Q.filter((q) => JF_TRACKS[track].subjects.includes(q.s) && jfInExamFor(q, exam) && jfIsChoice(getQType(q)) && (has(q.q) || has(q.con) || has(q.t)));
+  if (!pool.length) { showToast('No questions found.', 'info'); return; }
+  jfStartQuizSet(fisherShuffle(pool).slice(0, 20).map(shuffleQuestion), 'topicp');
 }
 function jfOpenSectional() {
   const exam = jfExamNow();
@@ -225,10 +316,40 @@ function jfOpenSectional() {
 
 /* Topic picker → chapter → untimed practice or timed topic test */
 let _jfTopicSubj = null;
+/* v8.1: chapters are the OFFICIAL syllabus chapters (q.c, jf-syllabus.js) with their topics (q.t); questions without a
+   tag (some previous-year questions are images) keep their old chapter name. Key "c:<id>" = official chapter. */
+function jfChKey(q) { return q.c && window.JF_SYL && JF_SYL.chapters[q.c] ? 'c:' + q.c : q.ch; }
+function jfChName(key) { return /^c:/.test(key) && window.JF_SYL && JF_SYL.chapters[key.slice(2)] ? JF_SYL.chapters[key.slice(2)].n : key; }
 function jfTopicChapters(subj, exam) {
-  const m = {};
-  Q.forEach((q) => { if (q.s === subj && jfInExamFor(q, exam) && jfIsChoice(getQType(q))) m[q.ch] = (m[q.ch] || 0) + 1; });
-  return Object.keys(m).filter((k) => m[k] >= 5).sort((a, b) => a.localeCompare(b)).map((ch) => ({ ch, n: m[ch] }));
+  const m = {}, tp = {}, py = {};
+  Q.forEach((q) => {
+    if (q.s !== subj || !jfInExamFor(q, exam) || !jfIsChoice(getQType(q))) return;
+    const k = jfChKey(q);
+    m[k] = (m[k] || 0) + 1;
+    if (q.pyq) py[k] = (py[k] || 0) + 1;
+    if (q.t) { tp[k] = tp[k] || {}; tp[k][q.t] = (tp[k][q.t] || 0) + 1; }
+  });
+  const order = (window.JF_SYL && JF_SYL.order[subj]) || [];
+  const rank = (k) => { const i = /^c:/.test(k) ? order.indexOf(k.slice(2)) : -1; return i < 0 ? 1e4 : i; };
+  return Object.keys(m).filter((k) => m[k] >= (/^c:/.test(k) ? 1 : 5))
+    .sort((a, b) => rank(a) - rank(b) || jfChName(a).localeCompare(jfChName(b)))
+    .map((ch) => {
+      const syl = /^c:/.test(ch) && JF_SYL.chapters[ch.slice(2)];
+      const names = syl ? Object.keys(syl.t) : [];
+      const topics = Object.keys(tp[ch] || {}).sort((a, b) => (names.indexOf(a) < 0 ? 1e4 : names.indexOf(a)) - (names.indexOf(b) < 0 ? 1e4 : names.indexOf(b)))
+        .map((t) => ({ t, n: tp[ch][t] }));
+      return { ch, name: jfChName(ch), n: m[ch], pyq: py[ch] || 0, topics };
+    });
+}
+const _jfEnc = (v) => encodeURIComponent(v).replace(/'/g, '%27');
+function jfTopicPool(subj, ch, topic, exam) {
+  return Q.filter((q) => q.s === subj && jfChKey(q) === ch && (!topic || q.t === topic) && jfInExamFor(q, exam) && jfIsChoice(getQType(q)));
+}
+function jfTopicPracticeT(subj, enc, tenc) {
+  const pool = jfTopicPool(subj, decodeURIComponent(enc), decodeURIComponent(tenc), jfExamNow());
+  const o = document.getElementById('jfx-topic'); if (o) o.remove();
+  if (!pool.length) { showToast('No questions on this topic yet.', 'info'); return; }
+  jfStartQuizSet(fisherShuffle(pool).slice(0, 20).map(shuffleQuestion), 'topicp');
 }
 async function jfOpenTopicPicker(subj) {
   const exam = jfExamNow();
@@ -237,22 +358,23 @@ async function jfOpenTopicPicker(subj) {
   const subs = JF_TRACKS[jfExamTrack(exam)].subjects;
   _jfTopicSubj = subj || _jfTopicSubj || subs[0];
   if (!subs.includes(_jfTopicSubj)) _jfTopicSubj = subs[0];
-  const asked = await jfMostAskedMap(exam);
   const chs = jfTopicChapters(_jfTopicSubj, exam);
-  const html = '<div class="jfx-h1">📚 Topic tests</div><div class="jfx-sub" style="margin-bottom:10px;">Pick a chapter. Practise untimed with solutions, or take a timed 15-question test.</div>' +
+  const html = '<div class="jfx-h1">📚 Chapters and topics</div><div class="jfx-sub" style="margin-bottom:10px;">Official ' + jfEsc(JF_EXAM_LABEL[exam]) + ' chapters. Practise untimed with solutions, take a timed 15-question test, or open the topics.</div>' +
     '<div class="jfx-seg">' + subs.map((s) => '<button class="' + (s === _jfTopicSubj ? 'on' : '') + '" data-onclick="jfOpenTopicPicker(\'' + s + '\')">' + JF_SUBJ_NAME[s] + '</button>').join('') + '</div>' +
     '<div class="jfx-chlist">' + chs.map((x) => {
-      const a = asked[_jfTopicSubj + '|' + x.ch];
-      const enc = encodeURIComponent(x.ch).replace(/'/g, '%27');
-      return '<div class="jfx-ch"><div class="jfx-ch-t"><b>' + jfEsc(x.ch) + '</b><span>' + x.n + ' questions' + (a ? ' · <em class="jfx-hot">🔥 asked ' + a + '× in PYQs</em>' : '') + '</span></div>' +
+      const enc = _jfEnc(x.ch);
+      const tps = x.topics.filter((t) => t.t !== 'Mixed');
+      return '<div class="jfx-ch"><div class="jfx-ch-t"><b>' + jfEsc(x.name) + '</b><span>' + x.n + ' questions' + (x.pyq ? ' · <em class="jfx-hot">' + x.pyq + ' from past papers</em>' : '') + '</span></div>' +
         '<button class="jfx-chip" data-onclick="jfTopicPractice(\'' + _jfTopicSubj + '\',\'' + enc + '\')">Practise</button>' +
-        '<button class="jfx-chip on" data-onclick="jfTopicTest(\'' + _jfTopicSubj + '\',\'' + enc + '\')">Test</button></div>';
+        '<button class="jfx-chip on" data-onclick="jfTopicTest(\'' + _jfTopicSubj + '\',\'' + enc + '\')">Test</button>' +
+        (tps.length ? '<details class="jfx-topics"><summary>' + tps.length + ' topic' + (tps.length === 1 ? '' : 's') + '</summary>' + tps.map((t) =>
+          '<button class="jfx-topic-row" data-onclick="jfTopicPracticeT(\'' + _jfTopicSubj + '\',\'' + enc + '\',\'' + _jfEnc(t.t) + '\')"><span>' + jfEsc(t.t) + '</span><b>' + t.n + '</b></button>').join('') + '</details>' : '') +
+        '</div>';
     }).join('') + '</div>';
   jfSheet('jfx-topic', html).style.zIndex = 8000;
 }
 function jfTopicPractice(subj, enc) {
-  const ch = decodeURIComponent(enc), exam = jfExamNow();
-  const pool = Q.filter((q) => q.s === subj && q.ch === ch && jfInExamFor(q, exam) && jfIsChoice(getQType(q)));
+  const pool = jfTopicPool(subj, decodeURIComponent(enc), null, jfExamNow());
   const o = document.getElementById('jfx-topic'); if (o) o.remove();
   jfStartQuizSet(fisherShuffle(pool).slice(0, 20).map(shuffleQuestion), 'topicp');
 }
@@ -266,17 +388,18 @@ function jfTopicTest(subj, enc) {
 function jfBuildTopicTest(key) {
   const parts = key.split('#'), subj = parts[1], ch = decodeURIComponent(parts[2]), n = parseInt(parts[3], 10) || 1;
   const exam = jfExamNow();
-  const pool = jfSeedShuffle(Q.filter((q) => q.s === subj && q.ch === ch && jfInExamFor(q, exam) && jfIsChoice(getQType(q))).sort((a, b) => a.id - b.id), jfHash('topic|' + subj + '|' + ch));
+  const pool = jfSeedShuffle(jfTopicPool(subj, ch, null, exam).sort((a, b) => a.id - b.id), jfHash('topic|' + subj + '|' + ch));
   const size = Math.min(15, pool.length);
   if (size < 5) return null;
   const start = ((n - 1) * size) % pool.length;
   const pick = pool.slice(start, start + size).concat(pool.slice(0, Math.max(0, start + size - pool.length)));
   const mk = exam === 'JEE_ADV' ? JF_MK.advS : JF_MK.main;
-  const sec = { name: JF_SUBJ_ABBR[subj], label: ch, subject: subj, type: 'mcq', count: pick.length, marking: mk };
+  const chN = jfChName(ch);
+  const sec = { name: JF_SUBJ_ABBR[subj], label: chN, subject: subj, type: 'mcq', count: pick.length, marking: mk };
   return {
-    key, series: 'TOPIC', exam, track: jfExamTrack(exam), label: 'Topic test · ' + ch + ' #' + n, time: Math.max(10, Math.round(pick.length * (exam === 'NEET' ? 1 : 2))), rankable: false,
+    key, series: 'TOPIC', exam, track: jfExamTrack(exam), label: 'Topic test · ' + chN + ' #' + n, time: Math.max(10, Math.round(pick.length * (exam === 'NEET' ? 1 : 2))), rankable: false,
     sections: [sec],
-    questions: pick.map((q) => Object.assign(jfSeedOpts(q, jfHash(key + q.id)), { _section: 0, _sectionType: 'mcq', _sectionLabel: ch, _marking: mk, _origId: q.id }))
+    questions: pick.map((q) => Object.assign(jfSeedOpts(q, jfHash(key + q.id)), { _section: 0, _sectionType: 'mcq', _sectionLabel: chN, _marking: mk, _origId: q.id }))
   };
 }
 (function () {
@@ -402,7 +525,7 @@ async function jfRenderLanding() {
 }
 const JF_TOUR = [
   { k: 'pyq', icon: '📜', t: 'Real exam papers, official answers',
-    b: (f) => [jfFmt(f.pyq) + ' questions from official papers: JEE Main ' + jfFmt(f.main.n) + ' (' + f.main.yr + '), JEE Advanced ' + jfFmt(f.adv.n) + ' (' + f.adv.yr + '), NEET ' + jfFmt(f.neet.n) + ' (' + f.neet.yr + ')', 'Answers from official or published keys, cross-checked — never guessed', 'Take ' + f.full + ' complete papers as timed tests with the original marking', '🔥 Most-asked chapters highlighted on every question'] },
+    b: (f) => [jfFmt(f.pyq) + ' real exam questions (set by the NTA and the IITs): JEE Main ' + jfFmt(f.main.n) + ' (' + f.main.yr + '), JEE Advanced ' + jfFmt(f.adv.n) + ' (' + f.adv.yr + '), NEET ' + jfFmt(f.neet.n) + ' (' + f.neet.yr + ')', 'Answers: the official key where we have it, otherwise the key printed in published solutions booklets — never guessed', 'Take ' + f.full + ' complete papers as timed tests with the original marking', '🔥 Most-asked chapters highlighted on every question'] },
   { k: 'mock', icon: '📝', t: 'Mock tests that behave like the real one',
     b: () => ['Mock series for JEE Main, JEE Advanced and NEET UG', 'Real marking: negatives, JEE Advanced partial marks, numericals, matching lists', 'Tests in a series never repeat a question', 'Phone died mid-test? Resume exactly where you stopped'] },
   { k: 'practice', icon: '🎯', t: 'Practise every way you need',
@@ -450,7 +573,7 @@ function jfTourArt(k, f) {
   window.jfPlansHTML = function (cur) {
     const f = jfFacts();
     const hero = '<div class="jfx-up-hero"><div class="jfx-up-h">Everything you need, nothing you don\'t</div>' +
-      '<div class="jfx-up-row"><div><b>' + jfFmt(f.pyq) + '</b><span>real PYQs</span></div><div><b>∞</b><span>practice (Basic+)</span></div><div><b>All</b><span>mock series (Pro+)</span></div><div><b>' + (((JF_PLAN_CONFIG || {}).limits || {}).max || {}).aiDoubtsPerDay + '</b><span>AI doubts/day (Max)</span></div></div>' +
+      '<div class="jfx-up-row"><div><b>' + jfFmt(f.pyq) + '</b><span>real PYQs</span></div><div><b>∞</b><span>practice (Plus)</span></div><div><b>All</b><span>mock series (Pro)</span></div><div><b>' + (((JF_PLAN_CONFIG || {}).limits || {}).pro || {}).aiDoubtsPerDay + '</b><span>AI doubts/day (Pro)</span></div></div>' +
       '<div class="jfx-up-s">One-time payment · no auto-renewal · start free</div>' +
       '<button class="jfx-chip" data-onclick="closeUpgradeSheet();jfOpenTour(0)">Why JEEForge? Take the 30-second tour</button></div>';
     return hero + orig.apply(this, arguments);

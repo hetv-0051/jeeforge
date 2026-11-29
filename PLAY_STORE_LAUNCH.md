@@ -1,3 +1,6 @@
+> **v8.0 (25 Nov 2026): the app is now a native Android app with Google Play Billing, not a Trusted Web Activity.**
+> Steps below about the address bar, the TWA and "no prices in the app" are out of date. Current steps: `ROADMAP.md` §2.
+
 > **v7.7 update (2026-11-25):** the app now opens `jeeforge.netlify.app` (not `vjeeforge`), and it is version 7.7.0 (code 3).
 > New icon and feature graphic are in `store-listing/play/`. Plans are bought on the website; the app unlocks them by
 > itself, with no price or payment link inside the app. Free study works offline. Details: `HANDOFF_v7.7.md`.

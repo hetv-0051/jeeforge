@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <!-- JEEForge v6.0 — security rebuild -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://checkout.razorpay.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://jeeforge-v-8bf02-default-rtdb.asia-southeast1.firebasedatabase.app wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.jeeforge.example https://lumberjack.razorpay.com; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://jeeforge-v-8bf02.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://checkout.razorpay.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://jeeforge-v-8bf02-default-rtdb.asia-southeast1.firebasedatabase.app wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://api.jeeforge.example https://lumberjack.razorpay.com; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://jeeforge-v-8bf02.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
@@ -244,101 +244,91 @@
 
 <!-- AUTH SCREEN -->
 <div id="auth-screen" class="screen">
+  <div class="auth-bg" aria-hidden="true">
+    <span class="auth-blob auth-blob-1"></span><span class="auth-blob auth-blob-2"></span><span class="auth-blob auth-blob-3"></span>
+    <svg class="auth-wave auth-wave-1" viewBox="0 0 960 120" preserveAspectRatio="none"><path d="M0,60 C80,28 160,28 240,60 C320,92 400,92 480,60 C560,28 640,28 720,60 C800,92 880,92 960,60 L960,120 L0,120 Z"/></svg>
+    <svg class="auth-wave auth-wave-2" viewBox="0 0 960 120" preserveAspectRatio="none"><path d="M0,70 C160,110 320,30 480,70 C640,110 800,30 960,70 L960,120 L0,120 Z"/></svg>
+  </div>
   <div class="auth-card">
     <div class="auth-logo"><img alt="" src="/img/04143dac943c.png" style="width:100%;height:100%;object-fit:cover;border-radius:18px;"></div>
     <h1 class="auth-title">JEE<span>Forge</span></h1>
     <p class="auth-sub">Free practice for JEE Main, JEE Advanced and NEET.</p>
 
-    <div id="auth-error" class="auth-error"></div>
-    <div id="auth-success" class="auth-success"></div>
+<!-- v8.1: sign-in is a set of small pages (welcome → sign in / create account / forgot password / Google).
+         Every message appears right under the button you pressed, never at the top of the screen. -->
+    <div class="auth-page" id="auth-p-welcome" data-auth-page="welcome">
+      <button class="auth-google-btn" id="auth-google-main" data-onclick="authGoogleSignIn()">
+        <svg class="auth-g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        <span>Continue with Google</span>
+      </button>
+      <div class="auth-msg" role="alert" aria-live="polite"></div>
+      <p class="auth-google-note">New here? The same button makes your free account.</p>
+      <div class="auth-divider"><div class="auth-divider-line"></div><div class="auth-divider-text">or</div><div class="auth-divider-line"></div></div>
+      <button type="button" class="auth-alt-btn" id="auth-more-btn" data-onclick="jfAuthMore()" aria-expanded="false" aria-controls="auth-more">✉️&nbsp; Sign in with email or username</button>
+      <button type="button" class="auth-alt-btn auth-alt-ghost" id="auth-new-btn" data-onclick="jfAuthPage('signup')">Create a free account</button>
+    </div>
 
-    <!-- v7.8: one tap — the same button signs in or makes a new free account -->
-    <button class="auth-google-btn" id="auth-google-main" data-onclick="authGoogleSignIn()">
-      <svg class="auth-g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-      <span>Continue with Google</span>
-    </button>
-    <p class="auth-google-note">New here? The same button makes your free account.</p>
-    <button type="button" class="auth-more-btn" id="auth-more-btn" data-onclick="jfAuthMore()" aria-expanded="false" aria-controls="auth-more">Use email or username instead</button>
+    <!-- Google: what is happening after you pick an account -->
+    <div class="auth-page" id="auth-p-google" data-auth-page="google" style="display:none;">
+      <div class="auth-g-state">
+        <div class="auth-g-spin" id="auth-g-spin" aria-hidden="true"></div>
+        <div class="auth-g-icon" id="auth-g-icon" aria-hidden="true" style="display:none;">!</div>
+        <h2 class="auth-page-title" id="auth-g-title">Opening Google…</h2>
+        <p class="auth-g-text" id="auth-g-text">Pick your Google account in the window that opens.</p>
+      </div>
+      <div class="auth-msg" role="alert" aria-live="polite"></div>
+      <div id="auth-g-actions" style="display:none;">
+        <button type="button" class="auth-btn" id="auth-g-retry" data-onclick="authGoogleSignIn()">Try again</button>
+        <button type="button" class="auth-alt-btn" id="auth-g-chrome" data-onclick="jfAuthGoogleChrome()" style="display:none;">Continue in Chrome instead</button>
+        <button type="button" class="auth-alt-btn auth-alt-ghost" data-onclick="jfAuthPage('signin')">Use email or username</button>
+      </div>
+      <button type="button" class="auth-back" data-onclick="jfAuthPage('welcome')">← Back</button>
+    </div>
 
     <div id="auth-more" style="display:none;">
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="tab-signin" data-onclick="authSwitchTab('signin')">Sign In</button>
-      <button class="auth-tab" id="tab-signup" data-onclick="authSwitchTab('signup')">Sign Up</button>
-    </div>
-
-    <!-- Sign In Form -->
-    <div id="signin-form">
-      <button class="auth-social-btn" data-onclick="authEmailSignIn()">
-        <span class="social-icon">✉️</span>
-        <span>Continue with Email</span>
-      </button>
-      <div class="auth-divider"><div class="auth-divider-line"></div><div class="auth-divider-text">or use username</div><div class="auth-divider-line"></div></div>
-      <label class="auth-inp-label">Username</label>
-      <input class="auth-inp" id="si-username" placeholder="Username or email address" autocomplete="username"/>
-      <label class="auth-inp-label" style="margin-top:4px;">Password</label>
-      <input class="auth-inp" id="si-password" type="password" placeholder="Enter your password" autocomplete="current-password"/>
-      <button class="auth-btn" data-onclick="authSignIn()" style="margin-top:16px;">Sign In →</button>
-      <button type="button" data-onclick="authForgotPassword()" style="display:block;margin:10px auto 0;background:none;border:none;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;">Forgot password?</button>
-    </div>
-
-    <!-- Sign Up Form -->
-    <div id="signup-form" style="display:none;">
-      <button class="auth-social-btn" data-onclick="authEmailSignUp()">
-        <span class="social-icon">✉️</span>
-        <span>Sign up with Email</span>
-      </button>
-      <div class="auth-divider"><div class="auth-divider-line"></div><div class="auth-divider-text">or create with username</div><div class="auth-divider-line"></div></div>
-      <label class="auth-inp-label">Full Name</label>
-      <input class="auth-inp" id="su-name" placeholder="Your name"/>
-      <label class="auth-inp-label" style="margin-top:4px;">Username</label>
-      <input class="auth-inp" id="su-username" placeholder="Choose a username (no spaces)"/>
-      <label class="auth-inp-label" style="margin-top:4px;">Password</label>
-      <input class="auth-inp" id="su-password" type="password" placeholder="Min 8 chars, letters + numbers" autocomplete="new-password"/>
-      <label class="auth-inp-label" style="margin-top:4px;">Confirm Password</label>
-      <input class="auth-inp" id="su-confirm" type="password" placeholder="Repeat your password" autocomplete="new-password"/>
-      <button class="auth-btn" data-onclick="authSignUp()" style="margin-top:16px;">Create Account →</button>
-    </div>
-
-    <!-- Google Auth Panel -->
-    <div id="google-auth-panel" style="display:none;margin-top:14px;background:var(--card2);border:1.5px solid #4285F4;border-radius:14px;padding:18px;animation:fadeIn 0.2s ease;">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-        <div style="width:32px;height:32px;background:linear-gradient(135deg,#4285F4,#34A853);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;">G</div>
-        <div>
-          <div style="font-size:14px;font-weight:800;color:var(--text);">Google Account</div>
-          <div style="font-size:11px;color:var(--text3);">Secured by Firebase Authentication</div>
-        </div>
-        <button aria-label="Close" data-onclick="closeGooglePanel()" style="margin-left:auto;background:none;border:none;font-size:20px;color:var(--text3);cursor:pointer;line-height:1;">✕</button>
+      <div class="auth-page-head">
+        <button type="button" class="auth-back-ico" aria-label="Back" data-onclick="jfAuthPage('welcome')">←</button>
+        <h2 class="auth-page-title" id="auth-page-title">Sign in</h2>
       </div>
-      <label class="auth-inp-label">Your Name</label>
-      <input class="auth-inp" id="g-name" placeholder="Full name" style="margin-bottom:10px;"/>
-      <label class="auth-inp-label">Gmail Address</label>
-      <input class="auth-inp" id="g-email" placeholder="yourname@gmail.com" type="email" style="margin-bottom:14px;"/>
-      <button class="auth-btn" id="g-action-btn" data-onclick="submitGoogleAuth()">Continue with Google →</button>
-      <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;">🔒 Secure · Progress synced to cloud</div>
-    </div>
 
-    <!-- Email Auth Panel -->
-    <div id="email-auth-panel" style="display:none;margin-top:14px;background:var(--card2);border:1.5px solid var(--accent);border-radius:14px;padding:18px;animation:fadeIn 0.2s ease;">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-        <div style="width:32px;height:32px;background:var(--accentGrad);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;">✉️</div>
-        <div>
-          <div style="font-size:14px;font-weight:800;color:var(--text);" id="email-panel-title">Email Sign Up</div>
-          <div style="font-size:11px;color:var(--text3);">Secured by Firebase Authentication</div>
-        </div>
-        <button aria-label="Close" data-onclick="closeEmailPanel()" style="margin-left:auto;background:none;border:none;font-size:20px;color:var(--text3);cursor:pointer;line-height:1;">✕</button>
+      <!-- Sign in -->
+      <div class="auth-page" id="signin-form" data-auth-page="signin">
+        <label class="auth-inp-label" for="si-username">Email or username</label>
+        <input class="auth-inp" id="si-username" placeholder="you@example.com or your username" autocomplete="username" autocapitalize="none" spellcheck="false"/>
+        <label class="auth-inp-label" for="si-password" style="margin-top:4px;">Password</label>
+        <input class="auth-inp" id="si-password" type="password" placeholder="Your password" autocomplete="current-password"/>
+        <button type="button" class="auth-link auth-link-right" data-onclick="authForgotPassword()">Forgot password?</button>
+        <button class="auth-btn" id="si-btn" data-onclick="authSignIn()">Sign in →</button>
+        <div class="auth-msg" role="alert" aria-live="polite"></div>
+        <p class="auth-switch">New here? <button type="button" class="auth-link" id="tab-signup" data-onclick="authSwitchTab('signup')">Create a free account</button></p>
       </div>
-      <div id="email-name-row">
-        <label class="auth-inp-label">Your Name</label>
-        <input class="auth-inp" id="e-name" placeholder="Full name" style="margin-bottom:10px;"/>
+
+      <!-- Create account -->
+      <div class="auth-page" id="signup-form" data-auth-page="signup" style="display:none;">
+        <label class="auth-inp-label" for="su-name">Your name</label>
+        <input class="auth-inp" id="su-name" placeholder="Full name" autocomplete="name"/>
+        <label class="auth-inp-label" for="su-username" style="margin-top:4px;">Email or username</label>
+        <input class="auth-inp" id="su-username" placeholder="you@example.com, or a username" autocomplete="username" autocapitalize="none" spellcheck="false"/>
+        <div class="auth-hint">With an email you can reset a forgotten password. A username: 3–20 letters, numbers or _.</div>
+        <label class="auth-inp-label" for="su-password" style="margin-top:4px;">Password</label>
+        <input class="auth-inp" id="su-password" type="password" placeholder="8+ characters, a letter and a number" autocomplete="new-password"/>
+        <label class="auth-inp-label" for="su-confirm" style="margin-top:4px;">Confirm password</label>
+        <input class="auth-inp" id="su-confirm" type="password" placeholder="Type it again" autocomplete="new-password"/>
+        <button class="auth-btn" id="su-btn" data-onclick="authSignUp()" style="margin-top:16px;">Create account →</button>
+        <div class="auth-msg" role="alert" aria-live="polite"></div>
+        <p class="auth-switch">Already have an account? <button type="button" class="auth-link" id="tab-signin" data-onclick="authSwitchTab('signin')">Sign in</button></p>
       </div>
-      <label class="auth-inp-label">Email Address</label>
-      <input class="auth-inp" id="e-email" placeholder="you@example.com" type="email" style="margin-bottom:10px;"/>
-      <label class="auth-inp-label">Password</label>
-      <input class="auth-inp" id="e-password" type="password" placeholder="Min 8 chars, letters + numbers" style="margin-bottom:14px;"/>
-      <button class="auth-btn" id="e-action-btn" data-onclick="submitEmailAuth()">Continue with Email →</button>
-      <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;">🔒 Secure · Progress synced to cloud</div>
-    </div>
-    
+
+      <!-- Forgot password -->
+      <div class="auth-page" id="forgot-form" data-auth-page="forgot" style="display:none;">
+        <p class="auth-g-text" style="text-align:left;margin:0 0 12px;">Enter the email of your account. We will send a link to set a new password.</p>
+        <label class="auth-inp-label" for="fp-email">Email</label>
+        <input class="auth-inp" id="fp-email" type="email" placeholder="you@example.com" autocomplete="email" autocapitalize="none"/>
+        <button class="auth-btn" id="fp-btn" data-onclick="jfSendReset()" style="margin-top:16px;">Send reset link</button>
+        <div class="auth-msg" role="alert" aria-live="polite"></div>
+        <div class="auth-hint" style="margin-top:12px;">Signed up with a username and no email? A reset link cannot be sent. Sign in with Google instead, or write to us from the Help page.</div>
+        <p class="auth-switch"><button type="button" class="auth-link" data-onclick="jfAuthPage('signin')">← Back to sign in</button></p>
+      </div>
     </div><!-- /#auth-more -->
 
     <div id="jfx-landing"></div>
@@ -454,10 +444,12 @@
       <div id="jfx-track-card"></div>
       <!-- Streak Card (themed to match app, no orange/yellow) -->
       <div class="streak-card">
-        <!-- v5.0: Animated sine wave background -->
-        <svg class="streak-wave-svg" viewBox="0 0 480 60" preserveAspectRatio="none" aria-hidden="true">
-          <path class="streak-wave-path" fill="rgba(255,255,255,0.15)" d="M0,20 C80,5 160,35 240,20 C320,5 400,35 480,20 L480,60 L0,60 Z"/>
-        </svg>
+        <!-- v8.1: moving background (drifting glows + two waves that keep sliding) -->
+        <div class="streak-bg" aria-hidden="true">
+          <span class="sb-blob sb-1"></span><span class="sb-blob sb-2"></span>
+          <svg class="sb-wave sb-w1" viewBox="0 0 960 60" preserveAspectRatio="none"><path d="M0,30 C80,14 160,14 240,30 C320,46 400,46 480,30 C560,14 640,14 720,30 C800,46 880,46 960,30 L960,60 L0,60 Z"/></svg>
+          <svg class="sb-wave sb-w2" viewBox="0 0 960 60" preserveAspectRatio="none"><path d="M0,36 C160,54 320,18 480,36 C640,54 800,18 960,36 L960,60 L0,60 Z"/></svg>
+        </div>
         <div style="position:relative;z-index:1;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
           <div>
@@ -758,6 +750,7 @@
       </div>
 
       <div id="parent-corner"></div>
+      <div id="jf-testbuild"></div>
 
       <!-- Settings -->
       <div class="sec-head">Settings</div>
@@ -784,6 +777,7 @@
           <div><div style="font-size:14px;font-weight:600;color:var(--text);">Edit Weak Chapters</div><div style="font-size:12px;color:var(--text3);">Update priority topics</div></div>
           <span style="margin-left:auto;color:var(--text3);">›</span>
         </button>
+        <div id="jf-remind-row" style="display:none;"></div>
         <button data-onclick="jfOpenTour(0)" id="jf-tour-row" style="display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:none;border:none;border-bottom:1px solid var(--border);cursor:pointer;text-align:left;">
           <span style="font-size:18px;">✨</span>
           <div><div style="font-size:14px;font-weight:600;color:var(--text);">What can JEEForge do?</div><div style="font-size:12px;color:var(--text3);">Take the 30-second tour</div></div>
@@ -928,6 +922,7 @@
 <!-- Track bank: Maths for JEE, Biology for NEET (Physics + Chemistry above are shared). -->
 <script src="/bank-loader.js"></script>
 <script src="/app.js"></script>
+<script src="/jf-syllabus.js"></script>
 <script src="/jf-exam.js"></script>
 <script src="/jf-ui.js"></script>
 <script src="/jf-store.js"></script>
@@ -935,7 +930,9 @@
 <script src="/jf-xp.js"></script>
 <script src="/jf-features.js"></script>
 <script src="/jf-start.js"></script>
+<script src="/jf-remind.js"></script>
 <script src="/jf-motion.js"></script>
+<script src="/jf-native.js"></script>
 
 <!-- ══ MISTAKE BOOK SCREEN ══ -->
 <div id="mistake-book-screen" style="

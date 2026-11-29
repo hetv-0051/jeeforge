@@ -60,7 +60,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
     await s.evaluate((c) => { document.querySelectorAll('#jf-store-lock,.modal-overlay').forEach(o => o.remove()); try { jfRunAction(c); } catch (e) { console.log(e.message); } }, call); await s.waitForTimeout(700);
     const bad = (await visibleText(s)).filter((t) => BAD.test(t));
     const lock = await s.evaluate(() => (document.getElementById('jf-store-lock') || {}).innerText || '');
-    check('store: ' + call + ' → neutral', bad.length === 0 && (!/Sheet|Plans|Trial|AskParent|Restore|Require/.test(call) || /Included in (Pro|Basic|Max)/.test(lock)), { bad, lock: lock.replace(/\n/g, ' ') });
+    check('store: ' + call + ' → neutral', bad.length === 0 && (!/Sheet|Plans|Trial|AskParent|Restore|Require/.test(call) || /Included in (Pro|Plus|Basic|Max|Parent add-on)/.test(lock)), { bad, lock: lock.replace(/\n/g, ' ') });
     await s.evaluate(() => { try { closePYQScreen(); } catch (e) {} document.querySelectorAll('#jf-store-lock,.modal-overlay,#mock-setup-overlay').forEach(o => o.remove()); });
   }
   await s.evaluate(() => { document.querySelectorAll('.screen.active').forEach((x) => x.classList.remove('active')); showMainApp(); switchTab('profile'); }); await s.waitForTimeout(800);

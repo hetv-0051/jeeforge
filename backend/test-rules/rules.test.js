@@ -90,6 +90,18 @@ test('exam: pre-v7.6 account with a used correction is created already locked', 
 test('plan / details / usage stay server-only', async () => {
   denied(await req('PUT', 'users/u1/plan', { plan: 'max', planExpiresAt: 9e15 }, 'u1'));
   denied(await req('PATCH', 'users/u1', { plan: { plan: 'max' } }, 'u1'));
+  denied(await req('PUT', 'users/u1/addons/parent', { expiresAt: 9e15 }, 'u1'));   // v7.9 parent add-on: server-only
+  denied(await req('PATCH', 'users/u1', { addons: { parent: { expiresAt: 9e15 } } }, 'u1'));
+  denied(await req('PUT', 'users/u1/reminder', { on: true, time: '07:00', tokens: {} }, 'u1'));   // v7.9 reminders: server-only
+  denied(await req('PUT', 'reminders/0700/u1', true, 'u1'));
+  denied(await req('PUT', 'playPurchases/abc', { uid: 'u1', status: 'granted' }, 'u1'));   // v8.0 Google Play purchases: server-only
+  denied(await req('GET', 'playPurchases', undefined, 'u1'));
+  denied(await req('PUT', 'appAuthCodes/abc', { uid: 'u1', nonce: 'n', exp: 9e12 }, 'u1'));   // v8.1 app sign-in codes: server-only
+  denied(await req('GET', 'appAuthCodes', undefined, 'u1'));
+  denied(await req('PUT', 'users/u1/parent/waOptIn', { phoneHash: 'x' }, 'u1'));   // v8.1 WhatsApp opt-in: server-only (the parent opts in via the API)
+  denied(await req('GET', 'wa_numbers', undefined, 'u1'));
+  denied(await req('PUT', 'adminLog/x', { by: 'u1' }, 'u1'));   // v8.1 admin audit log: server-only writes
+  denied(await req('GET', 'adminLog', undefined, 'u1'));
   denied(await req('PUT', 'users/u1/details', { x: 1 }, 'u1'));
   denied(await req('PUT', 'usage/u1', { q: 0 }, 'u1'));
   denied(await req('PUT', 'payments/p1', { ok: true }, 'u1'));
@@ -107,4 +119,20 @@ test('v7.7 pyqSolutions: signed-in users read, nobody writes from a client', asy
   denied(await req('GET', 'pyqSolutions/101'));
   denied(await req('PUT', 'pyqSolutions/101', { sol: 'fake', ans: 1 }, 'alice'));
   denied(await req('PUT', 'pyqSolutions/202', { sol: 'new', ans: 2 }, 'alice'));
+});
+
+// v8.1 security pass: EVERY top-level path that the rules mark server-only is checked here automatically, so a new
+// server-only path cannot be added without being tested; and every users/{uid} child that is server-written.
+test('v8.1: every server-only top-level path refuses read and write by a signed-in user', async () => {
+  const rules = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'database.rules.json'), 'utf8')).rules;
+  const serverOnly = Object.keys(rules).filter((k) => !k.startsWith('.') && rules[k]['.write'] === false && (rules[k]['.read'] === false || /admin === true/.test(String(rules[k]['.read']))));
+  assert.ok(serverOnly.length >= 15, 'found ' + serverOnly.length);
+  for (const k of serverOnly) {
+    denied(await req('GET', k, undefined, 'mallory'));
+    denied(await req('PUT', k + '/x', { a: 1 }, 'mallory'));
+    denied(await req('PUT', k + '/x', { a: 1 }));
+  }
+  for (const child of ['plan', 'addons', 'reminder', 'details', 'parent']) denied(await req('PUT', `users/mallory/${child}`, { plan: 'pro', planExpiresAt: 9e12 }, 'mallory'));
+  denied(await req('PUT', 'users/mallory/age', { dob: '2000-01-01', minor: false }, 'mallory'));   // no rule → root .write false
+  denied(await req('GET', 'users/alice', undefined, 'mallory'));
 });
