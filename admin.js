@@ -43,7 +43,8 @@
         '<p class="muted">By month: ' + (Object.keys(rz.byMonth).sort().map(function (m) { return esc(m) + ' ' + inr(rz.byMonth[m]); }).join(' · ') || '—') + '</p>';
       $('weak').innerHTML = table(['Subject', 'Chapter', 'Accuracy', 'Attempts', 'Students'], d.weakChapters.map(function (w) { return [esc(w.subject), esc(w.chapter), w.accuracy + '%', w.attempts, w.students]; }));
       $('rem').innerHTML = '<p>' + d.reminders.on + ' students have the daily reminder on.</p>' + table(['Time', 'Students'], d.reminders.topSlots.map(function (s) { return [esc(s.time), s.n]; }));
-      $('who').textContent = 'Updated ' + dt(d.at);
+      $('who').textContent = (auth.currentUser.email || '') + ' · updated ' + dt(d.at);
+      var rb = $('rbadge'); rb.hidden = !d.reports.open; rb.textContent = d.reports.open;
     });
   }
   function loadReports() {
@@ -92,8 +93,16 @@
   function fail(e) { $('msg').textContent = e.status === 403 ? 'This account is not an admin.' : e.status === 503 ? 'The server is not set up yet: add FIREBASE_SERVICE_ACCOUNT_JSON in Netlify env, then redeploy.' : (e.message || 'Something went wrong.'); }
   function loadAll(fresh) { $('msg').textContent = ''; return Promise.all([loadDash(fresh), loadTesters(), loadReports(), loadLog()]).catch(fail); }
 
+  function showTab(name) {
+    if (!document.querySelector('[data-panel="' + name + '"]')) name = 'overview';
+    document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === name); });
+    document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    try { localStorage.setItem('jf_admin_tab', name); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button'); if (!b) return;
+    if (b.dataset.tab) { showTab(b.dataset.tab); return; }
     if (b.dataset.pw) {
       if (!window.confirm('Make a new password for ' + b.dataset.un + '? The old one stops working.')) return;
       api('POST', '/admin/testers/password', { uid: b.dataset.pw }).then(function (r) { showNew([{ name: '(new password)', username: r.username, password: r.password }]); return loadLog(); }).catch(fail);
@@ -118,31 +127,64 @@
   });
   $('tms').addEventListener('click', function () {
     var title = $('tmt').value.trim(), text = $('tmx').value.trim();
-    if (!title || !text) { $('tmm').textContent = 'Write a title and a message.'; return; }
+    if (!title || !text) { $('tmsm').textContent = 'Write a title and a message.'; return; }
     if (!window.confirm('Send this to all testers? It replaces the message they see now.')) return;
-    $('tms').disabled = true; $('tmm').textContent = 'Sending…';
-    api('POST', '/admin/testers/message', { title: title, text: text, action: $('tma').value }).then(function (r) { $('tmt').value = ''; $('tmx').value = ''; $('tmm').textContent = 'Sent. Popup at next app open' + (r.pushed ? ' · ' + r.pushed + ' phone notification' + (r.pushed > 1 ? 's' : '') : '') + '.'; return Promise.all([loadTesters(), loadLog()]); })
-      .catch(function (e) { $('tmm').textContent = ''; fail(e); }).then(function () { $('tms').disabled = false; });
+    $('tms').disabled = true; $('tmsm').textContent = 'Sending…';
+    api('POST', '/admin/testers/message', { title: title, text: text, action: $('tma').value }).then(function (r) { $('tmt').value = ''; $('tmx').value = ''; $('tmsm').textContent = 'Sent. Popup at next app open' + (r.pushed ? ' · ' + r.pushed + ' phone notification' + (r.pushed > 1 ? 's' : '') : '') + '.'; return Promise.all([loadTesters(), loadLog()]); })
+      .catch(function (e) { $('tmsm').textContent = ''; fail(e); }).then(function () { $('tms').disabled = false; });
   });
   $('tef').addEventListener('submit', function (e) { e.preventDefault(); api('POST', '/admin/testers/add', { email: $('tee').value }).then(function () { $('tee').value = ''; return loadTesters(); }).catch(fail); });
-  $('claimb').addEventListener('click', function () {
-    $('cm').textContent = '';
-    api('POST', '/admin/claim-owner').then(function () { return auth.currentUser.getIdToken(true); }).then(function () { location.reload(); })
-      .catch(function (e) { $('cm').textContent = e.status === 503 ? 'The server is not set up yet (Netlify env FIREBASE_SERVICE_ACCOUNT_JSON).' : (e.message || 'Not allowed.'); });
-  });
+  function claimOwner() {
+    $('cm').textContent = 'Checking…';
+    return api('POST', '/admin/claim-owner').then(function () { return auth.currentUser.getIdToken(true); }).then(function () { $('cm').textContent = ''; route(auth.currentUser, true); })
+      .catch(function (e) { $('cm').textContent = e.status === 503 ? 'The server is not set up yet (Netlify env FIREBASE_SERVICE_ACCOUNT_JSON).' : e.status === 403 ? 'This email is not the owner email.' : (e.message || 'Could not check.'); });
+  }
+  $('claimb').addEventListener('click', claimOwner);
   $('rs').addEventListener('change', function () { loadReports().catch(fail); });
   $('sf').addEventListener('submit', function (e) { e.preventDefault(); search($('sq').value).catch(fail); });
   $('refresh').addEventListener('click', function () { loadAll(true); });
   $('out').addEventListener('click', function () { auth.signOut(); });
   $('lf').addEventListener('submit', function (e) { e.preventDefault(); $('lm').textContent = ''; auth.signInWithEmailAndPassword($('le').value, $('lp').value).catch(function (x) { $('lm').textContent = 'Sign-in failed (' + (x.code || 'error') + ').'; }); });
-  $('lg').addEventListener('click', function () { auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (x) { $('lm').textContent = 'Sign-in failed (' + (x.code || 'error') + ').'; }); });
-
-  auth.onAuthStateChanged(function (u) {
-    $('dash').hidden = true; $('claim').hidden = true; $('refresh').hidden = true; $('out').hidden = !u; $('login').hidden = !!u; $('who').textContent = '';
-    if (!u) return;
-    u.getIdTokenResult().then(function (r) {
-      if (!(r.claims && r.claims.admin === true)) { $('claim').hidden = false; return; }
-      $('dash').hidden = false; $('refresh').hidden = false; loadAll(false);
+  var SIGNIN_MSG = { 'auth/invalid-credential': 'Wrong email or password.', 'auth/wrong-password': 'Wrong email or password.', 'auth/user-not-found': 'Wrong email or password.', 'auth/invalid-login-credentials': 'Wrong email or password.', 'auth/too-many-requests': 'Too many tries. Wait a few minutes or reset the password.', 'auth/network-request-failed': 'No internet connection.', 'auth/popup-closed-by-user': 'Google window was closed.', 'auth/unauthorized-domain': 'This website is not allowed to sign in yet (Firebase → Authentication → Settings → Authorized domains → add ' + location.hostname + ').' };
+  function signinErr(x) { $('lm').textContent = SIGNIN_MSG[x && x.code] || ('Sign-in failed (' + ((x && x.code) || 'error') + ').'); }
+  $('lg').addEventListener('click', function () {
+    $('lm').textContent = '';
+    var gp = new firebase.auth.GoogleAuthProvider(); gp.setCustomParameters({ prompt: 'select_account' });
+    auth.signInWithPopup(gp).catch(function (x) {
+      if (x && /popup-blocked|operation-not-supported|cancelled-popup/.test(x.code || '')) return auth.signInWithRedirect(gp);   // phones that block popups
+      signinErr(x);
     });
   });
+  auth.getRedirectResult().catch(signinErr);
+  $('lforgot').addEventListener('click', function () {
+    var em = $('le').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $('lm').textContent = 'Type your email above first.'; return; }
+    auth.sendPasswordResetEmail(em).catch(function () {}).then(function () { $('lm').className = 'ok'; $('lm').textContent = 'If that account exists, a reset link is on its way.'; });
+  });
+  $('vsend').addEventListener('click', function () {
+    var u = auth.currentUser; if (!u) return;
+    u.sendEmailVerification().then(function () { $('vm').textContent = 'Sent. Open the email, click the link, then tap "check again".'; })
+      .catch(function (x) { $('vm').textContent = x && x.code === 'auth/too-many-requests' ? 'Already sent. Check your inbox (and spam).' : 'Could not send (' + ((x && x.code) || 'error') + ').'; });
+  });
+  $('vcheck').addEventListener('click', function () { var u = auth.currentUser; if (u) u.reload().then(function () { return u.getIdToken(true); }).then(function () { route(auth.currentUser); }); });
+
+  // Who is signed in → which screen. The owner's verified email becomes admin by itself (server checks the owner list).
+  function route(u, claimed) {
+    ['dash', 'claim', 'verify', 'login', 'tabs'].forEach(function (id) { $(id).hidden = true; });
+    $('refresh').hidden = true; $('out').hidden = !u; $('who').textContent = u ? (u.email || '') : ''; $('msg').textContent = '';
+    if (!u) { $('login').hidden = false; return; }
+    u.getIdTokenResult(!!claimed).then(function (r) {
+      if (r.claims && r.claims.admin === true) {
+        $('dash').hidden = false; $('tabs').hidden = false; $('refresh').hidden = false;
+        var t = 'overview'; try { t = localStorage.getItem('jf_admin_tab') || 'overview'; } catch (e) {}
+        var h = (location.hash || '').replace('#', ''); if (h) t = h;   // links from the app: /admin.html#testers
+        showTab(t); loadAll(false); return;
+      }
+      var pw = (u.providerData || []).some(function (p) { return p && p.providerId === 'password'; });
+      if (pw && !u.emailVerified) { $('vem').textContent = u.email || ''; $('verify').hidden = false; return; }
+      $('cem').textContent = u.email || '(no email)'; $('claim').hidden = false;
+      if (!claimed) claimOwner();
+    });
+  }
+  auth.onAuthStateChanged(function (u) { route(u); });
 })();

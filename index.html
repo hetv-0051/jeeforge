@@ -1080,11 +1080,15 @@
 <div class="admin-screen" id="admin-screen">
   <div style="padding:14px 20px;background:var(--hdrBg);border-bottom:1px solid var(--hdrBdr);display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;flex-shrink:0;">
     <button aria-label="Close" data-onclick="closeAdminPanel()" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:0;"><svg class="hdr-svg-icon"><use href="#icon-arrow-left"/></svg></button>
-    <span style="font-size:17px;font-weight:800;color:var(--text);flex:1;">Admin Dashboard</span>
-    <button data-onclick="adminForceSync()" style="padding:6px 14px;background:var(--accentGrad);border:none;border-radius:8px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Sync</button>
+    <span style="font-size:17px;font-weight:800;color:var(--text);flex:1;">Owner</span>
   </div>
 
-  <!-- Stats dashboard -->
+  <!-- v8.1 owner home: key numbers + shortcuts into the full dashboard (admin.html). Server checks admin on every call. -->
+  <div id="jf-owner" class="jf-owner"></div>
+  <div class="jf-owner-more">
+  <details id="jf-owner-students" class="jf-adm-fold"><summary>🎓 Students list</summary><div id="jf-admin-students-slot"></div></details>
+  <details id="adm-qbank" class="jf-adm-fold"><summary>📚 Question bank tools <span>(advanced: add / import / export questions)</span></summary>
+  <div style="padding:8px 0 0;"><button type="button" data-onclick="adminForceSync()" class="jf-adm-sync">Sync custom questions</button></div>
   <div style="padding:16px 16px 0;" id="admin-stats-section">
     <div class="sec-head">Question Bank Stats</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
@@ -1213,8 +1217,10 @@
       <button class="mb-filter-btn" data-onclick="adminFilterSubj('biology',this)">Biology</button>
     </div>
     <div id="adm-q-list"></div>
-    <div class="spacer"></div>
   </div>
+  </details>
+  </div>
+  <div class="spacer"></div>
 </div>
 
 <!-- ══ QUESTION PREVIEW MODAL ══ -->

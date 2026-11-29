@@ -1500,3 +1500,22 @@ body.dark .streak-card{--streakText:var(--text2);}
 .jf-tmsg-go{display:block;width:100%;min-height:50px;margin-top:12px;border:none;border-radius:14px;background:var(--accentGrad,#1D6AE5);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;}
 .jf-tmsg-alt,.jf-tmsg-later{display:block;margin:8px auto 0;background:none;border:none;color:var(--text3);font-size:13px;font-weight:700;min-height:40px;cursor:pointer;font-family:inherit;}
 .jf-tmsg-alt{color:var(--accent);}
+
+/* ── v8.1 owner home (in-app Admin) ── */
+.jf-owner{padding:16px 16px 4px;}
+.jf-owner-hi{font-size:13px;color:var(--text3);margin-bottom:10px;font-weight:600;}.jf-owner-hi span{color:var(--text2);}
+.jf-owner-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+@media (min-width:700px){.jf-owner-tiles{grid-template-columns:repeat(3,1fr);}}
+.jf-owner-tile{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;}
+.jf-owner-tile b{display:block;font-size:22px;font-weight:900;color:var(--text);line-height:1.2;}.jf-owner-tile span{font-size:11.5px;color:var(--text3);font-weight:600;}
+.jf-owner-err{font-size:12.5px;color:var(--danger);font-weight:700;margin:-4px 0 10px;}
+.jf-owner-links{display:flex;flex-direction:column;gap:8px;}
+.jf-owner-link{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--card);border:1px solid var(--border);border-radius:14px;text-decoration:none;color:var(--text);min-height:60px;}
+.jf-owner-link .ico{font-size:22px;width:30px;text-align:center;}.jf-owner-link b{display:block;font-size:14.5px;}.jf-owner-link small{display:block;font-size:12px;color:var(--text3);}
+.jf-owner-link .go{margin-left:auto;font-size:22px;color:var(--text3);}
+.jf-owner-more{padding:6px 16px 0;}
+.jf-adm-fold{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-top:10px;padding:0 14px;}
+.jf-adm-fold>summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:800;font-size:14px;color:var(--text);}
+.jf-adm-fold>summary::-webkit-details-marker{display:none;}.jf-adm-fold>summary span{font-weight:600;font-size:12px;color:var(--text3);}
+.jf-adm-fold[open]>summary{border-bottom:1px solid var(--border);}
+.jf-adm-sync{padding:8px 14px;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text2);font-weight:700;font-size:12px;cursor:pointer;}
