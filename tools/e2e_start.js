@@ -69,7 +69,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   // ── 3. Home: one main action ──
   await p.evaluate(() => { stopTimer(); updateStatsFor(true, quizQ); switchTab('home'); }); await p.waitForTimeout(500);
   const t10 = (await p.textContent('#jf-today10')).replace(/\s+/g, ' ');
-  check('home: "Today\'s 10" card at the top with progress', /TODAY'S 10/.test(t10) && /1\/\d+/.test(t10) && /Continue today's 10/.test(t10), t10);
+  check('home: "Today\'s 10" card at the top with progress', /Today's 10/.test(t10) && /1\/\d+/.test(t10) && /Continue today's 10/.test(t10), t10);
   check('home: card is above everything else', await p.evaluate(() => { const h = document.getElementById('tab-home'); const first = [...h.children].find((e) => e.id !== 'home-scroll-top' && e.offsetHeight > 0 && !e.classList.contains('upgrade-nudge')); return first && first.id === 'jf-today10'; }));
   check('home: old "Start Practice Session" button gone', await p.evaluate(() => !document.querySelector('#tab-home .start-btn')));
   check('home: no "complete your details" reminder', await p.evaluate(() => (document.getElementById('jf-details-reminder') || {}).innerHTML === ''));
