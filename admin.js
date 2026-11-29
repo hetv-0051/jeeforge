@@ -72,6 +72,12 @@
         return [x.account ? esc(x.name) + ' · <code>' + esc(x.username) + '</code>' : '<span class="muted">signed in with a tester email</span>', dt(x.at), dt(x.last),
           x.account ? '<button class="ghost" data-pw="' + esc(x.uid) + '" data-un="' + esc(x.username) + '">New password</button>' : ''];
       }));
+      var m = r.message;
+      $('tmcur').innerHTML = m ? '<div class="new" style="margin-bottom:8px"><b>Showing now:</b> ' + esc(m.title) + ' — <span class="muted">' + esc(m.text) + '</span> <span class="muted">(' + esc({ feedback: 'review in the app', playReview: 'Play rating', none: 'message only' }[m.action] || m.action) + ', sent ' + dt(m.at) + ')</span> <button class="ghost" id="tmstop" type="button">Stop showing</button></div>' : '';
+      if ($('tmstop')) $('tmstop').onclick = function () { api('POST', '/admin/testers/message', { clear: true }).then(loadTesters).catch(fail); };
+      var fbs = r.feedback || [], avg = fbs.filter(function (x) { return x.stars; });
+      $('tfb').innerHTML = (avg.length ? '<p><b>' + (avg.reduce(function (a, x) { return a + x.stars; }, 0) / avg.length).toFixed(1) + ' ★</b> average from ' + avg.length + ' tester' + (avg.length > 1 ? 's' : '') + '</p>' : '') +
+        table(['When', 'Tester', 'Stars', 'Review'], fbs.map(function (x) { return [dt(x.at), x.username ? esc(x.name) + ' · <code>' + esc(x.username) + '</code>' : '<span class="muted">' + esc(x.uid) + '</span>', x.playRated ? 'rated on Play' : esc('★★★★★'.slice(0, x.stars || 0)), esc(x.text)]; }));
       $('temails').innerHTML = table(['Email', 'From', ''], r.emails.map(function (x) {
         return [esc(x.email), x.source === 'dashboard' ? 'this page' : '<span class="muted">' + esc(x.source) + ' (change it there)</span>', x.source === 'dashboard' ? '<button class="ghost" data-rm="' + esc(x.email) + '">Remove</button>' : ''];
       }));
@@ -109,6 +115,14 @@
     $('tmake').disabled = true; $('tmm').textContent = 'Creating ' + names.length + '…';
     api('POST', '/admin/testers/accounts', { names: names }).then(function (r) { $('tnames').value = ''; $('tmm').textContent = ''; showNew(r.accounts); return Promise.all([loadTesters(), loadLog()]); })
       .catch(function (e) { $('tmm').textContent = ''; fail(e); }).then(function () { $('tmake').disabled = false; });
+  });
+  $('tms').addEventListener('click', function () {
+    var title = $('tmt').value.trim(), text = $('tmx').value.trim();
+    if (!title || !text) { $('tmm').textContent = 'Write a title and a message.'; return; }
+    if (!window.confirm('Send this to all testers? It replaces the message they see now.')) return;
+    $('tms').disabled = true; $('tmm').textContent = 'Sending…';
+    api('POST', '/admin/testers/message', { title: title, text: text, action: $('tma').value }).then(function (r) { $('tmt').value = ''; $('tmx').value = ''; $('tmm').textContent = 'Sent. Popup at next app open' + (r.pushed ? ' · ' + r.pushed + ' phone notification' + (r.pushed > 1 ? 's' : '') : '') + '.'; return Promise.all([loadTesters(), loadLog()]); })
+      .catch(function (e) { $('tmm').textContent = ''; fail(e); }).then(function () { $('tms').disabled = false; });
   });
   $('tef').addEventListener('submit', function (e) { e.preventDefault(); api('POST', '/admin/testers/add', { email: $('tee').value }).then(function () { $('tee').value = ''; return loadTesters(); }).catch(fail); });
   $('claimb').addEventListener('click', function () {

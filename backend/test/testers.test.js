@@ -23,9 +23,9 @@ class Auth {
   async getUser(uid) { return { uid, customClaims: this.claims[uid] || null }; }
   async setCustomUserClaims(uid, c) { this.claims[uid] = c; }
 }
-async function server(env, db = new FakeDb(), auth = new Auth()) {
+async function server(env, db = new FakeDb(), auth = new Auth(), push = null) {
   let t = T;
-  const app = createApp({ db, auth, rzp: new FakeRazorpay(), config, env: { TESTER_EMAILS: 'tester1@gmail.com, Tester2@Gmail.com', TESTER_EMAILS_ONLY_ENV: '1', OWNER_EMAILS_ONLY_ENV: '1', PLAY_SANDBOX: 'on', ...env }, now: () => t, log: quiet, fetchImpl: async () => { throw new Error('Google must not be called for sandbox tokens'); } });
+  const app = createApp({ db, auth, push, rzp: new FakeRazorpay(), config, env: { TESTER_EMAILS: 'tester1@gmail.com, Tester2@Gmail.com', TESTER_EMAILS_ONLY_ENV: '1', OWNER_EMAILS_ONLY_ENV: '1', PLAY_SANDBOX: 'on', ...env }, now: () => t, log: quiet, fetchImpl: async () => { throw new Error('Google must not be called for sandbox tokens'); } });
   const srv = app.listen(0); const base = 'http://127.0.0.1:' + srv.address().port;
   const post = (p, tok, b) => fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok, 'X-Forwarded-For': '10.0.' + (tok.length % 250) + '.' + (p.length % 250) }, body: JSON.stringify(b || {}) });
   const get = (p, tok) => fetch(base + p, { headers: { Authorization: 'Bearer ' + tok } });
@@ -156,4 +156,30 @@ test('owner.config.json: the owner email can claim admin', async () => {
   const em = require('../owner.config.json').ownerEmails[0];
   const s = await server({ OWNER_EMAILS_ONLY_ENV: '' });
   try { assert.equal((await s.post('/admin/claim-owner', 'tok_ow|' + em + '|1')).status, 200); assert.equal(s.auth.claims.ow.admin, true); } finally { s.close(); }
+});
+
+test('message to testers: popup data at sign-in, push to testers with notifications, feedback back to admin', async () => {
+  const sent = [];
+  const push = async (tokens, msg) => { sent.push({ tokens, msg }); return { successCount: tokens.length, failed: [] }; };
+  const s = await server({}, new FakeDb(), new Auth(), push);
+  const tok = 'tok_u7|tester1@gmail.com|1';
+  try {
+    await s.post('/test/pro', tok);
+    s.db._set(['users', 'u7', 'reminder', 'tokens'], { h1: 'fcm_token_for_u7_xxxxxxxxxxxx' });
+    assert.equal((await s.post('/admin/testers/message', 'tok_u7|tester1@gmail.com|1', { title: 'x', text: 'y' })).status, 403, 'admins only');
+    assert.equal((await s.post('/admin/testers/message', 'tok_boss', { title: '', text: 'y' })).status, 400);
+    const m = await (await s.post('/admin/testers/message', 'tok_boss', { title: 'Testing ends Friday', text: 'Please leave a review <b>today</b>', action: 'feedback' })).json();
+    assert.equal(m.pushed, 1); assert.deepEqual(sent[0].tokens, ['fcm_token_for_u7_xxxxxxxxxxxx']); assert.equal(sent[0].msg.title, 'Testing ends Friday');
+    const r = await (await s.post('/test/pro', tok)).json();
+    assert.deepEqual(r.message, { id: m.id, title: 'Testing ends Friday', text: 'Please leave a review btoday/b', action: 'feedback', answered: false });
+    assert.equal((await (await s.post('/test/pro', 'tok_z|z@x.in|1')).json()).message, undefined, 'non-testers never see it');
+    assert.equal((await s.post('/test/feedback', 'tok_z|z@x.in|1', { stars: 5 })).status, 403);
+    assert.equal((await s.post('/test/feedback', tok, { stars: 9 })).status, 400);
+    assert.equal((await s.post('/test/feedback', tok, { msgId: m.id, stars: 4, text: 'Good app, mock tests are slow' })).status, 200);
+    assert.equal((await (await s.post('/test/pro', tok)).json()).message.answered, true);
+    const l = await (await s.get('/admin/testers', 'tok_boss')).json();
+    assert.equal(l.message.title, 'Testing ends Friday'); assert.equal(l.feedback[0].stars, 4); assert.match(l.feedback[0].text, /mock tests/);
+    assert.equal((await s.post('/admin/testers/message', 'tok_boss', { clear: true })).status, 200);
+    assert.equal((await (await s.post('/test/pro', tok)).json()).message, undefined, 'stopped');
+  } finally { s.close(); }
 });

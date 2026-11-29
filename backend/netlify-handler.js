@@ -51,7 +51,9 @@ function realDeps() {
   const sa = env.FIREBASE_SERVICE_ACCOUNT_JSON ? JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON)
     : { projectId: 'jeeforge-v-8bf02', clientEmail: env.FIREBASE_CLIENT_EMAIL, privateKey: env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n') };
   const app = getApps()[0] || initializeApp({ credential: cert(sa), databaseURL: env.FIREBASE_DB_URL });
-  return { db: getDatabase(app), auth: getAuth(app), rzp: (env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET) ? new Razorpay({ key_id: env.RAZORPAY_KEY_ID, key_secret: env.RAZORPAY_KEY_SECRET }) : rzpOff(), config, env, serviceAccount: sa };
+  const { getMessaging } = require('firebase-admin/messaging');
+  const { fcmSender } = require('./lib/remind');
+  return { push: fcmSender(getMessaging(app)), db: getDatabase(app), auth: getAuth(app), rzp: (env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET) ? new Razorpay({ key_id: env.RAZORPAY_KEY_ID, key_secret: env.RAZORPAY_KEY_SECRET }) : rzpOff(), config, env, serviceAccount: sa };
 }
 
 async function handler(event, context) {
