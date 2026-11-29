@@ -64,8 +64,8 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
     await s.evaluate(() => { try { closePYQScreen(); } catch (e) {} document.querySelectorAll('#jf-store-lock,.modal-overlay,#mock-setup-overlay').forEach(o => o.remove()); });
   }
   await s.evaluate(() => { document.querySelectorAll('.screen.active').forEach((x) => x.classList.remove('active')); showMainApp(); switchTab('profile'); }); await s.waitForTimeout(800);
-  const about = await s.evaluate(() => { const a = document.getElementById('jf-about-row'); return a && a.offsetParent !== null ? a.textContent : null; });
-  check('store: neutral About row in Profile', about === '🌐 JEEForge website — about us, FAQ, contact', { about, dbg: await s.evaluate(() => { const a = document.getElementById('jf-about-row'); return a ? { parent: a.parentElement.id, op: !!a.offsetParent, disp: getComputedStyle(a).display, tabDisp: getComputedStyle(document.getElementById('tab-profile')).display, hidden: (() => { let e = a; const o = []; while (e) { if (getComputedStyle(e).display === 'none') o.push(e.id || e.className); e = e.parentElement; } return o; })() } : 'missing'; }) });
+  const about = await s.evaluate(() => { const a = document.getElementById('jf-about-row'); return a && a.offsetParent !== null ? (a.querySelector('svg.jf-ico') ? '[icon] ' : '') + a.textContent.trim() : null; });   // v8.2: emoji → line icon
+  check('store: neutral About row in Profile', about === '[icon] JEEForge website — about us, FAQ, contact', { about, dbg: await s.evaluate(() => { const a = document.getElementById('jf-about-row'); return a ? { parent: a.parentElement.id, op: !!a.offsetParent, disp: getComputedStyle(a).display, tabDisp: getComputedStyle(document.getElementById('tab-profile')).display, hidden: (() => { let e = a; const o = []; while (e) { if (getComputedStyle(e).display === 'none') o.push(e.id || e.className); e = e.parentElement; } return o; })() } : 'missing'; }) });
   check('store: Razorpay never requested', reqs.length === 0, reqs);
 
   // ── Website, same browser (shared storage), new tab without the flag ──
