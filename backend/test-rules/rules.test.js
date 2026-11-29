@@ -98,6 +98,10 @@ test('plan / details / usage stay server-only', async () => {
   denied(await req('GET', 'playPurchases', undefined, 'u1'));
   denied(await req('PUT', 'appAuthCodes/abc', { uid: 'u1', nonce: 'n', exp: 9e12 }, 'u1'));   // v8.1 app sign-in codes: server-only
   denied(await req('GET', 'appAuthCodes', undefined, 'u1'));
+  denied(await req('PUT', 'users/u1/parent/waOptIn', { phoneHash: 'x' }, 'u1'));   // v8.1 WhatsApp opt-in: server-only (the parent opts in via the API)
+  denied(await req('GET', 'wa_numbers', undefined, 'u1'));
+  denied(await req('PUT', 'adminLog/x', { by: 'u1' }, 'u1'));   // v8.1 admin audit log: server-only writes
+  denied(await req('GET', 'adminLog', undefined, 'u1'));
   denied(await req('PUT', 'users/u1/details', { x: 1 }, 'u1'));
   denied(await req('PUT', 'usage/u1', { q: 0 }, 'u1'));
   denied(await req('PUT', 'payments/p1', { ok: true }, 'u1'));

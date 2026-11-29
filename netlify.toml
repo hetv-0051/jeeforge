@@ -14,6 +14,10 @@
 [functions."remind"]
   schedule = "*/15 * * * *"
 
+# v8.1 weekly parent report on WhatsApp: Sunday 19:00 IST = 13:30 UTC (backend/lib/whatsapp.js). Does nothing without WA_* keys.
+[functions."parentwa"]
+  schedule = "30 13 * * 0"
+
 # The API (backend/app.js) runs as the Netlify Function "api" at /v1/* (payments, quotas, AI, consent, admin).
 [[redirects]]
   from = "/v1/*"

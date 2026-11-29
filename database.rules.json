@@ -63,6 +63,9 @@
         },
         "details": {
           ".write": false
+        },
+        "parent": {
+          ".write": false
         }
       }
     },
@@ -127,6 +130,14 @@
       ".write": false
     },
     "playPurchases": {
+      ".read": false,
+      ".write": false
+    },
+    "adminLog": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": false
+    },
+    "wa_numbers": {
       ".read": false,
       ".write": false
     },

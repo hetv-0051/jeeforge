@@ -96,3 +96,26 @@ Required: `FIREBASE_SERVICE_ACCOUNT_JSON` (or `FIREBASE_CLIENT_EMAIL` + `FIREBAS
 `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `GROQ_API_KEY`, `PLAY_RTDN_TOKEN`.
 Public values for the code (send to me): `googleWebClientId` (needed for Google sign-in in the app); optionally
 `firebaseAppId` and `fcmVapidKey` (website reminders).
+
+## WhatsApp weekly parent report (v8.1, optional)
+Off until all six values are in Netlify → Environment variables (Functions). Until then the parent page shows no
+WhatsApp box, and students can still send the report themselves with "Send on WhatsApp" (Profile → Parent corner).
+
+| Key | Where | Notes |
+|---|---|---|
+| `WA_TOKEN` | Meta for Developers → your app → WhatsApp → API setup: a **permanent** system-user access token | Secret |
+| `WA_PHONE_ID` | Same page: "Phone number ID" of your WhatsApp Business number | Not the phone number itself |
+| `WA_TEMPLATE` | WhatsApp Manager → Message templates → create a **Utility** template, e.g. `jf_weekly_report`, language English | Body with 4 variables (below); wait for approval |
+| `WA_APP_SECRET` | Meta app → Settings → Basic → App secret | Checks webhook signatures |
+| `WA_VERIFY_TOKEN` | Any long random text you make up | Same text in the webhook setup |
+| `WA_LINK_KEY` | Any long random text (≥ 32 characters) you make up; never change it later | Encrypts stored numbers and links |
+
+Webhook (for STOP): Meta app → WhatsApp → Configuration → Callback URL `https://jeeforge.netlify.app/v1/whatsapp/webhook`,
+Verify token = `WA_VERIFY_TOKEN`, subscribe to **messages**.
+
+Template body (suggested, our own wording; Meta must approve it):
+> JEEForge weekly report: {{1}} answered {{2}} questions this week with {{3}} correct. See the full report: {{4}}
+> Reply STOP to stop these messages.
+
+Sends every Sunday at 7 pm IST (`netlify.toml` → `parentwa`), only to parents who opted in on their report page, only
+while the Parent add-on is active, and for students under 18 only after the parent consent step.

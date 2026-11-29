@@ -16,6 +16,7 @@ const { createAdmin } = require('./lib/admin');
 const { createReminders } = require('./lib/remind');
 const { createPlay } = require('./lib/play');
 const { createAppAuth } = require('./lib/appauth');
+const { createWhatsApp } = require('./lib/whatsapp');
 
 function safeEqual(a, b) {
   const A = Buffer.from(String(a)), B = Buffer.from(String(b));
@@ -40,6 +41,7 @@ function createApp(deps) {
       GROQ_API_KEY, AI_MODEL = 'llama-3.3-70b-versatile', AI_VISION_MODEL = '', PUBLIC_SITE_URL = '',
       PLAY_SERVICE_ACCOUNT_JSON = '', PLAY_RTDN_TOKEN = ''
     } = {},
+    env: rawEnv = {},
     serviceAccount = null,
     fetchImpl = (...a) => fetch(...a)
   } = deps;
@@ -54,7 +56,8 @@ function createApp(deps) {
   let playSa = serviceAccount;
   try { if (PLAY_SERVICE_ACCOUNT_JSON) playSa = JSON.parse(PLAY_SERVICE_ACCOUNT_JSON); } catch (e) { log.error('PLAY_SERVICE_ACCOUNT_JSON is not valid JSON'); }
   const play = createPlay({ db, config, now, fetchImpl, serviceAccount: playSa, log });
-  const appAuth = createAppAuth({ db, auth, now });   // v8.1 app Google sign-in fallback (Chrome Custom Tab)
+  const appAuth = createAppAuth({ db, auth, now });
+  const wa = createWhatsApp({ db, config, now, env: rawEnv, fetchImpl, publicSiteUrl: PUBLIC_SITE_URL, log });   // v8.1 weekly parent report on WhatsApp   // v8.1 app Google sign-in fallback (Chrome Custom Tab)
   const pyqSol = createPyqSol({ db, now, fetchImpl, siteUrl: PUBLIC_SITE_URL, apiKey: GROQ_API_KEY, model: AI_VISION_MODEL || undefined });
   const DETAILS_NEEDED = { status: 428, error: 'Fill in student details before buying', code: 'details_required' };
   const send = (res, r) => (r && r.status ? res.status(r.status).json({ error: r.error }) : res.json(r));
@@ -70,6 +73,14 @@ function createApp(deps) {
   }));
 
   const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+  // v8.1 WhatsApp Cloud API webhook (Meta): GET = verification, POST = inbound messages (STOP). Raw body for the signature.
+  app.get('/whatsapp/webhook', (req, res) => { const r = wa.verify(req.query || {}); if (r.status) return res.status(r.status).end(); res.type('text/plain').send(r.challenge); });
+  app.post('/whatsapp/webhook', express.raw({ type: 'application/json', limit: '200kb' }), wrap(async (req, res) => {
+    if (!wa.signatureOk(req.body, req.get('x-hub-signature-256'))) return res.status(403).end();
+    let body = {}; try { body = JSON.parse(req.body.toString('utf8')); } catch (e) { return res.status(400).end(); }
+    res.json(await wa.inbound(body));
+  }));
 
   // Webhook needs the raw body for its signature – register BEFORE express.json().
   app.post('/razorpay-webhook', express.raw({ type: 'application/json', limit: '100kb' }), wrap(async (req, res) => {
@@ -188,6 +199,12 @@ function createApp(deps) {
     send(res, await parentReport.view((req.body || {}).token));
   }));
 
+  // v8.1 WhatsApp weekly report: the PARENT opts in on the report page (token from their link). See lib/whatsapp.js.
+  const waLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false });
+  app.post('/parent-report/wa-status', waLimit, wrap(async (req, res) => { res.set('Cache-Control', 'no-store'); send(res, await wa.status((req.body || {}).token)); }));
+  app.post('/parent-report/wa-optin', waLimit, wrap(async (req, res) => { const b = req.body || {}; send(res, await wa.optIn(b.token, b.phone, b.agree)); }));
+  app.post('/parent-report/wa-optout', waLimit, wrap(async (req, res) => { send(res, await wa.optOut((req.body || {}).token)); }));
+
   // ── Owner admin (claim admin) = everything; partner (claim role:'partner') = counts only ──
   const isAdmin = (req) => req.user && req.user.admin === true;
   const isTeam = (req) => isAdmin(req) || (req.user && req.user.role === 'partner');
@@ -218,8 +235,36 @@ function createApp(deps) {
     const record = plan === 'free' ? { plan: 'free', planExpiresAt: 0, revokedAt: t, grantedBy: req.user.uid }
       : { plan, term: 'grant', planActivatedAt: t, planExpiresAt: t + d * 86400000, grantedBy: req.user.uid, amountPaid: 0 };
     await db.ref(`users/${uid}/plan`).set(record);
+    await adminSvc.audit(req.user.uid, plan === 'free' ? 'plan.revoke' : 'plan.grant', uid, { plan, days: plan === 'free' ? 0 : d });
     log.info && log.info('[admin] plan granted', plan, d);
     res.json({ ok: true, uid, plan: record });
+  }));
+
+  // v8.1 admin dashboard (/admin.html). Every route checks the admin claim on the server; writes go to adminLog/.
+  const adminOnly = (req, res) => { if (!isAdmin(req)) { res.status(403).json({ error: 'Admin only' }); return false; } res.set('Cache-Control', 'no-store'); return true; };
+  const adminLimit = rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => 'a:' + ((req.user && req.user.uid) || req.ip) });
+  let dashCache = null;
+  app.get('/admin/dashboard', requireUser, adminLimit, wrap(async (req, res) => {
+    if (!adminOnly(req, res)) return;
+    if (!dashCache || now() - dashCache.at > 60 * 1000 || req.query.fresh === '1') dashCache = { at: now(), data: await adminSvc.dashboard({ aiCostPer1k: Number(rawEnv.AI_COST_PER_1K_INR) || null }) };
+    res.json(dashCache.data);
+  }));
+  app.get('/admin/reports', requireUser, adminLimit, wrap(async (req, res) => {
+    if (!adminOnly(req, res)) return;
+    const st = ['open', 'fixed', 'rejected', 'all'].includes(req.query.status) ? req.query.status : 'open';
+    res.json({ reports: await adminSvc.reportsList({ status: st }) });
+  }));
+  app.post('/admin/reports/resolve', requireUser, adminLimit, wrap(async (req, res) => {
+    if (!adminOnly(req, res)) return;
+    const b = req.body || {}; send(res, await adminSvc.resolveReport(req.user.uid, b.id, b.status, b.note));
+  }));
+  app.get('/admin/search', requireUser, adminLimit, wrap(async (req, res) => {
+    if (!adminOnly(req, res)) return;
+    res.json(await adminSvc.search(req.query.q));
+  }));
+  app.get('/admin/log', requireUser, adminLimit, wrap(async (req, res) => {
+    if (!adminOnly(req, res)) return;
+    res.json({ log: await adminSvc.logList(100) });
   }));
 
   // Google Play requires full account deletion. Payment records are kept (tax law).

@@ -8876,8 +8876,8 @@ function jfOpenDetailsForm(done, beforePurchase) {
 async function jfRenderParentCorner() {
   const box = document.getElementById('parent-corner');
   if (!box) return;
-  if (JF_IS_PLAY_BUILD) { box.innerHTML = ''; return; }
-  const det = _jfUser ? await jfLoadDetails() : null;
+  // v8.1: the app shows the parent report too (the Parent add-on is sold in the app); paying rows stay website-only.
+  const det = _jfUser && !JF_IS_PLAY_BUILD ? await jfLoadDetails() : null;
   const d = (det && det.details) || null;
   const link = LS.get('jf_parent_link', null);
   const minor = _jfConsent && _jfConsent.minor;
@@ -8885,13 +8885,13 @@ async function jfRenderParentCorner() {
   const b = (label, fn, primary) => `<button data-onclick="${fn}" style="flex-shrink:0;padding:8px 12px;border-radius:9px;border:1.5px solid var(--accent);background:${primary ? 'var(--accent)' : 'transparent'};color:${primary ? '#fff' : 'var(--accent)'};font-size:12px;font-weight:800;cursor:pointer;">${label}</button>`;
   let report;
   if (!can('parent_weekly_report')) report = row('📊', 'Parent progress link 🔒', 'A read-only page for your parent: this week\'s questions, accuracy, mocks, weak chapters. ' + (JF_PLAN_CONFIG ? 'Included in ' + jfPlanName(JF_PLAN_CONFIG.features.parent_weekly_report) + '.' : ''), b('See plans', "showUpgradeSheet('parent_weekly_report')"));
-  else if (link) report = row('📊', 'Parent progress link · on', 'Your parent can open it any time. It always shows the latest week.', b('Send', 'jfShareParentLink()', true) + ' ' + b('Turn off', 'jfRevokeParentLink()'));
+  else if (link) report = row('📊', 'Parent progress link · on', 'Send this week\'s summary on WhatsApp. On the report page your parent can also choose to get it every Sunday.', b('Send on WhatsApp', 'jfShareParentLink()', true) + ' ' + b('Turn off', 'jfRevokeParentLink()'));
   else report = row('📊', 'Parent progress link', 'Make a read-only page your parent can open on WhatsApp. No login needed.', b('Create', 'jfCreateParentLink()', true));
   box.innerHTML = `<div class="sec-head">Parent corner</div><div class="card" style="padding:4px 0;margin-bottom:12px;">
     ${report}
-    ${row('💳', 'Ask a parent to pay', 'Sends a secure Razorpay link' + (d ? ' straight to ' + _e(d.parentName) + '\'s phone' : '') + '.', b('Choose plan', 'openPlanSheet()'))}
+    ${JF_IS_PLAY_BUILD ? '' : row('💳', 'Ask a parent to pay', 'Sends a secure Razorpay link' + (d ? ' straight to ' + _e(d.parentName) + '\'s phone' : '') + '.', b('Choose plan', 'openPlanSheet()'))}
     ${minor ? row('✅', 'Parent approval (under 18)', _jfConsent.consent === 'granted' ? 'Approved. Cloud backup and AI doubts are on.' : 'Needed for cloud backup and AI doubts.', _jfConsent.consent === 'granted' ? '' : b('Ask', 'jfShowParentConsentSheet()')) : ''}
-    ${row('🧾', 'Student details', d ? _e(d.fullName) + ' · ' + _e(d.city) + ' · parent ' + _e(d.parentName) : 'Not filled yet. Needed before buying a plan.', b(d ? 'Edit' : 'Fill', 'jfOpenDetailsForm(null,false)'))}
+    ${JF_IS_PLAY_BUILD ? '' : row('🧾', 'Student details', d ? _e(d.fullName) + ' · ' + _e(d.city) + ' · parent ' + _e(d.parentName) : 'Not filled yet. Needed before buying a plan.', b(d ? 'Edit' : 'Fill', 'jfOpenDetailsForm(null,false)'))}
   </div>`;
 }
 async function jfCreateParentLink() {
@@ -8903,10 +8903,20 @@ async function jfRevokeParentLink() {
   try { await jfApi('/parent-report/revoke', {}); LS.remove('jf_parent_link'); jfRenderParentCorner(); showToast('Parent link turned off.', 'info'); }
   catch (e) { showToast(e.message || 'Could not turn it off.', 'warn'); }
 }
+/* v8.1: this week's numbers from the phone's own activity log (same data the parent report uses). */
+function jfWeekSummary() {
+  const act = LS.get('jf_activity', {}) || {}; let q = 0, c = 0, days = 0;
+  for (let i = 0; i < 7; i++) { const d = new Date(Date.now() + 330 * 60000 - i * 86400000).toISOString().slice(0, 10); const a = act[d]; if (a && a.q) { q += a.q; c += a.c || 0; days++; } }
+  return { q, acc: q ? Math.round(c / q * 100) : null, days };
+}
+function jfWeekText(link) {
+  const w = jfWeekSummary(), name = ((profile && profile.name) || 'My').split(' ')[0];
+  return name + '\'s JEEForge week: ' + w.q + ' questions' + (w.acc != null ? ', ' + w.acc + '% correct' : '') + ', studied ' + w.days + ' of 7 days.\nFull report (updates every day): ' + link;
+}
 async function jfShareParentLink() {
   const link = LS.get('jf_parent_link', null); if (!link) return;
   const d = _jfDetails && _jfDetails.details;
-  const text = 'My JEEForge progress report (updates every day): ' + link;
+  const text = jfWeekText(link);
   if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) {} }
   window.open('https://wa.me/' + (d && d.parentMobile ? '91' + d.parentMobile : '') + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
 }
