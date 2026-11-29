@@ -5753,7 +5753,7 @@ function jfExamLetter(){return profile.exam==='NEET'?'N':profile.exam==='JEE_ADV
 function renderSyllabus(){
   const isNEET=profile.exam==="NEET";
   const subjs=subjectsForExam(isNEET?"NEET":"JEE");
-  (document.getElementById('syl-head')||{}).textContent=`Syllabus — ${profile.exam==='NEET'?'NEET UG':profile.exam==='JEE_ADV'?'JEE Advanced':'JEE Main'} 2027`;
+  (document.getElementById('syl-head')||{}).textContent=profile.exam==='NEET'?'NEET UG syllabus · NMC (latest official: 2026)':profile.exam==='JEE_ADV'?'JEE Advanced syllabus · IIT (latest official: 2026)':'Official NTA syllabus · JEE Main 2027';
   
   const wBadgeColor=(w)=>{
     if(!w)return{bg:'var(--card2)',col:'var(--text3)'};

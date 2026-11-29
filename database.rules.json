@@ -133,6 +133,14 @@
       ".read": false,
       ".write": false
     },
+    "testerEmails": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": false
+    },
+    "testers": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": false
+    },
     "webhookEvents": {
       ".read": false,
       ".write": false

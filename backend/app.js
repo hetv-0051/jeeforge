@@ -17,6 +17,7 @@ const { createReminders } = require('./lib/remind');
 const { createPlay } = require('./lib/play');
 const { createAppAuth } = require('./lib/appauth');
 const { createWhatsApp } = require('./lib/whatsapp');
+const { createTesters } = require('./lib/testers');
 
 function safeEqual(a, b) {
   const A = Buffer.from(String(a)), B = Buffer.from(String(b));
@@ -55,7 +56,7 @@ function createApp(deps) {
   // v8.0 Google Play Billing (Android app). Its own service account if given, else the Firebase one (add it in Play Console).
   let playSa = serviceAccount;
   try { if (PLAY_SERVICE_ACCOUNT_JSON) playSa = JSON.parse(PLAY_SERVICE_ACCOUNT_JSON); } catch (e) { log.error('PLAY_SERVICE_ACCOUNT_JSON is not valid JSON'); }
-  const play = createPlay({ db, config, now, fetchImpl, serviceAccount: playSa, log });
+  const play = createPlay({ db, config, now, fetchImpl, serviceAccount: playSa, log, sandbox: rawEnv.PLAY_SANDBOX === 'on' });   // v8.1 test-APK purchases
   const appAuth = createAppAuth({ db, auth, now });
   const wa = createWhatsApp({ db, config, now, env: rawEnv, fetchImpl, publicSiteUrl: PUBLIC_SITE_URL, log });   // v8.1 weekly parent report on WhatsApp   // v8.1 app Google sign-in fallback (Chrome Custom Tab)
   const pyqSol = createPyqSol({ db, now, fetchImpl, siteUrl: PUBLIC_SITE_URL, apiKey: GROQ_API_KEY, model: AI_VISION_MODEL || undefined });
@@ -253,6 +254,14 @@ function createApp(deps) {
   // v8.1 admin dashboard (/admin.html). Every route checks the admin claim on the server; writes go to adminLog/.
   const adminOnly = (req, res) => { if (!isAdmin(req)) { res.status(403).json({ error: 'Admin only' }); return false; } res.set('Cache-Control', 'no-store'); return true; };
   const adminLimit = rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => 'a:' + ((req.user && req.user.uid) || req.ip) });
+  // v8.1 testers (lib/testers.js): Pro for everyone on the owner's tester email list + test tools; real Play test purchases.
+  const testers = createTesters({ db, config, now, envEmails: rawEnv.TESTER_EMAILS || '', max: Number(rawEnv.TEST_MAX) || 200, audit: (by, a, tg, d) => adminSvc.audit(by, a, tg, d) });
+  const testLimit = rateLimit({ windowMs: 10 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
+  app.post('/test/pro', testLimit, requireUser, wrap(async (req, res) => { res.set('Cache-Control', 'no-store'); send(res, await testers.claimPro(req.user)); }));
+  app.post('/test/plan', testLimit, requireUser, wrap(async (req, res) => { const b = req.body || {}; send(res, await testers.setPlan(req.user.uid, String(b.plan || ''), b.clearAddons === true)); }));
+  app.get('/admin/testers', requireUser, adminLimit, wrap(async (req, res) => { if (!adminOnly(req, res)) return; res.json({ ...(await testers.list()), sandbox: rawEnv.PLAY_SANDBOX === 'on' }); }));
+  app.post('/admin/testers/add', requireUser, adminLimit, wrap(async (req, res) => { if (!adminOnly(req, res)) return; send(res, await testers.addEmail(req.user.uid, (req.body || {}).email)); }));
+  app.post('/admin/testers/remove', requireUser, adminLimit, wrap(async (req, res) => { if (!adminOnly(req, res)) return; send(res, await testers.removeEmail(req.user.uid, (req.body || {}).email)); }));
   let dashCache = null;
   app.get('/admin/dashboard', requireUser, adminLimit, wrap(async (req, res) => {
     if (!adminOnly(req, res)) return;

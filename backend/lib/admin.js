@@ -105,6 +105,7 @@ function createAdmin({ db, config, now = () => Date.now() }) {
     const play = (await val('playPurchases')) || {}; const prods = (config.play && config.play.products) || {};
     for (const p of Object.values(play)) {
       if (!p) continue;
+      if (p.test) { rev.play.test = (rev.play.test || 0) + 1; continue; }   // Play licence-tester purchases (test cards): no money
       if (p.status === 'granted') { rev.play.granted++; rev.play.byProduct[p.productId] = (rev.play.byProduct[p.productId] || 0) + 1;
         const pr = prods[p.productId]; const def = pr && (pr.addon ? (config.addons || {})[pr.addon] : config.plans[pr.plan]); const price = def && def.prices && def.prices[pr.term];
         if (price) rev.play.estAmount += price; }

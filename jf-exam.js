@@ -177,9 +177,17 @@ function jfPractiseSimilar(id) {
   const pool = q.rep.sim.map((j) => byId.get(j)).filter(Boolean);
   if (typeof jfStartQuizSet === 'function') jfStartQuizSet(pool, 'mostasked');
 }
+/* v8.1 official labels, only where true: every PYQ is a REAL exam question, set by the NTA (JEE Main, NEET) or the
+   IITs (JEE Advanced). "Official paper" / "official key" only for papers whose copy / key is official (data/pyq/index.json
+   source + answerKey); most copies come from coaching solution booklets with the printed answer. */
+const JF_EXAM_BODY = { JEE_MAIN: 'NTA', NEET: 'NTA', JEE_ADV: 'IIT' };
 function jfPyqBadge(q) {
   if (!q || !q.pyq) return '';
-  return '<span class="jfx-badge jfx-badge-pyq">PYQ · ' + jfEsc(q.pyq.label || '') + '</span>';
+  const body = JF_EXAM_BODY[q.pyq.exam] || '';
+  const tip = 'Real ' + (JF_EXAM_LABEL[q.pyq.exam] || '') + ' question, set by ' + (body === 'IIT' ? 'the IITs' : 'the NTA') + '. ' +
+    (q.pyq.official ? 'Copy from the official paper. ' : 'Copy from a published solutions booklet. ') + (q.pyq.officialKey ? 'Answer: official key.' : 'Answer: key printed with the question.');
+  return '<span class="jfx-badge jfx-badge-pyq" title="' + jfEsc(tip) + '">' + (body ? body + ' · ' : '') + 'Real exam · ' + jfEsc(q.pyq.label || '') +
+    (q.pyq.official ? ' · Official paper' : '') + (q.pyq.officialKey ? ' · Official key' : '') + '</span>';
 }
 
 /* A numeric single-correct question can be asked as a numerical-entry question:
@@ -348,9 +356,9 @@ const JF_SERIES = [
   { id: 'JM_MINI', track: 'JEE', exam: 'JEE_MAIN', mini: true, icon: '⚡', color: '#0EA5E9', title: 'Mini Mocks', pattern: '15 Q · 60 marks · 30 min · NTA marking', time: 30, max: 30, sections: jfMainSecs(JF_PCM, 4, 1) },
   { id: 'JA_MINI', track: 'JEE', exam: 'JEE_ADV', mini: true, icon: '⚡', color: '#0EA5E9', title: 'Mini Mocks (Adv)', pattern: '15 Q · hard + extreme · 45 min', time: 45, diff: ['hard', 'extreme'], max: 30, sections: jfAdvSecs(JF_PCM, 3, 2) },
   { id: 'NT_MINI', track: 'NEET', exam: 'NEET', mini: true, icon: '⚡', color: '#0EA5E9', title: 'Mini Mocks', pattern: '15 Q · 60 marks · 30 min · NTA marking', time: 30, max: 30, sections: jfNeetSecs(['physics', 'chemistry', 'botany', 'zoology'], 4).map((x, i) => Object.assign(x, { count: i === 3 ? 3 : 4 })) },
-  { id: 'JM_PYQ', track: 'JEE', exam: 'JEE_MAIN', pyq: 'JEE_MAIN', icon: '📜', color: '#B45309', title: 'PYQ Mix Tests — JEE Main', pattern: '75 real JEE Main PYQs from different shifts · 300 marks · 3 h', time: 180, max: 30, sections: jfMainSecs(JF_PCM, 20, 5) },
-  { id: 'JA_PYQ', track: 'JEE', exam: 'JEE_ADV', pyq: 'JEE_ADV', icon: '📜', color: '#B45309', title: 'PYQ Mix Tests — JEE Advanced', pattern: 'Real JEE Advanced / IIT-JEE PYQs (2007–2025) · 42 Q · 3 h', time: 180, max: 20, sections: jfAdvSecs(JF_PCM, 8, 6) },
-  { id: 'NT_PYQ', track: 'NEET', exam: 'NEET', pyq: 'NEET', icon: '📜', color: '#B45309', title: 'PYQ Mix Tests — NEET', pattern: '180 real NEET PYQs (2020–2025) · 720 marks · 3 h', time: 180, max: 10, sections: jfNeetSecs(['physics', 'chemistry', 'botany', 'zoology'], 45) },
+  { id: 'JM_PYQ', track: 'JEE', exam: 'JEE_MAIN', pyq: 'JEE_MAIN', icon: '📜', color: '#B45309', title: 'Real NTA Questions — JEE Main (PYQ mix)', pattern: '75 real JEE Main PYQs from different shifts · 300 marks · 3 h', time: 180, max: 30, sections: jfMainSecs(JF_PCM, 20, 5) },
+  { id: 'JA_PYQ', track: 'JEE', exam: 'JEE_ADV', pyq: 'JEE_ADV', icon: '📜', color: '#B45309', title: 'Real IIT Questions — JEE Advanced (PYQ mix)', pattern: 'Real JEE Advanced / IIT-JEE PYQs (2007–2025) · 42 Q · 3 h', time: 180, max: 20, sections: jfAdvSecs(JF_PCM, 8, 6) },
+  { id: 'NT_PYQ', track: 'NEET', exam: 'NEET', pyq: 'NEET', icon: '📜', color: '#B45309', title: 'Real NTA Questions — NEET (PYQ mix)', pattern: '180 real NEET PYQs (2020–2025) · 720 marks · 3 h', time: 180, max: 10, sections: jfNeetSecs(['physics', 'chemistry', 'botany', 'zoology'], 45) },
   { id: 'JM_FULL', track: 'JEE', exam: 'JEE_MAIN', icon: '📘', color: '#3B82F6', title: 'JEE Main Full Tests', pattern: 'NTA pattern · 75 Q · 300 marks · 3 h', time: 180, rankable: true, max: 30, sections: jfMainSecs(JF_PCM, 20, 5) },
   { id: 'JM_C11', track: 'JEE', exam: 'JEE_MAIN', icon: '📗', color: '#0EA5E9', title: 'JEE Main Part Tests — Class 11', pattern: 'Class 11 syllabus · 75 Q · 3 h', time: 180, cls: 11, max: 15, sections: jfMainSecs(JF_PCM, 20, 5) },
   { id: 'JM_C12', track: 'JEE', exam: 'JEE_MAIN', icon: '📙', color: '#6366F1', title: 'JEE Main Part Tests — Class 12', pattern: 'Class 12 syllabus · 75 Q · 3 h', time: 180, cls: 12, max: 15, sections: jfMainSecs(JF_PCM, 20, 5) },
@@ -436,10 +444,11 @@ function jfNormPyq(x, meta, pid) {
   const q = Object.assign({ d: 'hard', con: '' }, x, {
     tex: 1, noShuf: 1, src: meta.label + ' · ' + (JF_SUBJ_NAME[x.part] || JF_SUBJ_NAME[x.s] || x.s) + ' Q' + (x.qno || x.n),
     pyq: { id: pid, exam: meta.exam, year: meta.year, paper: meta.paper || null, shift: meta.shift || null, date: meta.date || null, n: x.n,
+      official: /^official/i.test(meta.source || ''), officialKey: /official/i.test(meta.answerKey || '') || /official[^.]*answer key/i.test(meta.source || ''),
       label: JF_EXAM_LABEL[meta.exam] + ' ' + (meta.short || meta.label) + ' · Q' + (x.qno || x.n) }
   });
   if (q.img && !q.o && getQType(q) !== 'num') q.o = ['Option A', 'Option B', 'Option C', 'Option D'];
-  if (!q.sol) q.sol = 'Answer: ' + jfAnsText(q) + (meta.exam === 'JEE_ADV' ? ' (official / published key).' : ' (as printed in the source paper).') + '\nA step-by-step JEEForge solution for this question is being written.';
+  if (!q.sol) q.sol = 'Answer: ' + jfAnsText(q) + (q.pyq.officialKey ? ' (official answer key).' : ' (key printed with the question in the source booklet).') + '\nA step-by-step JEEForge solution for this question is being written.';
   return q;
 }
 /* PYQs may appear in practice for the student's track; JEE Advanced PYQs need the plan that unlocks them. */
@@ -503,8 +512,9 @@ async function _jfLoadPack(name) {
     if (!r.ok) return 0;
     if (JF_PACK_GATED[name]) { _jfGateAt = Date.now(); LS.set('jf_gated_cached', 1); }
     const d = await r.json();
+    const idx = await jfPyqIndex(); const im = {}; (idx.papers || []).forEach((p) => { im[p.id] = p; });   // source + answer key per paper
     const have = new Set(Q.map((q) => q.id)); let n = 0;
-    d.questions.forEach((x) => { if (have.has(x.id)) return; const m = d.papers[x.pid]; if (!m) return; Q.push(jfNormPyq(x, m, x.pid)); n++; });
+    d.questions.forEach((x) => { if (have.has(x.id)) return; const m = d.papers[x.pid]; if (!m) return; Q.push(jfNormPyq(x, Object.assign({}, m, im[x.pid] ? { source: im[x.pid].source, answerKey: im[x.pid].answerKey } : {}), x.pid)); n++; });
     window.JF_PYQ_PRACTICE[key] = n;
     return n;
   } catch (e) { return 0; }
@@ -992,7 +1002,7 @@ async function renderPYQScreen() {
   const done = jfSeriesDone();
   if (!_pyqExam) {
     content.innerHTML = '<div class="jfx-h1">Previous Year Questions</div><div class="jfx-sub" style="margin-bottom:16px;">' + JF_TRACKS[track].label +
-      ' · official papers · answers from official keys · solutions written by JEEForge</div>' +
+      ' · real exam questions set by the NTA and the IITs · each paper shows where its copy and answer key come from · solutions written by JEEForge</div>' +
       JF_TRACKS[track].exams.map((ex) => {
         const ps = papers.filter((p) => p.exam === ex), nq = ps.reduce((a, p) => a + p.count, 0);
         const years = [...new Set(ps.map((p) => p.year))].sort((a, b) => a - b), lock = ex === 'JEE_ADV' && !can('pyq_jee_advanced');

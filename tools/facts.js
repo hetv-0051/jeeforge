@@ -97,6 +97,17 @@ async function perExam() {
     'Google sign-in in one tap; payments through Google Play in the app, Razorpay on the website.',
     'Dark mode, works on small phones, text size up to 130 %.'
   ].map((x) => '- ' + x).join('\n') + '\n\n';
+  // official labels: count from data/pyq/index.json (source + answerKey of every paper)
+  const idxP = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pyq/index.json'), 'utf8')).papers || [];
+  const offPaper = idxP.filter((x) => /^official/i.test(x.source || '')).length;
+  const offKey = idxP.filter((x) => /official/i.test(x.answerKey || '') || /official[^.]*answer key/i.test(x.source || '')).length;
+  md += `## "Official" labels — what is true\n\n| Label | Use for | True for |\n|---|---|---|\n` +
+    `| **Real NTA exam questions** / **Real JEE Main / NEET questions (NTA)** | all JEE Main and NEET previous-year questions | all ${s.pastPapers.JEE_MAIN.papers + s.pastPapers.NEET.papers} papers |\n` +
+    `| **Real JEE Advanced questions (IIT)** | all JEE Advanced previous-year questions | all ${s.pastPapers.JEE_ADV.papers} papers |\n` +
+    `| **Official paper** | only papers copied from the official site | ${offPaper} of ${idxP.length} papers |\n` +
+    `| **Official answer key** | only papers whose key is the official one | ${offKey} of ${idxP.length} papers |\n` +
+    `| **Official NTA syllabus 2027** | JEE Main | yes (NTA, 24 Oct 2026) |\n\n` +
+    `Do **not** say "official papers" or "official answers" for all previous-year questions: most copies come from published coaching solutions booklets (question text and printed answer only). Always add: "JEEForge is not affiliated with the NTA, the IITs or the NMC."\n\n`;
   md += `## Be careful (to stay honest)\n\n- Say "previous-year questions **from ${s.pastPapers.NEET.papers} NEET papers**", not "all NEET papers".\n- JEE Advanced 2027 and NEET 2027 syllabi are not published yet; we follow the latest official ones (JEE Advanced 2026, NMC NEET 2026). JEE Main 2027 is the official NTA syllabus.\n- ${s.bank.jfConceptualUnderReview} of our newest questions are waiting for a teacher's check (see \`audit/new_questions_v81.md\`).\n- No rank, result or "toppers use" claims unless we have real data.\n- Prices: website prices above; Play may show slightly different local prices.\n`;
   fs.writeFileSync(path.join(OUT, 'FACTS.md'), md);
   console.log('facts written: ' + s.totalDistinctQuestions + ' questions; ' + Object.keys(ex).map((k) => k + ' ' + e[k].questions + ' / ' + e[k].mockTests + ' tests').join(', '));

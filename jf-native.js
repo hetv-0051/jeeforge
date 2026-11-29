@@ -131,11 +131,45 @@
     try {
       if (typeof _jfFbReady !== 'undefined' && _jfFbReady && window.firebase && firebase.auth) {
         let was = null;
-        firebase.auth().onAuthStateChanged((u) => { if (was && !u) call('signOutGoogle', {}).catch(() => {}); was = u; if (u) setTimeout(restore, 4000); });
+        firebase.auth().onAuthStateChanged((u) => { if (was && !u) call('signOutGoogle', {}).catch(() => {}); was = u; if (u) { setTimeout(restore, 4000); setTimeout(testBuildPro, 1500); } });
         return;
       }
     } catch (e) {}
     if (n < 240) setTimeout(() => watchAuth(n + 1), 500);
+  })(0);
+
+  /* ── v8.1 TESTERS: everyone on the owner's tester email list gets Pro while testing (server decides,
+       backend/lib/testers.js) and sees "Test tools" in Profile to switch plan and try purchases.
+       In the test APK, purchases use a pretend Google Play sheet with Google's test cards (no money). ── */
+  const isTestBuild = () => !!(JFNative.info && JFNative.info.testBuild);
+  let tester = false;
+  async function testBuildPro() {
+    if (!user()) return;
+    try {
+      const r = await jfApi('/test/pro', {});
+      tester = !!(r && r.tester);
+      if (r && r.granted) { await refreshPlanFromServer(); toast('Tester: Pro is on for 30 days.', 'success'); }
+    } catch (e) { tester = false; }
+    renderTestCard();
+  }
+  window.jfTestSetPlan = async function (plan) {
+    try { await jfApi('/test/plan', { plan, clearAddons: plan === 'free' }); await refreshPlanFromServer(); toast('Test plan: ' + (plan === 'basic' ? 'Plus' : plan[0].toUpperCase() + plan.slice(1)), 'success'); renderTestCard(); if (typeof renderProfile === 'function') renderProfile(); }
+    catch (e) { toast(e.message || 'Could not change the test plan.', 'warn'); }
+  };
+  function renderTestCard() {
+    const box = document.getElementById('jf-testbuild'); if (!box) return;
+    if (!tester) { box.innerHTML = ''; return; }
+    const cur = typeof getUserPlan === 'function' ? getUserPlan() : 'free';
+    const name = cur === 'basic' ? 'Plus' : cur[0].toUpperCase() + cur.slice(1);
+    const b = (p, l) => '<button class="jfx-chip' + (cur === p ? ' on' : '') + '" data-onclick="jfTestSetPlan(\'' + p + '\')">' + l + '</button>';
+    box.innerHTML = '<div class="sec-head">🧪 Test tools</div><div class="card" style="padding:14px 16px;margin-bottom:12px;">' +
+      '<div style="font-size:13px;color:var(--text2);margin-bottom:10px;">You are a tester. Plan now: <b>' + esc(name) + '</b>. Switch to Free or Plus, then buy a plan to test payments: ' +
+      (isTestBuild() ? 'this test app shows a <b>pretend Google Play</b> sheet with test cards (no money).' : 'Google Play shows its <b>test cards</b> for licence testers (no money).') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + b('free', 'Free') + b('basic', 'Plus') + b('pro', 'Pro') + '</div></div>';
+  }
+  (function hookProfile(n) {
+    if (typeof window.renderProfile === 'function') { const o = window.renderProfile; window.renderProfile = function () { const r = o.apply(this, arguments); try { renderTestCard(); } catch (e) {} return r; }; return; }
+    if (n < 40) setTimeout(() => hookProfile(n + 1), 250);
   })(0);
 
   /* ── Plans with Google Play Billing ── */

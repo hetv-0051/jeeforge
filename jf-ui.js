@@ -525,7 +525,7 @@ async function jfRenderLanding() {
 }
 const JF_TOUR = [
   { k: 'pyq', icon: '📜', t: 'Real exam papers, official answers',
-    b: (f) => [jfFmt(f.pyq) + ' questions from official papers: JEE Main ' + jfFmt(f.main.n) + ' (' + f.main.yr + '), JEE Advanced ' + jfFmt(f.adv.n) + ' (' + f.adv.yr + '), NEET ' + jfFmt(f.neet.n) + ' (' + f.neet.yr + ')', 'Answers from official or published keys, cross-checked — never guessed', 'Take ' + f.full + ' complete papers as timed tests with the original marking', '🔥 Most-asked chapters highlighted on every question'] },
+    b: (f) => [jfFmt(f.pyq) + ' real exam questions (set by the NTA and the IITs): JEE Main ' + jfFmt(f.main.n) + ' (' + f.main.yr + '), JEE Advanced ' + jfFmt(f.adv.n) + ' (' + f.adv.yr + '), NEET ' + jfFmt(f.neet.n) + ' (' + f.neet.yr + ')', 'Answers: the official key where we have it, otherwise the key printed in published solutions booklets — never guessed', 'Take ' + f.full + ' complete papers as timed tests with the original marking', '🔥 Most-asked chapters highlighted on every question'] },
   { k: 'mock', icon: '📝', t: 'Mock tests that behave like the real one',
     b: () => ['Mock series for JEE Main, JEE Advanced and NEET UG', 'Real marking: negatives, JEE Advanced partial marks, numericals, matching lists', 'Tests in a series never repeat a question', 'Phone died mid-test? Resume exactly where you stopped'] },
   { k: 'practice', icon: '🎯', t: 'Practise every way you need',

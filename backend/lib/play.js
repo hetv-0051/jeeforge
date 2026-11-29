@@ -46,7 +46,12 @@ function googleToken({ serviceAccount, fetchImpl, now }) {
   };
 }
 
-function createPlay({ db, config, now = () => Date.now(), fetchImpl = (...a) => fetch(...a), serviceAccount = null, packageName, log = console }) {
+/** v8.1 "dummy" Google Play for the TEST APK (debug build): its Play-style test sheet returns tokens "sandbox_…".
+ *  Accepted only when PLAY_SANDBOX=on AND the account is a tester (users/{uid}/tester, from the owner's tester email
+ *  list, lib/testers.js). Google is not called for them; everything else (plan rules, upgrade credit, add-ons, records,
+ *  consume, duplicate checks) runs exactly as for a real purchase, recorded as test: true + sandbox: true (no revenue). */
+const SANDBOX = /^sandbox_[A-Za-z0-9_-]{20,100}$/;
+function createPlay({ db, config, now = () => Date.now(), fetchImpl = (...a) => fetch(...a), serviceAccount = null, packageName, log = console, sandbox = false }) {
   if (serviceAccount && !serviceAccount.client_email && serviceAccount.clientEmail) serviceAccount = { client_email: serviceAccount.clientEmail, private_key: serviceAccount.privateKey };
   const play = config.play || {};
   const pkg = packageName || play.packageName || 'com.jeeforge.app';
@@ -55,7 +60,8 @@ function createPlay({ db, config, now = () => Date.now(), fetchImpl = (...a) => 
 
   const product = (id) => (Object.prototype.hasOwnProperty.call(play.products || {}, id) ? play.products[id] : null);
 
-  async function google(method, path) {
+  async function google(method, path, sbx) {
+    if (sbx) return { ok: true, status: 200, body: method === 'GET' ? sbx : {} };   // sandbox: answer like Google, no call
     const r = await fetchImpl(API + encodeURIComponent(pkg) + path, { method, headers: { Authorization: 'Bearer ' + (await token()) } });
     const j = method === 'GET' ? await r.json().catch(() => ({})) : {};
     return { ok: r.ok, status: r.status, body: j };
@@ -63,7 +69,7 @@ function createPlay({ db, config, now = () => Date.now(), fetchImpl = (...a) => 
   const purchasePath = (productId, purchaseToken) => '/purchases/products/' + encodeURIComponent(productId) + '/tokens/' + encodeURIComponent(purchaseToken);
 
   async function consume(productId, purchaseToken, key) {
-    const r = await google('POST', purchasePath(productId, purchaseToken) + ':consume');
+    const r = await google('POST', purchasePath(productId, purchaseToken) + ':consume', SANDBOX.test(purchaseToken) ? {} : null);
     if (r.ok) await db.ref(`playPurchases/${key}/consumed`).set(true);
     else log.error('play consume failed', r.status);
     return r.ok;
@@ -76,6 +82,12 @@ function createPlay({ db, config, now = () => Date.now(), fetchImpl = (...a) => 
     if (!prod) throw new PlayError(400, 'Unknown product', 'bad_product');
     if (!TOKEN.test(String(purchaseToken || ''))) throw new PlayError(400, 'Bad purchase token', 'bad_token');
     const key = sha(purchaseToken);
+    let sbx = null;
+    if (SANDBOX.test(String(purchaseToken))) {
+      if (!sandbox) throw new PlayError(403, 'Test purchases are switched off on this server', 'sandbox_off');
+      if (!(await val(`users/${uid}/tester`))) throw new PlayError(403, 'Test purchases are only for test accounts', 'not_tester');
+      sbx = { purchaseState: 0, obfuscatedExternalAccountId: sha(uid), purchaseType: 0, orderId: 'GPA.TEST-' + key.slice(0, 16), productId };
+    }
 
     const seen = await val(`playPurchases/${key}`);
     if (seen) {
@@ -85,7 +97,7 @@ function createPlay({ db, config, now = () => Date.now(), fetchImpl = (...a) => 
       if (seen.status === 'revoked') throw new PlayError(409, 'This purchase was refunded', 'revoked');
     }
 
-    const g = await google('GET', purchasePath(productId, purchaseToken));
+    const g = await google('GET', purchasePath(productId, purchaseToken), sbx);
     if (!g.ok) throw new PlayError(g.status === 404 || g.status === 400 ? 400 : 502, g.status === 404 || g.status === 400 ? 'Google Play does not know this purchase' : 'Could not reach Google Play. Try again in a minute.', 'google');
     const p = g.body || {};
     if (p.purchaseState === 2) return { pending: true };
@@ -102,7 +114,7 @@ function createPlay({ db, config, now = () => Date.now(), fetchImpl = (...a) => 
     if (!claim.committed) return { result: 'already' };
 
     const orderKey = 'play_' + key.slice(0, 40);
-    const rec = { uid, productId, orderId: String(p.orderId || '').slice(0, 64), at: t, test, consumed: false };
+    const rec = { uid, productId, orderId: String(p.orderId || '').slice(0, 64), at: t, test, consumed: false, ...(sbx ? { sandbox: true } : {}) };
     const refuse = async (message) => {
       await db.ref(`playPurchases/${key}`).set({ ...rec, status: 'refused', message });
       throw new PlayError(409, message + ' Google Play refunds this purchase within 3 days.', 'refused');

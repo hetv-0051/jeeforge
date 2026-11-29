@@ -24,13 +24,13 @@ final class Bridge implements WebViewCompat.WebMessageListener {
 
     private final MainActivity act;
     private final WebView web;
-    private final PlayBilling billing;
+    private final Billing billing;   // v8.1: real Google Play in release; pretend Google Play (test sheet) in the test APK
     private JavaScriptReplyProxy proxy;
 
     Bridge(MainActivity act, WebView web) {
         this.act = act;
         this.web = web;
-        this.billing = new PlayBilling(act, this);
+        this.billing = BuildConfig.DEBUG ? new FakeBilling(act, this) : new PlayBilling(act, this);
     }
 
     void close() { billing.close(); }
@@ -63,6 +63,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
                 o.put("versionName", BuildConfig.VERSION_NAME);
                 o.put("sdk", android.os.Build.VERSION.SDK_INT);
                 o.put("billing", true);
+                o.put("testBuild", BuildConfig.DEBUG);   // v8.1 test APK: pretend Google Play (test purchases)
                 o.put("browserSignIn", true);   // v8.1 Google sign-in fallback in a Chrome Custom Tab
                 o.put("reminder", Reminders.state(act));
                 r.ok(o);

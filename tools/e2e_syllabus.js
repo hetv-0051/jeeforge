@@ -101,8 +101,11 @@ const loadBank = (files) => new Function('window', files.map((f) => fs.readFileS
   // Syllabus tab
   await p.evaluate(() => switchTab('syllabus')); await p.waitForTimeout(800);
   const syl = (await p.textContent('#syllabus-content')).replace(/\s+/g, ' ');
-  check('syllabus tab: JEE Main 2027 heading, new chapter, removed chapters marked', /2027/.test(await p.textContent('#syl-head')) && /Purification and Characterisation of Organic Compounds/.test(syl) && /JEE ADVANCED ONLY/.test(syl) && /Not in your exam/.test(syl));
+  check('syllabus tab: JEE Main 2027 heading, new chapter, removed chapters marked', /Official NTA syllabus · JEE Main 2027/.test(await p.textContent('#syl-head')) && /Purification and Characterisation of Organic Compounds/.test(syl) && /JEE ADVANCED ONLY/.test(syl) && /Not in your exam/.test(syl));
   check('syllabus tab: a chapter lists its official topics', /official topics/.test(syl) && /Projectile motion/.test(syl));
+  // v8.1 official labels only where true
+  const lab = await p.evaluate(async () => { await jfLoadPracticePyq('JEE'); const q = Q.find((x) => x.pyq && x.pyq.exam === 'JEE_MAIN'); return { badge: q ? jfPyqBadge(q) : '', sol: q ? q.sol : '', official: q ? q.pyq.official : null }; });
+  check('PYQ label: JEE Main question says "NTA · Real exam", not "Official paper" (copy from a solutions booklet)', /NTA · Real exam/.test(lab.badge) && !/Official paper|Official key/.test(lab.badge) && lab.official === false && !/official answer key/.test(lab.sol), lab.badge.slice(0, 160));
   // a JEEForge original shows its source label
   const lbl = await p.evaluate(() => jfSrcLabel('jf'));
   check('new questions show "JEEForge original" as the source', lbl === 'JEEForge original');

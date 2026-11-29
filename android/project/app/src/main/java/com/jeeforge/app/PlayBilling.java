@@ -29,7 +29,7 @@ import java.util.Map;
  * grants the plan and consumes it (backend/lib/play.js). obfuscatedAccountId = sha256(Firebase uid) ties the purchase
  * to the JEEForge account.
  */
-final class PlayBilling implements PurchasesUpdatedListener {
+final class PlayBilling implements PurchasesUpdatedListener, Billing {
     private final BillingClient client;
     private final Bridge bridge;
     private final Map<String, ProductDetails> details = new HashMap<>();
@@ -42,7 +42,7 @@ final class PlayBilling implements PurchasesUpdatedListener {
                 .build();
     }
 
-    void close() { try { client.endConnection(); } catch (Exception ignored) { } }
+    @Override public void close() { try { client.endConnection(); } catch (Exception ignored) { } }
 
     private interface Ready { void run(); }
 
@@ -57,7 +57,7 @@ final class PlayBilling implements PurchasesUpdatedListener {
         });
     }
 
-    void products(List<String> ids, Bridge.Reply r) {
+    @Override public void products(List<String> ids, Bridge.Reply r) {
         if (ids.isEmpty()) { r.ok(new JSONArray()); return; }
         whenReady(() -> {
             List<QueryProductDetailsParams.Product> ps = new ArrayList<>();
@@ -79,7 +79,7 @@ final class PlayBilling implements PurchasesUpdatedListener {
         }, r);
     }
 
-    void buy(Activity a, String id, String account, Bridge.Reply r) {
+    @Override public void buy(Activity a, String id, String account, Bridge.Reply r) {
         ProductDetails d;
         synchronized (details) { d = details.get(id); }
         if (d == null) { r.fail("not_loaded", "Prices not loaded"); return; }
@@ -96,7 +96,7 @@ final class PlayBilling implements PurchasesUpdatedListener {
     }
 
     /** Purchases Google still holds unconsumed (e.g. the app closed before the server confirmed): the page re-sends them. */
-    void restore(Bridge.Reply r) {
+    @Override public void restore(Bridge.Reply r) {
         whenReady(() -> client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(), (res, list) -> {
             if (res.getResponseCode() != BillingClient.BillingResponseCode.OK) { r.fail("play_error", res.getDebugMessage()); return; }
             JSONArray out = new JSONArray();

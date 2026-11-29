@@ -30,7 +30,7 @@ Use the "Safe to say" column: it rounds **down**, so the claim stays true.
 | Series | Pattern | Tests |
 |---|---|---:|
 | Mini Mocks | 15 Q · 60 marks · 30 min · NTA marking | 30 |
-| PYQ Mix Tests — JEE Main | 75 real JEE Main PYQs from different shifts · 300 marks · 3 h | 30 |
+| Real NTA Questions — JEE Main (PYQ mix) | 75 real JEE Main PYQs from different shifts · 300 marks · 3 h | 30 |
 | JEE Main Full Tests | NTA pattern · 75 Q · 300 marks · 3 h | 30 |
 | JEE Main Part Tests — Class 11 | Class 11 syllabus · 75 Q · 3 h | 15 |
 | JEE Main Part Tests — Class 12 | Class 12 syllabus · 75 Q · 3 h | 9 |
@@ -44,7 +44,7 @@ Use the "Safe to say" column: it rounds **down**, so the claim stays true.
 | Series | Pattern | Tests |
 |---|---|---:|
 | Mini Mocks (Adv) | 15 Q · hard + extreme · 45 min | 30 |
-| PYQ Mix Tests — JEE Advanced | Real JEE Advanced / IIT-JEE PYQs (2007–2025) · 42 Q · 3 h | 11 |
+| Real IIT Questions — JEE Advanced (PYQ mix) | Real JEE Advanced / IIT-JEE PYQs (2007–2025) · 42 Q · 3 h | 11 |
 | JEE Advanced Full Tests | Paper-style · hard + extreme · 42 Q · 144 marks · 3 h | 14 |
 | JEE Advanced Part Tests — Class 11 | Class 11 syllabus · 42 Q · 3 h | 11 |
 | JEE Advanced Part Tests — Class 12 | Class 12 syllabus · 42 Q · 3 h | 3 |
@@ -57,7 +57,7 @@ Use the "Safe to say" column: it rounds **down**, so the claim stays true.
 | Series | Pattern | Tests |
 |---|---|---:|
 | Mini Mocks | 15 Q · 60 marks · 30 min · NTA marking | 30 |
-| PYQ Mix Tests — NEET | 180 real NEET PYQs (2020–2025) · 720 marks · 3 h | 6 |
+| Real NTA Questions — NEET (PYQ mix) | 180 real NEET PYQs (2020–2025) · 720 marks · 3 h | 6 |
 | NEET UG Full Tests | NTA pattern · 180 Q · 720 marks · 3 h | 11 |
 | NEET Part Tests — Class 11 | Class 11 syllabus · 90 Q · 360 marks · 90 min | 13 |
 | NEET Part Tests — Class 12 | Class 12 syllabus · 90 Q · 360 marks · 90 min | 10 |
@@ -96,6 +96,18 @@ Parent add-on (weekly parent report + WhatsApp, college list): ₹49/month or �
 - **Parent report** link (no login for the parent) and a weekly WhatsApp summary (Parent add-on).
 - Google sign-in in one tap; payments through Google Play in the app, Razorpay on the website.
 - Dark mode, works on small phones, text size up to 130 %.
+
+## "Official" labels — what is true
+
+| Label | Use for | True for |
+|---|---|---|
+| **Real NTA exam questions** / **Real JEE Main / NEET questions (NTA)** | all JEE Main and NEET previous-year questions | all 97 papers |
+| **Real JEE Advanced questions (IIT)** | all JEE Advanced previous-year questions | all 19 papers |
+| **Official paper** | only papers copied from the official site | 7 of 116 papers |
+| **Official answer key** | only papers whose key is the official one | 3 of 116 papers |
+| **Official NTA syllabus 2027** | JEE Main | yes (NTA, 24 Oct 2026) |
+
+Do **not** say "official papers" or "official answers" for all previous-year questions: most copies come from published coaching solutions booklets (question text and printed answer only). Always add: "JEEForge is not affiliated with the NTA, the IITs or the NMC."
 
 ## Be careful (to stay honest)
 
