@@ -1,0 +1,121 @@
+{
+ "thinkMs": 4000,
+ "mode": "local",
+ "base": "in-process backend/app.js",
+ "dbMs": 25,
+ "aiMs": 900,
+ "seconds": 30,
+ "runs": {
+  "50": {
+   "GET /plans": {
+    "requests": 358,
+    "rps": 10.4,
+    "p50": 1.1,
+    "p95": 77.2,
+    "p99": 97.3,
+    "errors5xx": 0,
+    "codes": {
+     "200": 358
+    }
+   },
+   "POST /usage/question": {
+    "requests": 358,
+    "rps": 10.4,
+    "p50": 53.8,
+    "p95": 55.9,
+    "p99": 57.6,
+    "errors5xx": 0,
+    "codes": {
+     "200": 358
+    }
+   },
+   "POST /ai/chat": {
+    "requests": 358,
+    "rps": 10.4,
+    "p50": 104.8,
+    "p95": 1006.7,
+    "p99": 1008.9,
+    "errors5xx": 0,
+    "codes": {
+     "200": 150,
+     "429": 208
+    }
+   },
+   "dbOps": 1716
+  },
+  "200": {
+   "GET /plans": {
+    "requests": 1423,
+    "rps": 40.5,
+    "p50": 0.7,
+    "p95": 194.1,
+    "p99": 274.8,
+    "errors5xx": 0,
+    "codes": {
+     "200": 1423
+    }
+   },
+   "POST /usage/question": {
+    "requests": 1423,
+    "rps": 40.5,
+    "p50": 53.5,
+    "p95": 55.9,
+    "p99": 58.6,
+    "errors5xx": 0,
+    "codes": {
+     "200": 1423
+    }
+   },
+   "POST /ai/chat": {
+    "requests": 1423,
+    "rps": 40.5,
+    "p50": 104.3,
+    "p95": 1006.6,
+    "p99": 1008.1,
+    "errors5xx": 0,
+    "codes": {
+     "200": 600,
+     "429": 823
+    }
+   },
+   "dbOps": 6846
+  },
+  "500": {
+   "GET /plans": {
+    "requests": 3457,
+    "rps": 97.3,
+    "p50": 0.7,
+    "p95": 702.1,
+    "p99": 840.5,
+    "errors5xx": 0,
+    "codes": {
+     "200": 3457
+    }
+   },
+   "POST /usage/question": {
+    "requests": 3457,
+    "rps": 97.3,
+    "p50": 53.5,
+    "p95": 59.3,
+    "p99": 67.2,
+    "errors5xx": 0,
+    "codes": {
+     "200": 3457
+    }
+   },
+   "POST /ai/chat": {
+    "requests": 3457,
+    "rps": 97.3,
+    "p50": 104.6,
+    "p95": 1012.1,
+    "p99": 1196.2,
+    "errors5xx": 0,
+    "codes": {
+     "200": 1500,
+     "429": 1957
+    }
+   },
+   "dbOps": 16914
+  }
+ }
+}
