@@ -144,7 +144,7 @@
   $('sf').addEventListener('submit', function (e) { e.preventDefault(); search($('sq').value).catch(fail); });
   $('refresh').addEventListener('click', function () { loadAll(true); });
   $('out').addEventListener('click', function () { auth.signOut(); });
-  $('lf').addEventListener('submit', function (e) { e.preventDefault(); $('lm').textContent = ''; auth.signInWithEmailAndPassword($('le').value, $('lp').value).catch(function (x) { $('lm').textContent = 'Sign-in failed (' + (x.code || 'error') + ').'; }); });
+  $('lf').addEventListener('submit', function (e) { e.preventDefault(); $('lm').textContent = ''; auth.signInWithEmailAndPassword($('le').value.trim(), $('lp').value).catch(function (x) { $('lm').className = 'err'; signinErr(x); if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(x.code || '')) $('lm').textContent += ' If you signed up with Google, use "Continue with Google" instead (Google accounts have no password here).'; }); });
   var SIGNIN_MSG = { 'auth/invalid-credential': 'Wrong email or password.', 'auth/wrong-password': 'Wrong email or password.', 'auth/user-not-found': 'Wrong email or password.', 'auth/invalid-login-credentials': 'Wrong email or password.', 'auth/too-many-requests': 'Too many tries. Wait a few minutes or reset the password.', 'auth/network-request-failed': 'No internet connection.', 'auth/popup-closed-by-user': 'Google window was closed.', 'auth/unauthorized-domain': 'This website is not allowed to sign in yet (Firebase → Authentication → Settings → Authorized domains → add ' + location.hostname + ').' };
   function signinErr(x) { $('lm').textContent = SIGNIN_MSG[x && x.code] || ('Sign-in failed (' + ((x && x.code) || 'error') + ').'); }
   $('lg').addEventListener('click', function () {
