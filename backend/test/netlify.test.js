@@ -30,6 +30,6 @@ test('netlify function: missing keys → 503, names logged, no values', async ()
   try {
     const r = await handler(ev('GET', '/v1/health'), {});
     assert.strictEqual(r.statusCode, 503);
-    assert.match(logs.join('\n'), /RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, FIREBASE_SERVICE_ACCOUNT_JSON/);
+    assert.match(logs.join("\n"), /not configured: FIREBASE_SERVICE_ACCOUNT_JSON/); assert.doesNotMatch(logs.join("\n"), /RAZORPAY/, "Razorpay keys are optional");
   } finally { console.error = orig; Object.assign(process.env, saved); }
 });

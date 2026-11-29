@@ -31,10 +31,17 @@ function makeHandler(deps) {
   return serverless(outer);
 }
 
+// No Razorpay keys yet: the app, sign-in, testers, Play purchases and admin still work; website payments answer 503.
+function rzpOff() {
+  const { HttpError } = require('./lib/billing');
+  const off = () => { throw new HttpError(503, 'Website payments are not set up yet'); };
+  return { orders: { create: off, fetch: off }, paymentLink: { create: off }, payments: { fetch: off } };
+}
+
 let _handler = null;
 function realDeps() {
   const env = envWithDefaults(process.env);
-  const missing = ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET'].filter((k) => !env[k]);
+  const missing = [];   // v8.1: Razorpay keys are optional — without them only website payments are off
   if (!env.FIREBASE_SERVICE_ACCOUNT_JSON && !(env.FIREBASE_CLIENT_EMAIL && env.FIREBASE_PRIVATE_KEY)) missing.push('FIREBASE_SERVICE_ACCOUNT_JSON');
   if (missing.length) { const e = new Error('Missing env: ' + missing.join(', ')); e.missing = missing; throw e; }
   const { initializeApp, cert, getApps } = require('firebase-admin/app');
@@ -44,7 +51,7 @@ function realDeps() {
   const sa = env.FIREBASE_SERVICE_ACCOUNT_JSON ? JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON)
     : { projectId: 'jeeforge-v-8bf02', clientEmail: env.FIREBASE_CLIENT_EMAIL, privateKey: env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n') };
   const app = getApps()[0] || initializeApp({ credential: cert(sa), databaseURL: env.FIREBASE_DB_URL });
-  return { db: getDatabase(app), auth: getAuth(app), rzp: new Razorpay({ key_id: env.RAZORPAY_KEY_ID, key_secret: env.RAZORPAY_KEY_SECRET }), config, env, serviceAccount: sa };
+  return { db: getDatabase(app), auth: getAuth(app), rzp: (env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET) ? new Razorpay({ key_id: env.RAZORPAY_KEY_ID, key_secret: env.RAZORPAY_KEY_SECRET }) : rzpOff(), config, env, serviceAccount: sa };
 }
 
 async function handler(event, context) {
