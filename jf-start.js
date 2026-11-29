@@ -69,7 +69,7 @@
       : 'Same set for every ' + short + ' student today';
     el.innerHTML = '<button class="jfx-daily jf-t10" id="jf-t10-btn" data-onclick="' + (finished ? 'switchTab(\'practice\')' : 'jfStartDaily()') + '">' +
       '<div class="jfx-daily-ring" style="--p:' + pct + '"><b>' + t.done + '/' + t.total + '</b></div>' +
-      '<div class="jfx-daily-txt"><span class="jfx-daily-k">TODAY\'S 10 · ' + esc(new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) + '</span>' +
+      '<div class="jfx-daily-txt"><span class="jfx-daily-k">Today\'s 10, ' + esc(new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) + '</span>' +
       '<b>' + title + '</b><span>' + esc(sub) + '</span></div><span class="jfx-daily-go">›</span></button>';
   }
   window.jfRenderToday10 = renderToday10;

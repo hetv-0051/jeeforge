@@ -64,8 +64,7 @@
   function overlay() {
     if (el) return el;
     el = document.createElement('div'); el.id = 'jf-loading'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-    el.innerHTML = '<div class="jf-loading-box"><div class="jfx-setup-art" aria-hidden="true"><div class="jsa-atom"><b></b><em></em><em></em><em></em></div>' +
-      '<div class="jsa-book"><i></i><i></i><i></i></div><span class="jsa-spark s1">✦</span><span class="jsa-spark s2">✦</span><span class="jsa-spark s3">✧</span></div>' +
+    el.innerHTML = '<div class="jf-loading-box">' + (window.JF_LOADER_ART || '') +
       '<p class="jf-loading-line"></p><div class="jf-loading-dots"><span></span><span></span><span></span></div></div>';
     document.body.appendChild(el); return el;
   }

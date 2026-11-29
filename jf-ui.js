@@ -244,14 +244,14 @@ function jfRenderPracticeHub() {
     '<button class="jfx-chip" data-onclick="openExamChange()">Change exam</button></div>' +
     '<button class="jfx-daily" data-onclick="jfStartDaily()">' +
       '<div class="jfx-daily-ring" style="--p:' + pct + '"><b>' + doneN + '/' + total + '</b></div>' +
-      '<div class="jfx-daily-txt"><span class="jfx-daily-k">DAILY PRACTICE · ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + '</span>' +
+      '<div class="jfx-daily-txt"><span class="jfx-daily-k">Daily practice, ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + '</span>' +
       '<b>' + (doneN >= total ? 'Done for today ✓' : doneN ? 'Continue today\'s 10' : 'Today\'s 10 questions') + '</b>' +
       '<span>Same set for every ' + JF_TRACKS[track].short + ' student today' + (streak ? ' · 🔥 ' + streak + '-day streak' : '') + '</span></div><span class="jfx-daily-go">›</span></button>' +
     // v7.9 (IMPROVEMENTS "Next"): three big choices; everything else under "More".
     '<div class="jfx-search"><input id="jfx-search" type="search" autocomplete="off" placeholder="Search a chapter or topic, e.g. projectile" aria-label="Search a chapter or topic" data-oninput="jfPracticeSearch(this.value)"/><div id="jfx-search-res" aria-live="polite"></div></div>' +
     '<div class="jfx-h2">What do you want to do?</div><div class="jfx-big3">' +
-      big('📚', 'Practise a chapter', 'Any chapter · untimed, answer after each', 'jfOpenTopicPicker()', 'jfx-big-ch') +
-      big('📝', 'Take a test', 'Mini mock (15 Q · 30 min), full mocks, papers', 'jfOpenTestPicker()', 'jfx-big-test') +
+      big('📚', 'Practise a chapter', 'Pick any chapter. No timer, answer shown after each question.', 'jfOpenTopicPicker()', 'jfx-big-ch') +
+      big('📝', 'Take a test', 'Mini mocks, full mocks and real past papers.', 'jfOpenTestPicker()', 'jfx-big-test') +
       big('🔁', 'Revise mistakes', mistakes ? mistakes + ' question' + (mistakes === 1 ? '' : 's') + ' to fix' : 'Nothing yet. Wrong answers land here', 'openMistakeBook()', 'jfx-big-mb') +
     '</div><details class="jfx-more"><summary>More ways to practise</summary><div class="jfx-tiles">' +
       tile('🎯', 'Adaptive practice', 'Difficulty grows with you', 'openDiffModal()') +
@@ -671,6 +671,9 @@ function jfMixCardHTML() {
   };
 })();
 
+/* v8.2 loader art: a book turning its ruled pages under an atom whose electrons travel their orbits; stars twinkle. */
+window.JF_LOADER_ART = '<div class="jfl" aria-hidden="true"><svg class="jfl-atom" viewBox="-32 -32 64 64"><g class="jfl-orbits"><g transform="rotate(0)"><ellipse rx="27" ry="9.5"/><circle class="jfl-e" r="2.8"><animateMotion dur="1.5s" begin="-0s" repeatCount="indefinite" path="M27 0A27 9.5 0 1 1 -27 0A27 9.5 0 1 1 27 0"/></circle></g><g transform="rotate(60)"><ellipse rx="27" ry="9.5"/><circle class="jfl-e" r="2.8"><animateMotion dur="1.9s" begin="-0.6s" repeatCount="indefinite" path="M27 0A27 9.5 0 1 1 -27 0A27 9.5 0 1 1 27 0"/></circle></g><g transform="rotate(120)"><ellipse rx="27" ry="9.5"/><circle class="jfl-e" r="2.8"><animateMotion dur="1.7s" begin="-1.1s" repeatCount="indefinite" path="M27 0A27 9.5 0 1 1 -27 0A27 9.5 0 1 1 27 0"/></circle></g></g><circle class="jfl-core" r="5.5"/><circle class="jfl-core-glow" r="9"/></svg><div class="jfl-book"><div class="jfl-cover"></div><div class="jfl-pages"></div><i></i><i></i><i></i></div><span class="jfl-star s1">✦</span><span class="jfl-star s2">✦</span><span class="jfl-star s3">✧</span><span class="jfl-star s4">✦</span></div>';
+
 /* ── v8.1 math text fix: some phones have no font for the combining arrow (a⃗) or ⊥ and show □.
    Draw them with CSS instead, and turn a_z / aᵧ into real subscripts. Text nodes only; no HTML from data. ── */
 (function () {
@@ -702,8 +705,7 @@ function jfMixCardHTML() {
   }
   window.jfFixMath = walk;
   // v8.1 loaders: every spinner element shows the setup art (book pages turning, atom, twinkling stars).
-  const LOADER = '<div class="jfx-setup-art jf-ld" aria-hidden="true"><div class="jsa-atom"><b></b><em></em><em></em><em></em></div>' +
-    '<div class="jsa-book"><i></i><i></i><i></i></div><span class="jsa-spark s1">✦</span><span class="jsa-spark s2">✦</span><span class="jsa-spark s3">✧</span></div>';
+  const LOADER = window.JF_LOADER_ART.replace('class="jfl"', 'class="jfl jf-ld"');
   const LSEL = '.pay-spinner,.auth-g-spin,.jfx-spin,.jfx-obload-ring span';
   function loaders(root) {
     if (!root || root.nodeType !== 1) return;
@@ -811,3 +813,115 @@ function jfMath(src, prose) {
   return s.split(/\s*;\s+|\s+\|\s+/).filter(Boolean).map((part) =>
     '<div class="jf-mline">' + jfMathCore(part.replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠').replace(/->/g, '→').replace(/(^|[\s=(\[,])-(?=[\s\dA-Za-z(√])/g, '$1−'), false) + '</div>').join('');
 }
+
+/* ── v8.2 human look: one hand-drawn-style line icon set instead of emoji in the interface.
+   Text nodes only (never inputs, AI chat replies or the loading screen). Waves/party emoji are dropped. ── */
+const JF_ICON_PATHS = {
+  book: 'M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5a2.5 2.5 0 0 0 0 5H19',
+  bookopen: 'M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z',
+  pencil: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
+  repeat: 'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',
+  bolt: 'M13 2 3 14h9l-1 8 10-12h-9z',
+  chat: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 9h8M8 13h5',
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  calendar: 'M3 5h18v16H3zM16 3v4M8 3v4M3 10h18',
+  pin: 'M12 17v5M8 3h8l-1 7 3 4H6l3-4z',
+  square: 'M3 21V3l18 18zM7 17h4M7 13v4',
+  key: 'M7.5 21a4.5 4.5 0 1 1 3.2-7.7L19 5M15 9l3 3M17.5 6.5l2 2',
+  spark: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 17l.7 1.8 1.8.7-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7z',
+  flame: 'M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z',
+  flask: 'M9 3h6M10 3v6L4.2 19.5A1 1 0 0 0 5 21h14a1 1 0 0 0 .8-1.5L14 9V3M7 15h10',
+  leaf: 'M11 20A7 7 0 0 1 4 13c0-6 6-9 16-9 0 10-3 16-9 16zM4 21c3-5 6-8 10-10',
+  dna: 'M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12s10 6 10 6M8.5 7h7M8.5 17h7',
+  chart: 'M3 3v18h18M7 15v3M12 10v8M17 6v12',
+  target: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3',
+  bulb: 'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z',
+  timer: 'M10 2h4M12 14l3-3M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z',
+  file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6',
+  cards: 'M4 7h12v14H4zM8 3h12v14',
+  check: 'M20 6 9 17l-5-5',
+  x: 'M18 6 6 18M6 6l12 12',
+  star: 'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z',
+  flag: 'M4 22V4M4 4h13l-2 4 2 4H4',
+  cap: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6',
+  user: 'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z',
+  bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0',
+  trend: 'M3 17l6-6 4 4 8-8M14 7h7v7',
+  globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20',
+  phone: 'M7 2h10v20H7zM11 18h2',
+  snow: 'M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1 19.1 4.9',
+  heart: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z',
+  grid: 'M4 4h16v16H4zM4 12h16M12 4v16',
+  columns: 'M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M2 10l10-7 10 7z',
+  diamond: 'M12 2l10 10-10 10L2 12z',
+  ruler: 'M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2',
+  search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
+  gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1',
+  moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
+  clipboard: 'M9 3h6v4H9zM8 5H5v16h14V5h-3M8 12h8M8 16h5',
+  bag: 'M6 7h12l1 14H5zM9 7a3 3 0 0 1 6 0',
+  rupee: 'M6 3h12M6 8h12M14 21 6 13h3a5 5 0 0 0 0-10',
+  hourglass: 'M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10',
+  warn: 'M12 3 2 21h20zM12 10v5M12 18h.01',
+  info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 11v6M12 7h.01',
+  share: 'M4 12v8h16v-8M12 3v13M7 8l5-5 5 5',
+  home: 'M3 11 12 3l9 8v10H3zM9 21v-6h6v6',
+  mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
+  link: 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1',
+  pause: 'M8 5v14M16 5v14',
+  play: 'M7 4v16l13-8z',
+  refresh: 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5'
+};
+const JF_EMOJI_ICON = {
+  '📚': 'book', '📘': 'book', '📗': 'book', '📕': 'book', '📙': 'book', '📖': 'bookopen', '📝': 'pencil', '✍': 'pencil', '✏': 'pencil',
+  '🔁': 'repeat', '🔄': 'refresh', '⚡': 'bolt', '💪': 'bolt', '🤖': 'chat', '💬': 'chat', '🔒': 'lock', '🔐': 'lock', '📅': 'calendar', '📆': 'calendar', '🗓': 'calendar',
+  '📌': 'pin', '📍': 'pin', '📐': 'square', '📏': 'ruler', '🔑': 'key', '✨': 'spark', '🔥': 'flame', '🧪': 'flask', '⚗': 'flask', '🌿': 'leaf', '🌱': 'leaf', '🧬': 'dna',
+  '📊': 'chart', '📈': 'trend', '🚀': 'trend', '🎯': 'target', '🏆': 'trophy', '🥇': 'trophy', '🏅': 'trophy', '💡': 'bulb', '🧠': 'bulb', '⏱': 'timer', '⏰': 'timer', '⌛': 'hourglass', '⏳': 'hourglass',
+  '📜': 'file', '📄': 'file', '📃': 'file', '🧾': 'file', '🃏': 'cards', '✅': 'check', '✔': 'check', '❌': 'x', '⭐': 'star', '🌟': 'star', '🚩': 'flag', '🎓': 'cap', '👤': 'user', '👨‍🎓': 'cap', '🧑‍🎓': 'cap',
+  '🔔': 'bell', '🌐': 'globe', '📲': 'phone', '📱': 'phone', '🧊': 'snow', '❄': 'snow', '🩺': 'heart', '🧮': 'grid', '🏛': 'columns', '🔷': 'diamond', '🔹': 'diamond', '🔍': 'search', '🔎': 'search',
+  '⚙': 'gear', '🌙': 'moon', '📋': 'clipboard', '🛒': 'bag', '💰': 'rupee', '💳': 'rupee', '⚠': 'warn', 'ℹ': 'info', '📤': 'share', '🏠': 'home', '✉': 'mail', '📧': 'mail', '🔗': 'link', '⏸': 'pause', '▶': 'play',
+  '❓': 'info', '❔': 'info', '❗': 'warn', '❕': 'warn', '🧩': 'grid', '🏃': 'trend', '⚖': 'columns', '🌀': 'refresh', '🔬': 'search', '🧲': 'bolt', '💧': 'flask', '🌡': 'chart', '🔭': 'search', '🌍': 'globe', '🌎': 'globe', '🔊': 'bell', '💎': 'diamond', '🧭': 'target', '🪐': 'globe', '☢': 'warn', '🔋': 'bolt', '💨': 'leaf', '🌊': 'leaf', '🦠': 'dna', '🫀': 'heart', '❤': 'heart', '🧫': 'flask', '🐸': 'leaf', '🌸': 'leaf', '🌺': 'leaf', '🍃': 'leaf', '🌳': 'leaf', '🧑': 'user', '👩': 'user', '👨': 'user', '👥': 'user', '🔢': 'grid', '📉': 'chart', '🎲': 'grid', '♾': 'refresh', '🔺': 'square', '📦': 'grid', '🛡': 'lock', '🧯': 'warn', '⛏': 'pencil', '🗂': 'file', '📁': 'file', '🏁': 'flag', '🥈': 'trophy', '🥉': 'trophy', '🎖': 'trophy',
+  '👋': '', '🎉': '', '🎊': '', '👏': '', '😊': '', '🙂': '', '😄': '', '😃': '', '🥳': '', '🙌': '', '👍': ''
+};
+(function () {
+  const keys = Object.keys(JF_EMOJI_ICON).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const RX = new RegExp('(' + keys.join('|') + '|\\p{Extended_Pictographic})\\uFE0F?( ?)', 'gu');
+  const SKIP = 'input,textarea,script,style,#jf-loading,.doubt-msg,.doubt-bubble,.chat-bubble,[contenteditable],.jf-ico,[data-noicon]';
+  function icon(name) {
+    const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'jf-ico jf-ico-' + name); s.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(NS, 'path'); p.setAttribute('d', JF_ICON_PATHS[name]); s.appendChild(p); return s;
+  }
+  function fix(t) {
+    const s = t.nodeValue; if (!s) return; RX.lastIndex = 0; if (!RX.test(s)) return;
+    const par = t.parentNode; if (!par || (par.closest && par.closest(SKIP))) return;
+    const frag = document.createDocumentFragment(); let last = 0, m; RX.lastIndex = 0;
+    while ((m = RX.exec(s))) {
+      frag.appendChild(document.createTextNode(s.slice(last, m.index))); last = RX.lastIndex;
+      const name = m[1] in JF_EMOJI_ICON ? JF_EMOJI_ICON[m[1]] : (/[©®™‼⁉↔-↙⌨⏏⏩-⏺▪▫◻-◾☀-➿⤴⤵⬅-⬇⬛⬜⭕〰〽㊗㊙]/u.test(m[1]) ? null : 'diamond');
+      if (name === null) { frag.appendChild(document.createTextNode(m[0])); continue; }
+      if (name) { frag.appendChild(icon(name)); if (m[2]) frag.appendChild(document.createTextNode(m[2])); }
+    }
+    frag.appendChild(document.createTextNode(s.slice(last).replace(/^\s+$/, (x) => (last === 0 ? x : x))));
+    par.replaceChild(frag, t);
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) return fix(root);
+    if (root.nodeType !== 1 || (root.closest && root.closest(SKIP))) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const list = []; let n;
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(fix);
+  }
+  window.jfIconize = walk;
+  function start() {
+    walk(document.body);
+    let q = [], queued = false;
+    new MutationObserver((ms) => {
+      for (const m of ms) { if (m.type === 'characterData') q.push(m.target); else for (const n of m.addedNodes) q.push(n); }
+      if (q.length && !queued) { queued = true; requestAnimationFrame(() => { queued = false; const l = q; q = []; l.forEach((n) => { if (n.isConnected) walk(n); }); }); }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();

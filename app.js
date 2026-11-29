@@ -198,11 +198,9 @@ function jfRequire(feature) {
 function jfLockedCardHTML(feature, title) {
   const min = JF_PLAN_CONFIG && JF_PLAN_CONFIG.features[feature];
   if (JF_IS_PLAY_BUILD) return '<div class="card" style="padding:16px;text-align:center;margin-bottom:12px;font-size:13px;color:var(--text3);">🔒 ' + (title || 'This feature') + ' is not available in this version of the app.</div>';
-  return '<div class="card" style="padding:18px;text-align:center;margin-bottom:12px;">'
-    + '<div style="font-size:24px;margin-bottom:6px;">🔒</div>'
-    + '<div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:4px;">' + (title || JF_FEATURE_LABEL[feature] || 'Premium feature') + '</div>'
-    + '<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">' + (min && jfIsAddon(min) ? 'Part of the ' + jfPlanName(min) + ' (with Plus or Pro).' : 'Included in ' + (min ? jfPlanName(min) : 'a paid plan') + ' and above.') + '</div>'
-    + '<button data-onclick="showUpgradeSheet(\'' + feature + '\')" style="padding:10px 18px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;cursor:pointer;">See plans</button></div>';
+  // v8.2: a quiet row with the plan tag, instead of a big lock block in the middle of the screen
+  const tag = min ? (jfIsAddon(min) ? jfPlanName(min) : jfPlanName(min) + '+') : 'Paid';
+  return '<button type="button" class="jf-lockrow" data-onclick="showUpgradeSheet(\'' + feature + '\')" aria-label="' + (title || JF_FEATURE_LABEL[feature] || 'Premium feature') + ': see plans">🔒 <span>' + (title || JF_FEATURE_LABEL[feature] || 'Premium feature') + '</span><em>' + tag + '</em></button>';
 }
 async function jfStartTrial() {
   try {
@@ -3545,7 +3543,7 @@ const SYLLABUS = {
     name:"Physics",icon:"⚡",color:"#1D6AE5",
     chapters:["Physics & Measurement","Kinematics","Laws of Motion","Work, Energy & Power","Rotational Motion","Gravitation","Properties of Solids & Liquids","Thermodynamics","Kinetic Theory of Gases","Oscillation & Waves","Electrostatics","Current Electricity","Magnetic Effects of Current & Magnetism","Electromagnetic Induction & AC","Electromagnetic Waves","Optics","Dual Nature of Matter & Radiation","Atoms & Nuclei","Electronic Devices","Experimental Skills"],
     units:[
-      {unit:"CLASS 11 PHYSICS",color:"#1D4ED8",chapters:[
+      {unit:"Class 11 Physics",color:"#1D4ED8",chapters:[
         {name:"Physics & Measurement",cls:"11",mainW:"Medium",advW:"Low",type:"Formula Based",pyq:"30+",icon:"📏"},
         {name:"Kinematics",cls:"11",mainW:"High",advW:"High",type:"🧠 Concept Heavy",pyq:"55+",icon:"🏃"},
         {name:"Laws of Motion",cls:"11",mainW:"High",advW:"High",type:"🧠 Concept Heavy",pyq:"60+",icon:"⚖️"},
@@ -3557,7 +3555,7 @@ const SYLLABUS = {
         {name:"Kinetic Theory of Gases",cls:"11",mainW:"Medium",advW:"Medium",type:"Formula Based",pyq:"30+",icon:"💨"},
         {name:"Oscillation & Waves",cls:"11",mainW:"Medium–High",advW:"Medium",type:"🧠 Concept Heavy",pyq:"50+",icon:"〜"},
       ]},
-      {unit:"CLASS 12 PHYSICS",color:"#0369A1",chapters:[
+      {unit:"Class 12 Physics",color:"#0369A1",chapters:[
         {name:"Electrostatics",cls:"12",mainW:"High",advW:"High",type:"⚠️ Calculation Intensive",pyq:"75+",icon:"⚡"},
         {name:"Current Electricity",cls:"12",mainW:"🔥 Very High",advW:"Medium",type:"📈 Frequently Asked",pyq:"80+",icon:"🔌"},
         {name:"Magnetic Effects of Current & Magnetism",cls:"12",mainW:"Medium",advW:"High",type:"🧠 Concept Heavy",pyq:"55+",icon:"🧲"},
@@ -3619,7 +3617,7 @@ const SYLLABUS = {
     name:"Mathematics",icon:"∑",color:"#C2410C",
     chapters:["Sets, Relations & Functions","Complex Numbers & Quadratic Equations","Matrices & Determinants","Permutations & Combinations","Binomial Theorem","Sequence & Series","Limit, Continuity & Differentiability","Integral Calculus","Differential Equations","Coordinate Geometry","Three Dimensional Geometry","Vector Algebra","Statistics & Probability","Trigonometry"],
     units:[
-      {unit:"CLASS 11 MATHEMATICS",color:"#B45309",chapters:[
+      {unit:"Class 11 Mathematics",color:"#B45309",chapters:[
         {name:"Sets, Relations & Functions",cls:"11",mainW:"Medium",advW:"Medium",type:"🧠 Concept Heavy",pyq:"30+",icon:"🔣"},
         {name:"Complex Numbers & Quadratic Equations",cls:"11",mainW:"High",advW:"🔥 Very High",type:"⚠️ Calculation Intensive",pyq:"60+",icon:"🔢"},
         {name:"Permutations & Combinations",cls:"11",mainW:"Medium",advW:"High",type:"🧠 Concept Heavy",pyq:"45+",icon:"🔀"},
@@ -3629,7 +3627,7 @@ const SYLLABUS = {
         {name:"Trigonometry",cls:"11",mainW:"High",advW:"🔥 Very High",type:"⚠️ Calculation Intensive",pyq:"70+",icon:"📐"},
         {name:"Statistics & Probability",cls:"11",mainW:"Medium",advW:"Medium",type:"Formula Based",pyq:"40+",icon:"📊"},
       ]},
-      {unit:"CLASS 12 MATHEMATICS",color:"#C2410C",chapters:[
+      {unit:"Class 12 Mathematics",color:"#C2410C",chapters:[
         {name:"Matrices & Determinants",cls:"12",mainW:"High",advW:"High",type:"⚠️ Calculation Intensive",pyq:"65+",icon:"⬛"},
         {name:"Limit, Continuity & Differentiability",cls:"12",mainW:"🔥 Very High",advW:"🔥 Very High",type:"🧠 Concept Heavy",pyq:"90+",icon:"〽️"},
         {name:"Integral Calculus",cls:"12",mainW:"🔥 Very High",advW:"🔥 Very High",type:"⚠️ Calculation Intensive",pyq:"100+",icon:"∫"},
@@ -5153,7 +5151,7 @@ function finishOnboarding(){
 // HEADER UPDATE
 // ═══════════════════════════════════════════════════════════════
 function updateHeader(){
-  (document.getElementById('hdr-name')||{}).textContent=`Hi, ${String(profile.name||"Student").trim().split(/\s+/)[0]} 👋`;
+  (document.getElementById('hdr-name')||{}).textContent=`Hi, ${String(profile.name||"Student").trim().split(/\s+/)[0]}`;
   (document.getElementById('hdr-exam')||{}).textContent=`${(profile.exam||"JEE").replace("_"," ")} · ${profile.level==="class11"?"Class 11":profile.level==="class12"?"Class 12":"Dropper"}`;
   // v5.0 — XP badge uses separate span
   const xpVal = document.getElementById('hdr-xp-val');
@@ -5240,7 +5238,7 @@ function renderHome(){
   const acc=stats.total>0?Math.round(stats.correct/stats.total*100):0;
   (document.getElementById('stat-total')||{}).textContent=stats.total;
   (document.getElementById('stat-acc')||{}).textContent=acc+'%';
-  const _el22=document.getElementById('stat-acc');if(_el22){_el22.style.color=acc>=70?'var(--success)':acc>=40?"var(--warn)":"var(--danger)";}
+  const _el22=document.getElementById('stat-acc');if(_el22){_el22.style.color=!stats.total?'var(--text3)':acc>=70?'var(--success)':acc>=40?"var(--warn)":"var(--danger)";if(!stats.total)_el22.textContent='–';}
   (document.getElementById('stat-streak')||{}).textContent=stats.streak;
   (document.getElementById('stat-xp')||{}).textContent=streakData.xp||0;
   
@@ -5555,12 +5553,12 @@ function _renderQuizInner(){
         <div style="display:flex;gap:8px;align-items:center;">
           <input type="number" id="num-ans-inp" step="any"
             placeholder="Enter your answer"
-            style="flex:1;padding:10px 14px;font-size:17px;font-family:inherit;
+            style="flex:1;min-width:0;width:100%;padding:10px 14px;font-size:17px;font-family:inherit;
               background:var(--inputBg,var(--card2));border:1.5px solid var(--inputBdr,var(--border));
               border-radius:10px;color:var(--text);-moz-appearance:textfield;"
             data-onkeydown="if(event.key==='Enter')submitNumericalAnswer()"/>
           <button data-onclick="submitNumericalAnswer()"
-            style="padding:10px 18px;background:var(--accentGrad);color:#fff;
+            style="flex-shrink:0;padding:10px 18px;background:var(--accentGrad);color:#fff;
               border:none;border-radius:10px;font-size:14px;font-weight:700;
               font-family:inherit;cursor:pointer;">Submit</button>
         </div>
@@ -5767,12 +5765,14 @@ function nextQuestion(){
 }
 
 function renderSesStats(){
+  // v8.2: nothing until the first answer; then plain colours (no red 0%)
+  if(!sesStats.total){ const el=document.getElementById('ses-stats'); if(el) el.innerHTML=''; return; }
   (document.getElementById('ses-stats')||{}).innerHTML=`
     <span>${sesStats.total} attempted</span>
     <span style="color:var(--border);">·</span>
     <span style="color:var(--success);">${sesStats.correct} correct</span>
     <span style="color:var(--border);">·</span>
-    <span style="color:var(--danger);">${sesStats.total>0?Math.round(sesStats.correct/sesStats.total*100):0}% accuracy</span>
+    <span>${Math.round(sesStats.correct/sesStats.total*100)}% accuracy</span>
   `;
 }
 
@@ -6154,8 +6154,8 @@ function renderProgress(){
   renderRankEstimator();
   const acc=stats.total>0?Math.round(stats.correct/stats.total*100):0;
   const el=document.getElementById('prog-acc');
-  el.textContent=acc+'%';
-  el.style.color=acc>=70?'var(--success)':acc>=40?"var(--warn)":"var(--danger)";
+  el.textContent=stats.total?acc+'%':'–';
+  el.style.color=!stats.total?'var(--text3)':acc>=70?'var(--success)':acc>=40?"var(--warn)":"var(--danger)";
   
   (document.getElementById('prog-stats')||{}).innerHTML=[
     {v:stats.total,l:"Attempted",c:"var(--text)"},

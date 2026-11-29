@@ -533,38 +533,38 @@
       
 
       <!-- Quick Tools Grid -->
-      <div class="sec-head" style="margin-top:4px;">Quick Tools</div>
+      <div class="sec-head" style="margin-top:4px;">Quick tools</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
 
         <!-- 30-Min Exam Booster -->
-        <button data-onclick="openBoosterSetup()" style="
+        <button class="jf-tool" data-onclick="openBoosterSetup()" style="
           background:linear-gradient(135deg,#7C3AED,#A78BFA);
           border:none;border-radius:16px;padding:16px 14px;
           display:flex;flex-direction:column;align-items:flex-start;gap:10px;
           cursor:pointer;text-align:left;
           box-shadow:0 6px 24px rgba(124,58,237,0.32);
           position:relative;overflow:hidden;transition:all 0.22s;">
-          <div style="font-size:24px;background:rgba(255,255,255,0.18);width:42px;height:42px;
+          <div class="jf-tool-ico" style="font-size:24px;background:rgba(255,255,255,0.18);width:42px;height:42px;
             border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">⚡</div>
           <div>
-            <div style="font-size:14px;font-weight:800;color:#fff;line-height:1.2;">30-Min Booster</div>
-            <div style="font-size:11px;color:rgba(255,255,255,0.72);margin-top:3px;font-weight:500;line-height:1.4;">Concept → Quiz → Report</div>
+            <div class="jf-tool-t" style="font-size:14px;font-weight:800;color:#fff;line-height:1.2;">30-Min Booster</div>
+            <div class="jf-tool-s" style="font-size:11px;color:rgba(255,255,255,0.72);margin-top:3px;font-weight:500;line-height:1.4;">Learn, quiz, then see your gaps</div>
           </div>
         </button>
 
         <!-- AI Doubt Solver -->
-        <button data-onclick="openDoubtSolver()" aria-label="Open AI Doubt Solver" style="
+        <button class="jf-tool" data-onclick="openDoubtSolver()" aria-label="Open AI Doubt Solver" style="
           background:linear-gradient(135deg,#7C3AED,#A78BFA);
           border:none;border-radius:16px;padding:16px 14px;
           display:flex;flex-direction:column;align-items:flex-start;gap:10px;
           cursor:pointer;text-align:left;
           box-shadow:0 6px 24px rgba(0,0,0,0.15);
           position:relative;overflow:hidden;transition:all 0.22s;">
-          <div style="font-size:24px;background:rgba(255,255,255,0.18);width:42px;height:42px;
+          <div class="jf-tool-ico" style="font-size:24px;background:rgba(255,255,255,0.18);width:42px;height:42px;
             border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">🤖</div>
           <div>
-            <div style="font-size:14px;font-weight:800;color:#fff;line-height:1.2;">AI Doubt Solver</div>
-            <div style="font-size:11px;color:rgba(255,255,255,0.8);margin-top:3px;font-weight:600;line-height:1.4;">Step-by-step answers</div>
+            <div class="jf-tool-t" style="font-size:14px;font-weight:800;color:#fff;line-height:1.2;">AI Doubt Solver</div>
+            <div class="jf-tool-s" style="font-size:11px;color:rgba(255,255,255,0.8);margin-top:3px;font-weight:600;line-height:1.4;">Ask anything, get worked steps</div>
           </div>
         </button>
       </div>
@@ -646,9 +646,9 @@
       <!-- Accuracy card -->
       <div class="sec-head">Overall Performance</div>
       <div class="card" style="padding:20px;text-align:center;margin-bottom:12px;">
-        <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;">Overall Accuracy</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text3);margin-bottom:8px;">Overall accuracy</div>
         <div class="acc-big" id="prog-acc">0%</div>
-        <div style="font-size:13px;color:var(--text3);margin-top:4px;margin-bottom:16px;">Overall accuracy</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:4px;margin-bottom:16px;">Answer a few questions and your accuracy shows here.</div>
         <div style="display:flex;justify-content:space-around;" id="prog-stats"></div>
       </div>
 

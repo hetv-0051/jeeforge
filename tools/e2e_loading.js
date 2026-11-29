@@ -34,7 +34,7 @@ const DASH = { at: Date.now(), totalUsers: 1234, questionsToday: 560, byPlan: { 
   await p.fill('#su-confirm', 'goodpass123'); await p.click('#su-btn'); await p.waitForTimeout(400);
   const L = await p.evaluate(() => jfLoading.lines);
   const l1 = await line();
-  check('sign-up: loader with book art and a sign-up line', (await vis()) && !!(await p.$('#jf-loading .jsa-book')) && L.signup.includes(l1), l1);
+  check('sign-up: loader with book art and a sign-up line', (await vis()) && !!(await p.$('#jf-loading .jfl-book')) && L.signup.includes(l1), l1);
   await p.waitForTimeout(2300); const l2 = await line();
   check('long wait: the line changes, not the same line twice', L.signup.includes(l2) && l2 !== l1, [l1, l2]);
   await p.waitForTimeout(1500);
