@@ -139,7 +139,7 @@
       showToast('Could not write a solution that matches the official answer yet. Try again later.', 'info');
     } catch (e) {
       const m = e.status === 429 ? 'Daily AI limit reached. Try again tomorrow.' : e.status === 451 ? (e.message || 'AI needs your date of birth first.') :
-        e.status === 422 ? 'Solutions for this question type are coming later.' : 'Solutions are not available right now.';
+        e.status === 422 ? 'Solutions for this question type are coming later.' : e.status === 503 ? 'Step-by-step solutions are switched off on the server right now. Please try again later.' : 'Solutions are not available right now.';
       showToast(m, 'warn');
     }
     if (btn) { btn.disabled = false; btn.textContent = '✨ Show step-by-step solution'; }

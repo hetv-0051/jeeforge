@@ -5656,8 +5656,8 @@ function renderQuizResult(){
           <div style="font-size:13px;font-weight:700;color:var(--success);margin-bottom:6px;">📐 Solution</div>
           <p style="font-size:13px;color:var(--success);line-height:1.6;margin-bottom:10px;">${jfT(q,q.sol)}</p>
           <div style="background:var(--successBdr)22;border-radius:8px;padding:8px 12px;">
-            <span style="font-size:12px;font-weight:700;color:var(--success);">🔑 Key Concept: </span>
-            <span style="font-size:12px;color:var(--success);">${jfT(q,q.con)}</span>
+            ${q.con?`<span style="font-size:12px;font-weight:700;color:var(--success);">🔑 Key Concept: </span>
+            <span style="font-size:12px;color:var(--success);">${jfT(q,q.con)}</span>`:''}
         <button data-onclick="jfReportQuestion(${jfEsc(JSON.stringify(String(q.id)))})" style="display:block;margin-top:8px;background:none;border:none;color:var(--text3);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">Report an error in this question</button>
           </div>
           ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${jfEsc(jfSrcLabel(q.src))}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
@@ -5705,8 +5705,8 @@ function renderQuizResult(){
       <div style="font-size:13px;font-weight:700;color:var(--success);margin-bottom:6px;">📐 Solution</div>
       <p style="font-size:13px;color:var(--success);line-height:1.6;margin-bottom:10px;">${jfT(q,q.sol)}</p>
       <div style="background:var(--successBdr)22;border-radius:8px;padding:8px 12px;">
-        <span style="font-size:12px;font-weight:700;color:var(--success);">🔑 Key Concept: </span>
-        <span style="font-size:12px;color:var(--success);">${jfT(q,q.con)}</span>
+        ${q.con?`<span style="font-size:12px;font-weight:700;color:var(--success);">🔑 Key Concept: </span>
+        <span style="font-size:12px;color:var(--success);">${jfT(q,q.con)}</span>`:''}
         <button data-onclick="jfReportQuestion(${jfEsc(JSON.stringify(String(q.id)))})" style="display:block;margin-top:8px;background:none;border:none;color:var(--text3);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">Report an error in this question</button>
       </div>
       ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${jfEsc(jfSrcLabel(q.src))}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
