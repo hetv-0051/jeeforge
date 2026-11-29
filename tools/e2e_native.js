@@ -69,6 +69,7 @@ const PLAY = { plus_month: 99, plus_pass: 699, plus_pass_next: 1199, pro_month: 
   check('app: says hello to Android at start', (await cmds('hello')).length === 1);
 
   // ── Google sign-in with the phone's account ──
+  await p.evaluate(() => { JF_CONFIG.googleWebClientId = ''; });   // v8.1: the real ID is set; test the empty case (old app: no browserSignIn)
   await p.click('#auth-google-main'); await p.waitForTimeout(400);
   check('google: without the Web client ID the app says use email (no broken web sign-in)', /not ready in the app yet/i.test(await p.evaluate(() => document.body.innerText)) && (await cmds('signInGoogle')).length === 0);
   await p.evaluate(() => { JF_CONFIG.googleWebClientId = '123456-abcdef.apps.googleusercontent.com'; });

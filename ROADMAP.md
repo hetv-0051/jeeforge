@@ -23,11 +23,15 @@ Every key and account, with where to get it: **`SETUP_KEYS.md`**.
 3. **Netlify → Site settings → Environment variables (Functions):** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
    `RAZORPAY_WEBHOOK_SECRET`, `GROQ_API_KEY`, `FIREBASE_SERVICE_ACCOUNT_JSON`, and new: `PLAY_RTDN_TOKEN` (any long random
    text you make up). Without these there are no payments, AI, server limits or purchase checks.
-4. **Google sign-in in the app:**
+4. **Google sign-in in the app** (v8.1: Web client ID is set in `app.js`; if the phone picker fails the app now signs in
+   through Chrome instead):
    1. Firebase console → Project settings → Your apps → **Add app → Android**, package `com.jeeforge.app`.
-   2. Add these SHA-1 fingerprints: your upload key, Play's app-signing key (Play Console → App integrity → App signing), and for the test APK `F6:7A:42:CD:58:7B:EC:3C:9C:D7:0F:0B:2A:59:B3:6D:D6:95:2D:82`.
-   3. Firebase → Authentication → Sign-in method → Google → Web SDK configuration → copy the **Web client ID** and send it
-      to me (or put it in `app.js` → `JF_CONFIG.googleWebClientId`). Until then the app offers email sign-in only.
+   2. Add these SHA-1 fingerprints: your upload key, Play's app-signing key (Play Console → App integrity → App signing),
+      the v8.0 test APK `F6:7A:42:CD:58:7B:EC:3C:9C:D7:0F:0B:2A:59:B3:6D:D6:95:2D:82`, and the **v8.1 test APK**
+      `C3:F4:C9:C4:2B:BD:09:69:54:19:0E:5E:B7:87:85:36:16:EC:21:9D` (each session's debug key differs).
+   3. For the Chrome fallback: Firebase → Authentication → Settings → **Authorized domains** has `jeeforge.netlify.app`,
+      and Google Cloud → APIs & Services → Credentials → the Web client (886813888833-3mq3…) → **Authorized redirect URIs**
+      has `https://jeeforge.netlify.app/__/auth/handler` (same as the v7.7 app needed).
 5. **Google Play products** (Play Console → Monetize with Play → Products → One-time products). Create these 9 IDs. The
    prices are your call; the table shows the website prices.
    | Product ID | What it unlocks | Website price |

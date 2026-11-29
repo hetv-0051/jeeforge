@@ -63,11 +63,13 @@ final class Bridge implements WebViewCompat.WebMessageListener {
                 o.put("versionName", BuildConfig.VERSION_NAME);
                 o.put("sdk", android.os.Build.VERSION.SDK_INT);
                 o.put("billing", true);
+                o.put("browserSignIn", true);   // v8.1 Google sign-in fallback in a Chrome Custom Tab
                 o.put("reminder", Reminders.state(act));
                 r.ok(o);
                 return;
             }
             case "signInGoogle": GoogleAuth.signIn(act, a.optString("clientId", ""), r); return;
+            case "signInBrowser": GoogleAuth.signInBrowser(act, a.optString("nonce", ""), r); return;
             case "signOutGoogle": GoogleAuth.signOut(act); r.ok(true); return;
             case "products": {
                 JSONArray ids = a.optJSONArray("ids");

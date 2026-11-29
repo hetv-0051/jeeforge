@@ -4,7 +4,7 @@
    gate). The page talks to Android through JFNativeBridge, a WebMessageListener Android gives only to
    https://jeeforge.netlify.app pages (MainActivity.java).
      • Google sign-in: the phone's account picker → Google ID token → Firebase signInWithCredential
-       (Google does not allow its web sign-in page inside apps).
+       (Google does not allow its web sign-in page inside apps). v8.1 fallback: Google sign-in in a Chrome Custom Tab.
      • Plans: prices come from Google Play; buying uses Google Play Billing; the server checks every purchase with
        Google (/play/verify) before the plan unlocks. Unfinished purchases are retried at start ("restore").
      • Daily reminder (jf-remind.js): scheduled on the phone, works offline.
@@ -48,10 +48,70 @@
   }).catch(() => {});
 
   /* ── Google sign-in with the phone's account ── */
+  // v8.1: the real Credential Manager error type is shown (short) and logged (scrubbed), and when the phone's picker
+  // cannot sign in (code config/error: e.g. SHA-1 not in Firebase, old Play services) the app falls back to Google
+  // sign-in in real Chrome (Custom Tab → /app-signin.html → one-time code → Firebase custom token). See backend/lib/appauth.js.
+  const API = () => { try { return JF_CONFIG.backendUrl.replace(/\/$/, ''); } catch (e) { return '/v1'; } };
+  function logErr(msg) {
+    try {
+      const clean = typeof jfScrubLog === 'function' ? jfScrubLog(msg) : String(msg);
+      fetch(API() + '/log', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ msg: clean.slice(0, 300), src: 'jf-native.js', line: 0, v: (JF_CONFIG && JF_CONFIG.appVersion) || '', ua: navigator.userAgent.slice(0, 60) }) }).catch(() => {});
+    } catch (e) {}
+  }
+  // "android.credentials.GetCredentialException.TYPE_NO_CREDENTIAL" → "TYPE_NO_CREDENTIAL"
+  const shortType = (t) => String(t || '').split(/[.\s]/).filter(Boolean).pop() || '';
+  const NONCE_KEY = 'jf_app_signin';
+  function newNonce() {
+    const b = new Uint8Array(32); crypto.getRandomValues(b);
+    return btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  async function browserSignIn() {
+    if (!(JFNative.info && JFNative.info.browserSignIn)) return false;   // an older app without Custom Tabs
+    const nonce = newNonce();
+    try { localStorage.setItem(NONCE_KEY, JSON.stringify({ n: nonce, at: Date.now() })); } catch (e) { return false; }
+    await call('signInBrowser', { nonce }, 10000);
+    toast('Finishing sign-in in Chrome…');
+    return true;
+  }
+  // Back from Chrome with a one-time code (event while open, or #jfauth= when Android restarted the app).
+  async function finishBrowserSignIn(code) {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(NONCE_KEY) || 'null'); localStorage.removeItem(NONCE_KEY); } catch (e) {}
+    if (!saved || !saved.n || Date.now() - saved.at > 10 * 60000) { showAuthError('That sign-in was started too long ago. Tap "Continue with Google" again.'); return; }
+    if (!/^[A-Za-z0-9_-]{43}$/.test(String(code || ''))) return;
+    try {
+      const r = await fetch(API() + '/auth/app-exchange', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, nonce: saved.n }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.token) throw Object.assign(new Error(j.error || 'exchange failed'), { code: 'server/' + r.status, msg: j.error });
+      await firebase.auth().signInWithCustomToken(j.token);
+      showAuthSuccess('Signed in with Google!');
+    } catch (e) {
+      logErr('app-exchange failed: ' + (e.code || '') + ' ' + (e.message || ''));
+      showAuthError(e.msg || 'Google sign-in did not finish. Try again, or use email.');
+    }
+  }
+  on('authCode', (d) => whenFirebase(() => finishBrowserSignIn(d.c)));
+  (function fromHash() {
+    const m = /[#&]jfauth=([A-Za-z0-9_-]{43})/.exec(location.hash);
+    if (!m) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    whenFirebase(() => finishBrowserSignIn(m[1]));
+  })();
+  function whenFirebase(f, n) {
+    n = n || 0;
+    try { if (typeof _jfFbReady !== 'undefined' && _jfFbReady && window.firebase && firebase.auth) return f(); } catch (e) {}
+    if (n < 120) setTimeout(() => whenFirebase(f, n + 1), 250);
+  }
+  window._jfGoogleBrowser = browserSignIn;
+
   window._jfGoogle = async function () {
     if (typeof _jfRequireFb === 'function' && !_jfRequireFb()) return;
     const cid = (typeof JF_CONFIG !== 'undefined' && JF_CONFIG.googleWebClientId) || '';
-    if (!cid) { showAuthError('Google sign-in is not ready in the app yet. Use "More ways to sign in" → email for now.'); return; }
+    if (!cid) {
+      if (await browserSignIn().catch(() => false)) return;
+      showAuthError('Google sign-in is not ready in the app yet. Use "More ways to sign in" → email for now.'); return;
+    }
     try {
       const r = await call('signInGoogle', { clientId: cid }, 120000);
       await firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.idToken));
@@ -59,8 +119,11 @@
     } catch (e) {
       if (e.code === 'cancelled') return;
       if (e.code === 'no_account') return showAuthError('No Google account on this phone. Add one in phone Settings, or use email.');
-      if (/^auth\//.test(e.code || '') && typeof _jfAuthMsg === 'function') return showAuthError(_jfAuthMsg(e));
-      showAuthError('Google sign-in did not work. Check your internet and try again, or use email.');
+      if (/^auth\//.test(e.code || '') && typeof _jfAuthMsg === 'function') { logErr('google credential → firebase: ' + e.code); return showAuthError(_jfAuthMsg(e)); }
+      const t = shortType(e.message);
+      logErr('google picker failed: ' + (e.code || 'error') + ' ' + t.replace(/_/g, '.'));   // dots: the log scrubber hides long ids
+      if ((e.code === 'config' || e.code === 'error' || e.code === 'timeout') && await browserSignIn().catch(() => false)) return;
+      showAuthError('Google sign-in did not work' + (t ? ' (' + t + ')' : '') + '. Check your internet and try again, or use email.');
     }
   };
   // Signed out → forget the chosen Google account, so the next sign-in shows the account picker again.

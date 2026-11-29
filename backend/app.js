@@ -15,6 +15,7 @@ const { createPyqSol } = require('./lib/pyqsol');
 const { createAdmin } = require('./lib/admin');
 const { createReminders } = require('./lib/remind');
 const { createPlay } = require('./lib/play');
+const { createAppAuth } = require('./lib/appauth');
 
 function safeEqual(a, b) {
   const A = Buffer.from(String(a)), B = Buffer.from(String(b));
@@ -53,6 +54,7 @@ function createApp(deps) {
   let playSa = serviceAccount;
   try { if (PLAY_SERVICE_ACCOUNT_JSON) playSa = JSON.parse(PLAY_SERVICE_ACCOUNT_JSON); } catch (e) { log.error('PLAY_SERVICE_ACCOUNT_JSON is not valid JSON'); }
   const play = createPlay({ db, config, now, fetchImpl, serviceAccount: playSa, log });
+  const appAuth = createAppAuth({ db, auth, now });   // v8.1 app Google sign-in fallback (Chrome Custom Tab)
   const pyqSol = createPyqSol({ db, now, fetchImpl, siteUrl: PUBLIC_SITE_URL, apiKey: GROQ_API_KEY, model: AI_VISION_MODEL || undefined });
   const DETAILS_NEEDED = { status: 428, error: 'Fill in student details before buying', code: 'details_required' };
   const send = (res, r) => (r && r.status ? res.status(r.status).json({ error: r.error }) : res.json(r));
@@ -103,6 +105,18 @@ function createApp(deps) {
     log.error('[client]', clip(b.v, 10), clip(b.msg, 300), clip(b.src, 120) + ':' + (parseInt(b.line, 10) || 0), clip(b.ua, 60));
     res.status(204).end();
   });
+
+  // v8.1 Android app: Google sign-in through Chrome (when the phone's account picker fails). See lib/appauth.js.
+  const appAuthLimit = rateLimit({ windowMs: 10 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false });
+  app.post('/auth/app-code', appAuthLimit, requireUser, wrap(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    send(res, await appAuth.issueCode(req.user.uid, (req.body || {}).nonce));
+  }));
+  app.post('/auth/app-exchange', appAuthLimit, wrap(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const b = req.body || {};
+    send(res, await appAuth.exchange(b.code, b.nonce));
+  }));
 
   app.get('/plans', (req, res) => {
     res.set('Cache-Control', 'public, max-age=300');

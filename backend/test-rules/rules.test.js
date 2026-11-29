@@ -96,6 +96,8 @@ test('plan / details / usage stay server-only', async () => {
   denied(await req('PUT', 'reminders/0700/u1', true, 'u1'));
   denied(await req('PUT', 'playPurchases/abc', { uid: 'u1', status: 'granted' }, 'u1'));   // v8.0 Google Play purchases: server-only
   denied(await req('GET', 'playPurchases', undefined, 'u1'));
+  denied(await req('PUT', 'appAuthCodes/abc', { uid: 'u1', nonce: 'n', exp: 9e12 }, 'u1'));   // v8.1 app sign-in codes: server-only
+  denied(await req('GET', 'appAuthCodes', undefined, 'u1'));
   denied(await req('PUT', 'users/u1/details', { x: 1 }, 'u1'));
   denied(await req('PUT', 'usage/u1', { q: 0 }, 'u1'));
   denied(await req('PUT', 'payments/p1', { ok: true }, 'u1'));

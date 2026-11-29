@@ -15,6 +15,8 @@ import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.ClearCredentialException;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException;
+import androidx.credentials.exceptions.GetCredentialUnsupportedException;
 import androidx.credentials.exceptions.NoCredentialException;
 
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
@@ -43,15 +45,34 @@ final class GoogleAuth {
                             try {
                                 GoogleIdTokenCredential g = GoogleIdTokenCredential.createFrom(c.getData());
                                 r.ok(new JSONObject().put("idToken", g.getIdToken()));
-                            } catch (Exception e) { r.fail("error", "Bad Google answer"); }
-                        } else r.fail("error", "Unexpected sign-in answer");
+                            } catch (Exception e) { r.fail("error", "BAD_GOOGLE_ANSWER"); }
+                        } else r.fail("error", "UNEXPECTED_CREDENTIAL_TYPE");
                     }
+                    // v8.1: the message is Credential Manager's error TYPE (no account data), shown short and logged by
+                    // the page; "config" / "error" make the page fall back to Google sign-in in Chrome (Custom Tab).
                     @Override public void onError(GetCredentialException e) {
-                        if (e instanceof GetCredentialCancellationException) r.fail("cancelled", null);
-                        else if (e instanceof NoCredentialException) r.fail("no_account", null);
-                        else r.fail("error", e.getMessage());
+                        if (e instanceof GetCredentialCancellationException) r.fail("cancelled", e.getType());
+                        else if (e instanceof NoCredentialException) r.fail("no_account", e.getType());
+                        else if (e instanceof GetCredentialProviderConfigurationException || e instanceof GetCredentialUnsupportedException) r.fail("config", e.getType());
+                        else r.fail("error", e.getType());
                     }
                 });
+    }
+
+    /** v8.1 fallback: Firebase's Google sign-in in a Chrome Custom Tab (Google allows it in real Chrome, not in WebViews).
+     *  The page made the nonce and keeps it; Chrome comes back with intent://auth?c=<one-time code> (MainActivity). */
+    static void signInBrowser(Activity a, String nonce, Bridge.Reply r) {
+        if (!nonce.matches("[A-Za-z0-9_-]{22,128}")) { r.fail("bad_request", null); return; }
+        android.net.Uri u = android.net.Uri.parse(MainActivity.ORIGIN + "/app-signin.html#n=" + nonce);
+        try {
+            androidx.browser.customtabs.CustomTabsIntent t = new androidx.browser.customtabs.CustomTabsIntent.Builder()
+                    .setShowTitle(true).setUrlBarHidingEnabled(false).build();
+            t.launchUrl(a, u);
+            r.ok(true);
+        } catch (android.content.ActivityNotFoundException e) {
+            // No browser at all: nothing can show Google's sign-in.
+            r.fail("no_browser", "NO_BROWSER");
+        }
     }
 
     static void signOut(Context c) {

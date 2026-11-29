@@ -14,6 +14,7 @@
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
+        android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
@@ -31,12 +32,22 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Links to the site open the app (verified with /.well-known/assetlinks.json and the Play signing key). -->
+            <!-- Links to the site's home page open the app (verified with /.well-known/assetlinks.json and the Play signing
+                 key). v8.1: only "/" and "/index.html", so Google sign-in pages (/__/auth/*, /app-signin.html), parent
+                 pages and policies stay in the browser. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="jeeforge.netlify.app" />
+                <data android:scheme="https" android:host="jeeforge.netlify.app" android:path="/" />
+                <data android:scheme="https" android:host="jeeforge.netlify.app" android:path="/index.html" />
+            </intent-filter>
+            <!-- v8.1 Google sign-in fallback: Chrome comes back with intent://auth?c=…#Intent;scheme=jeeforge;package=com.jeeforge.app -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="jeeforge" android:host="auth" />
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>

@@ -130,6 +130,10 @@
       ".read": false,
       ".write": false
     },
+    "appAuthCodes": {
+      ".read": false,
+      ".write": false
+    },
     "pyqSolutions": {
       ".read": "auth != null",
       ".write": false

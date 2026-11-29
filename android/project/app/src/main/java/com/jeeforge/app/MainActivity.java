@@ -114,6 +114,8 @@ public class MainActivity extends Activity {
     private String startUrl(Intent i) {
         String go = i == null ? null : i.getStringExtra("go");
         Uri d = i == null ? null : i.getData();
+        String code = authCode(d);
+        if (code != null) return ORIGIN + "/?src=app#jfauth=" + code;   // app was restarted while Chrome signed in
         if (go == null && d != null && "https".equals(d.getScheme()) && WebAssets.HOST.equals(d.getHost())) {
             Uri.Builder b = d.buildUpon().clearQuery();
             for (String k : d.getQueryParameterNames()) if (!"src".equals(k)) for (String v : d.getQueryParameters(k)) b.appendQueryParameter(k, v);
@@ -128,9 +130,19 @@ public class MainActivity extends Activity {
         setIntent(i);
         String go = i.getStringExtra("go");
         Uri d = i.getData();
-        if (go == null && d != null) go = d.getQueryParameter("go");
+        String code = authCode(d);
+        if (code != null) { bridge.emit("authCode", "{\"c\":\"" + code + "\"}"); return; }
+        if (go == null && d != null && "https".equals(d.getScheme())) go = d.getQueryParameter("go");
         if (go != null && go.matches("[a-z0-9]{1,20}")) { bridge.emit("go", "{\"to\":\"" + go + "\"}"); return; }
-        if (d != null && WebAssets.HOST.equals(d.getHost())) web.loadUrl(startUrl(i));
+        if (d != null && "https".equals(d.getScheme()) && WebAssets.HOST.equals(d.getHost())) web.loadUrl(startUrl(i));
+    }
+
+    /** v8.1: jeeforge://auth?c=<one-time code> from /app-signin.html in Chrome (Google sign-in fallback). The code is
+     *  useless without the nonce the page kept, so another app sending this intent cannot sign anyone in. */
+    static String authCode(Uri d) {
+        if (d == null || !"jeeforge".equals(d.getScheme()) || !"auth".equals(d.getHost())) return null;
+        String c = d.getQueryParameter("c");
+        return c != null && c.matches("[A-Za-z0-9_-]{43}") ? c : null;
     }
 
     @Override
