@@ -78,7 +78,7 @@
   window.jfOpenConcepts = async function (subj) {
     if (typeof jfRequire === 'function' && !jfRequire('concept_notes')) return;
     let data; try { data = await loadConcepts(); } catch (e) {
-      showToast(e.message === 'locked' ? 'Concept notes are included in Pro. Check your plan status in Profile.' : 'Could not load concept notes. Check your internet.', 'warn'); return; }
+      showToast(e.message === 'locked' ? 'Concept notes are included in Pro. Check your plan status in Profile.' : e.message === 'HTTP 503' ? 'Concept notes are being switched on. Please try again a little later.' : 'Could not load concept notes. Check your internet.', 'warn'); return; }
     const chapters = (data[subj] || []);
     const html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div style="font-size:18px;font-weight:900;color:var(--text);">🧠 ' + esc(SUBJ[subj] || subj) + ' · concept notes</div>' +
       '<button class="jfx-chip" data-onclick="jfCloseSheet(\'jf-concepts\')">Close</button></div>' +

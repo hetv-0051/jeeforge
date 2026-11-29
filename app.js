@@ -71,6 +71,9 @@ const JF_CONFIG = {
   // v8.0 Android app: Google sign-in uses the phone's account picker and needs the Web client ID (Firebase console →
   // Authentication → Sign-in method → Google → Web SDK configuration → "Web client ID"; it ends in .apps.googleusercontent.com).
   // Public value. Until it is set, the app offers email sign-in only.
+  // v8.1 testing: Google sign-in is off for now → the sign-in screen opens straight on email/username + password.
+  // Set to true when Google sign-in works again. (The local test host keeps it on so its Google tests still run.)
+  googleSignIn:     location.hostname === 'jeeforge.test',
   googleWebClientId:  '886813888833-3mq3ir7q3lc8rsg28geb6rhkulshu2qr.apps.googleusercontent.com',
   firebaseAppId:      '',
   firebaseSenderId:   '',
@@ -1925,6 +1928,9 @@ function authSwitchTab(tab) { jfAuthPage(tab === 'signup' ? 'signup' : 'signin')
 const _JF_AUTH_TITLES = { signin: 'Sign in', signup: 'Create your free account', forgot: 'Reset your password' };
 function jfAuthPage(name) {
   const $ = (id) => document.getElementById(id);
+  const gOff = !(typeof JF_CONFIG !== 'undefined' && JF_CONFIG.googleSignIn);
+  const scr = $('auth-screen'); if (scr) scr.classList.toggle('jf-google-off', gOff);
+  if (gOff && (name === 'welcome' || name === 'google')) name = 'signin';
   const inMore = name === 'signin' || name === 'signup' || name === 'forgot';
   const show = (el, on) => { if (el) el.style.display = on ? 'block' : 'none'; };
   show($('auth-p-welcome'), name === 'welcome');
@@ -5660,7 +5666,7 @@ function renderQuizResult(){
             <span style="font-size:12px;color:var(--success);">${jfT(q,q.con)}</span>`:''}
         <button data-onclick="jfReportQuestion(${jfEsc(JSON.stringify(String(q.id)))})" style="display:block;margin-top:8px;background:none;border:none;color:var(--text3);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">Report an error in this question</button>
           </div>
-          ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${jfEsc(jfSrcLabel(q.src))}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
+          ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${q.pyq&&typeof JF_EXAM_BODY!=='undefined'&&JF_EXAM_BODY[q.pyq.exam]?`<b style="color:var(--accent);">Real ${JF_EXAM_BODY[q.pyq.exam]} exam question</b> · `:''}${jfEsc(jfSrcLabel(q.src))}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
         </div>
         <button data-onclick="nextQuestion()" class="btn-primary" style="margin-top:14px;">Next Question →</button>
       `;
@@ -5709,7 +5715,7 @@ function renderQuizResult(){
         <span style="font-size:12px;color:var(--success);">${jfT(q,q.con)}</span>`:''}
         <button data-onclick="jfReportQuestion(${jfEsc(JSON.stringify(String(q.id)))})" style="display:block;margin-top:8px;background:none;border:none;color:var(--text3);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">Report an error in this question</button>
       </div>
-      ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${jfEsc(jfSrcLabel(q.src))}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
+      ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${q.pyq&&typeof JF_EXAM_BODY!=='undefined'&&JF_EXAM_BODY[q.pyq.exam]?`<b style="color:var(--accent);">Real ${JF_EXAM_BODY[q.pyq.exam]} exam question</b> · `:''}${jfEsc(jfSrcLabel(q.src))}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
     </div>
     <button data-onclick="nextQuestion()" class="btn-primary" style="margin-top:14px;">Next Question →</button>
     ${isPlanAtLeast('pro')

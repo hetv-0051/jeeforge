@@ -701,10 +701,26 @@ function jfMixCardHTML() {
     list.forEach(fixNode);
   }
   window.jfFixMath = walk;
+  // v8.1 loaders: every spinner element shows the setup art (book pages turning, atom, twinkling stars).
+  const LOADER = '<div class="jfx-setup-art jf-ld" aria-hidden="true"><div class="jsa-atom"><b></b><em></em><em></em><em></em></div>' +
+    '<div class="jsa-book"><i></i><i></i><i></i></div><span class="jsa-spark s1">✦</span><span class="jsa-spark s2">✦</span><span class="jsa-spark s3">✧</span></div>';
+  const LSEL = '.pay-spinner,.auth-g-spin,.jfx-spin,.jfx-obload-ring span';
+  function loaders(root) {
+    if (!root || root.nodeType !== 1) return;
+    const list = root.matches && root.matches(LSEL) ? [root] : [];
+    root.querySelectorAll && root.querySelectorAll(LSEL).forEach((e) => list.push(e));
+    list.forEach((e) => { if (!e.querySelector('.jf-ld')) e.innerHTML = LOADER; });
+  }
+  window.jfLoaderHTML = () => '<span class="jfx-spin">' + LOADER + '</span>';
   function start() {
-    walk(document.body);
-    new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'characterData') fixNode(m.target); else m.addedNodes.forEach(walk); }))
-      .observe(document.body, { childList: true, subtree: true, characterData: true });
+    walk(document.body); loaders(document.body);
+    // Batched: changes are collected and fixed once per frame, so typing / timers / big screens stay smooth.
+    let q = [], queued = false;
+    const flush = () => { queued = false; const list = q; q = []; list.forEach((n) => { if (n.isConnected) { walk(n); loaders(n); } }); };
+    new MutationObserver((ms) => {
+      for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 || n.nodeType === 3) q.push(n);
+      if (q.length && !queued) { queued = true; requestAnimationFrame(flush); }
+    }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
