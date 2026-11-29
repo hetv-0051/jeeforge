@@ -3457,7 +3457,7 @@ const SYLLABUS = {
   },
   chemistry:{
     name:"Chemistry",icon:"🧪",color:"#059669",
-    chapters:["Some Basic Concepts in Chemistry","Atomic Structure","Chemical Bonding & Molecular Structure","Chemical Thermodynamics","Solutions","Equilibrium","Redox Reactions & Electrochemistry","Chemical Kinetics","Solid State","Surface Chemistry","Environmental Chemistry","Classification of Elements & Periodicity","P-Block Elements","D & F Block Elements","Co-ordination Compounds","Some Basic Principles of Organic Chemistry","Hydrocarbons","Organic Compounds (Halogens)","Organic Compounds (Oxygen)","Organic Compounds (Nitrogen)","Biomolecules","Practical Chemistry"],
+    chapters:["Some Basic Concepts in Chemistry","Atomic Structure","Chemical Bonding & Molecular Structure","Chemical Thermodynamics","Solutions","Equilibrium","Redox Reactions & Electrochemistry","Chemical Kinetics","Solid State","Surface Chemistry","Environmental Chemistry","Classification of Elements & Periodicity","P-Block Elements","D & F Block Elements","Co-ordination Compounds","Some Basic Principles of Organic Chemistry","Hydrocarbons","Purification and Characterisation of Organic Compounds","Organic Compounds (Halogens)","Organic Compounds (Oxygen)","Organic Compounds (Nitrogen)","Biomolecules","Practical Chemistry"],
     units:[
       {unit:"🧮 PHYSICAL CHEMISTRY",color:"#0891B2",chapters:[
         {name:"Some Basic Concepts in Chemistry",cls:"11",mainW:"Medium",advW:"Low",type:"Formula Based",pyq:"25+",icon:"🧮"},
@@ -3472,6 +3472,7 @@ const SYLLABUS = {
       {unit:"🧬 ORGANIC CHEMISTRY",color:"#059669",chapters:[
         {name:"Some Basic Principles of Organic Chemistry",cls:"11",mainW:"🔥 Very High",advW:"🔥 Very High",type:"🧠 Concept Heavy — GOC",pyq:"70+",icon:"🔗"},
         {name:"Hydrocarbons",cls:"11",mainW:"High",advW:"High",type:"🧠 Concept Heavy",pyq:"50+",icon:"⛽"},
+        {name:"Purification and Characterisation of Organic Compounds",cls:"11",mainW:"Medium",advW:"Medium",type:"Memory Based",pyq:"20+",icon:"🧪"},
         {name:"Organic Compounds (Halogens)",cls:"12",mainW:"High",advW:"High",type:"🧠 Mechanism Depth",pyq:"45+",icon:"🌡️"},
         {name:"Organic Compounds (Oxygen)",cls:"12",mainW:"High",advW:"High",type:"🧠 Mechanism Depth",pyq:"55+",icon:"🫧"},
         {name:"Organic Compounds (Nitrogen)",cls:"12",mainW:"Medium",advW:"Medium",type:"Memory Based",pyq:"35+",icon:"🟦"},
@@ -3486,6 +3487,15 @@ const SYLLABUS = {
         {name:"Surface Chemistry",cls:"12",mainW:"Low–Medium",advW:"Low",type:"Memory Based",pyq:"20+",icon:"🪞"},
         {name:"Environmental Chemistry",cls:"11",mainW:"Low",advW:"Low",type:"Memory Based",pyq:"10+",icon:"🌱"},
         {name:"Practical Chemistry",cls:"12",mainW:"Medium",advW:"Low",type:"Memory Based",pyq:"15+",icon:"🧫"},
+      ]},
+      // v8.1: in the JEE Advanced syllabus only (removed from JEE Main 2027 and NEET UG)
+      {unit:"🎯 JEE ADVANCED ONLY",color:"#B45309",badge:"Not in JEE Main / NEET",chapters:[
+        {name:"States of Matter: Gases and Liquids",cls:"11",advW:"Medium",type:"Formula Based",icon:"💨"},
+        {name:"Hydrogen",cls:"11",advW:"Low",type:"Memory Based",icon:"💧"},
+        {name:"s-Block Elements",cls:"11",advW:"Medium",type:"Memory Based",icon:"🧂"},
+        {name:"Isolation of Metals (Metallurgy)",cls:"12",advW:"Low",type:"Memory Based",icon:"⛏️"},
+        {name:"Polymers",cls:"12",advW:"Low",type:"Memory Based",icon:"🧵"},
+        {name:"Chemistry in Everyday Life",cls:"12",advW:"Low",type:"Memory Based",icon:"💊"},
       ]}
     ]
   },
@@ -5267,7 +5277,8 @@ function launchChapterMode(){
   const [subj,ch]=val.split('|||');
   document.querySelector('[data-onclick="this.closest(\'div\').parentNode.remove()"]')?.closest('div')?.parentNode?.remove();
   document.querySelectorAll('div').forEach(d=>{if(d.style.zIndex==='2000')d.remove();});
-  let pool=Q.filter(q=>q.s===subj&&q.ch===ch).map(shuffleQuestion);
+  const _sid=jfSylIdFor(subj,ch);
+  let pool=Q.filter(q=>q.s===subj&&(q.ch===ch||(_sid&&q.c===_sid))).map(shuffleQuestion);
   if(!pool.length){alert("No questions for this chapter yet!");return;}
   pool=fisherShuffle(pool);
   quizPool=pool;qIdx=0;currentDiff=null;
@@ -5710,10 +5721,21 @@ function updateStatsFor(correct,q){
 // ═══════════════════════════════════════════════════════════════
 // SYLLABUS TAB
 // ═══════════════════════════════════════════════════════════════
+/* v8.1: the Syllabus tab's chapter names → official chapter id in jf-syllabus.js (questions carry it as q.c). */
+const JF_SYL_NAME_ALIAS={'physics & measurement':'p-units','oscillation & waves':'p-shm-waves','electromagnetic induction & ac':'p-emi-ac',
+  'organic compounds (halogens)':'c-halo','organic compounds (oxygen)':'c-oxygen','organic compounds (nitrogen)':'c-nitrogen','practical chemistry':'c-practical',
+  'excretory products & elimination':'b-excretion','biodiversity & conservation':'b-biodiversity','reproduction in organisms':'b-repro-organisms','digestion & absorption':'b-digestion'};
+function jfSylIdFor(subj,name){
+  if(!window.JF_SYL)return null;
+  const n=String(name||'').toLowerCase();if(JF_SYL_NAME_ALIAS[n])return JF_SYL_NAME_ALIAS[n];
+  const norm=(x)=>String(x).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+  return (JF_SYL.order[subj]||[]).find((id)=>norm(JF_SYL.chapters[id].n)===norm(name))||null;
+}
+function jfExamLetter(){return profile.exam==='NEET'?'N':profile.exam==='JEE_ADV'?'A':'M';}
 function renderSyllabus(){
   const isNEET=profile.exam==="NEET";
   const subjs=subjectsForExam(isNEET?"NEET":"JEE");
-  (document.getElementById('syl-head')||{}).textContent=`Syllabus — ${(profile.exam||"JEE").replace("_"," ")} 2026`;
+  (document.getElementById('syl-head')||{}).textContent=`Syllabus — ${profile.exam==='NEET'?'NEET UG':profile.exam==='JEE_ADV'?'JEE Advanced':'JEE Main'} 2027`;
   
   const wBadgeColor=(w)=>{
     if(!w)return{bg:'var(--card2)',col:'var(--text3)'};
@@ -5771,7 +5793,11 @@ function renderSyllabus(){
             ${unit.chapters.map((ch,ci)=>{
               const chName=ch.name||ch;
               const isPriority=(weakChapSel[subj]||[]).includes(chName);
-              const qCount=Q.filter(q=>q.s===subj&&q.ch===chName).length;
+              const sylId=jfSylIdFor(subj,chName),syl=sylId&&JF_SYL.chapters[sylId];
+              const qCount=Q.filter(q=>q.s===subj&&(q.ch===chName||(sylId&&q.c===sylId))).length;
+              const offExam=syl&&!syl.x.includes(jfExamLetter());
+              const tps=syl?Object.keys(syl.t).filter(t=>{const x=syl.t[t];return (typeof x==='string'?x:syl.x).includes(jfExamLetter());}):[];
+              const tN=(t)=>Q.filter(q=>q.c===sylId&&q.t===t).length;
               const wb=wBadgeColor(ch.mainW);
               const tb=typeColor(ch.type);
               return `<div style="background:var(--cardBg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:5px;margin-left:8px;">
@@ -5780,6 +5806,7 @@ function renderSyllabus(){
                   <span style="font-size:13px;font-weight:700;color:var(--text);flex:1;">${chName}</span>
                   ${ch.cls?`<span style="font-size:10px;font-weight:700;background:var(--accentLight);color:var(--accent);border-radius:4px;padding:1px 6px;">Cl.${ch.cls}</span>`:''}
                   ${isPriority?`<span style="font-size:10px;font-weight:700;background:var(--warnBg);padding:1px 7px;border-radius:10px;border:1px solid var(--warnBdr);color:var(--warn);">⚑</span>`:''}
+                  ${offExam?`<span style="font-size:10px;font-weight:700;background:var(--card2);padding:1px 7px;border-radius:10px;border:1px solid var(--border);color:var(--text3);">${syl.x?'Not in your exam':'Not in current syllabus'}</span>`:''}
                 </div>
                 ${ch.mainW||ch.type||ch.pyq?`
                 <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px;">
@@ -5788,6 +5815,7 @@ function renderSyllabus(){
                   ${ch.pyq?`<span style="font-size:10px;color:var(--text3);padding:2px 7px;border-radius:8px;background:var(--card2);">📊 ${ch.pyq} PYQs</span>`:''}
                   ${qCount>0?`<span style="font-size:10px;color:var(--accent);font-weight:700;">${qCount}Q available</span>`:''}
                 </div>`:''}
+                ${tps.length&&!offExam?`<details class="jfx-topics" style="margin-bottom:6px;"><summary>${tps.length} official topic${tps.length===1?'':'s'}</summary>${tps.map(t=>{const n=tN(t);return `<button class="jfx-topic-row" data-onclick="jfTopicPracticeT('${subj}','${encodeURIComponent('c:'+sylId).replace(/'/g,'%27')}','${encodeURIComponent(t).replace(/'/g,'%27')}')"><span>${jfEsc(t)}</span><b>${n?n+' Q':'coming soon'}</b></button>`;}).join('')}</details>`:''}
                 <button data-onclick="practiceChapter(this.dataset.subj,this.dataset.ch)" data-subj="${subj}" data-ch="${chName}" style="background:${S.color}11;border:1px solid ${S.color}44;border-radius:7px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;color:${S.color};width:100%;">▶ Practice This Chapter</button>
               </div>`;
             }).join('')}
@@ -5814,7 +5842,8 @@ function practiceChapter(subj,ch){
   // Build pool specifically for this subject/chapter
   const _el29=document.getElementById('diff-modal');if(_el29){_el29.style.display='none';}
   const pool=buildPool(null, subj);
-  const chPool=pool.filter(q=>q.ch===ch);
+  const _sid=jfSylIdFor(subj,ch);
+  const chPool=pool.filter(q=>q.ch===ch||(_sid&&q.c===_sid));
   const usePool=chPool.length>=2?chPool:pool;
   if(!usePool.length){alert("No questions for this chapter yet. Try Adaptive!");return;}
   quizPool=usePool;qIdx=0;

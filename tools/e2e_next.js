@@ -46,7 +46,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   const topic = (await p.textContent('#jfx-search-res')).replace(/\s+/g, ' ');
   check('search: topic words find questions ("projectile")', /questions? about “projectile”/.test(topic), topic.slice(0, 200));
   await p.click('#jfx-search-topic'); await p.waitForTimeout(800);
-  check('search: practising the topic starts a set of matching questions', await p.evaluate(() => currentDiff === 'topicp' && quizPool.length > 0 && quizPool.every((q) => /projectile/i.test(q.q + ' ' + (q.con || '')))));
+  check('search: practising the topic starts a set of matching questions', await p.evaluate(() => currentDiff === 'topicp' && quizPool.length > 0 && quizPool.every((q) => /projectile/i.test(q.q + ' ' + (q.con || '') + ' ' + (q.t || '')))));
   await p.fill('#jfx-search', 'zzqqxx').catch(() => {});
   await p.evaluate(() => { stopTimer(); jfFinishSet(); document.querySelectorAll('.modal-overlay').forEach((o) => o.remove()); switchTab('practice'); }); await p.waitForTimeout(500);
   await p.fill('#jfx-search', 'zzqqxx'); await p.waitForTimeout(900);

@@ -289,11 +289,11 @@ async function jfPracticeSearchNow(v) {
   const words = qy.split(/\s+/).filter(Boolean);
   const has = (t) => { t = String(t || '').toLowerCase(); return words.every((w) => t.includes(w)); };
   const chs = [];
-  JF_TRACKS[track].subjects.forEach((subj) => jfTopicChapters(subj, exam).forEach((x) => { if (has(x.ch)) chs.push({ subj, ch: x.ch, n: x.n }); }));
-  const hits = Q.filter((q) => JF_TRACKS[track].subjects.includes(q.s) && jfInExamFor(q, exam) && jfIsChoice(getQType(q)) && (has(q.q) || has(q.con)));
+  JF_TRACKS[track].subjects.forEach((subj) => jfTopicChapters(subj, exam).forEach((x) => { if (has(x.name)) chs.push({ subj, ch: x.ch, name: x.name, n: x.n }); }));
+  const hits = Q.filter((q) => JF_TRACKS[track].subjects.includes(q.s) && jfInExamFor(q, exam) && jfIsChoice(getQType(q)) && (has(q.q) || has(q.con) || has(q.t)));
   const enc = (ch) => encodeURIComponent(ch).replace(/'/g, '%27');
   box.innerHTML = (chs.length || hits.length) ? '<div class="jfx-chlist">' +
-    chs.slice(0, 6).map((x) => '<div class="jfx-ch"><div class="jfx-ch-t"><b>' + jfEsc(x.ch) + '</b><span>' + jfEsc(JF_SUBJ_NAME[x.subj]) + ' · ' + x.n + ' questions</span></div>' +
+    chs.slice(0, 6).map((x) => '<div class="jfx-ch"><div class="jfx-ch-t"><b>' + jfEsc(x.name) + '</b><span>' + jfEsc(JF_SUBJ_NAME[x.subj]) + ' · ' + x.n + ' questions</span></div>' +
       '<button class="jfx-chip" data-onclick="jfTopicPractice(\'' + x.subj + '\',\'' + enc(x.ch) + '\')">Practise</button>' +
       '<button class="jfx-chip on" data-onclick="jfTopicTest(\'' + x.subj + '\',\'' + enc(x.ch) + '\')">Test</button></div>').join('') +
     (hits.length ? '<button class="jfx-next" id="jfx-search-topic" data-onclick="jfSearchPractice(\'' + enc(qy) + '\')"><span class="jfx-next-i">🔎</span><span class="jfx-next-t"><b>' +
@@ -304,7 +304,7 @@ function jfSearchPractice(enc) {
   const qy = decodeURIComponent(enc).toLowerCase(), words = qy.split(/\s+/).filter(Boolean);
   const has = (t) => { t = String(t || '').toLowerCase(); return words.every((w) => t.includes(w)); };
   const exam = jfExamNow(), track = jfExamTrack(exam);
-  const pool = Q.filter((q) => JF_TRACKS[track].subjects.includes(q.s) && jfInExamFor(q, exam) && jfIsChoice(getQType(q)) && (has(q.q) || has(q.con)));
+  const pool = Q.filter((q) => JF_TRACKS[track].subjects.includes(q.s) && jfInExamFor(q, exam) && jfIsChoice(getQType(q)) && (has(q.q) || has(q.con) || has(q.t)));
   if (!pool.length) { showToast('No questions found.', 'info'); return; }
   jfStartQuizSet(fisherShuffle(pool).slice(0, 20).map(shuffleQuestion), 'topicp');
 }
@@ -316,10 +316,40 @@ function jfOpenSectional() {
 
 /* Topic picker → chapter → untimed practice or timed topic test */
 let _jfTopicSubj = null;
+/* v8.1: chapters are the OFFICIAL syllabus chapters (q.c, jf-syllabus.js) with their topics (q.t); questions without a
+   tag (some previous-year questions are images) keep their old chapter name. Key "c:<id>" = official chapter. */
+function jfChKey(q) { return q.c && window.JF_SYL && JF_SYL.chapters[q.c] ? 'c:' + q.c : q.ch; }
+function jfChName(key) { return /^c:/.test(key) && window.JF_SYL && JF_SYL.chapters[key.slice(2)] ? JF_SYL.chapters[key.slice(2)].n : key; }
 function jfTopicChapters(subj, exam) {
-  const m = {};
-  Q.forEach((q) => { if (q.s === subj && jfInExamFor(q, exam) && jfIsChoice(getQType(q))) m[q.ch] = (m[q.ch] || 0) + 1; });
-  return Object.keys(m).filter((k) => m[k] >= 5).sort((a, b) => a.localeCompare(b)).map((ch) => ({ ch, n: m[ch] }));
+  const m = {}, tp = {}, py = {};
+  Q.forEach((q) => {
+    if (q.s !== subj || !jfInExamFor(q, exam) || !jfIsChoice(getQType(q))) return;
+    const k = jfChKey(q);
+    m[k] = (m[k] || 0) + 1;
+    if (q.pyq) py[k] = (py[k] || 0) + 1;
+    if (q.t) { tp[k] = tp[k] || {}; tp[k][q.t] = (tp[k][q.t] || 0) + 1; }
+  });
+  const order = (window.JF_SYL && JF_SYL.order[subj]) || [];
+  const rank = (k) => { const i = /^c:/.test(k) ? order.indexOf(k.slice(2)) : -1; return i < 0 ? 1e4 : i; };
+  return Object.keys(m).filter((k) => m[k] >= (/^c:/.test(k) ? 1 : 5))
+    .sort((a, b) => rank(a) - rank(b) || jfChName(a).localeCompare(jfChName(b)))
+    .map((ch) => {
+      const syl = /^c:/.test(ch) && JF_SYL.chapters[ch.slice(2)];
+      const names = syl ? Object.keys(syl.t) : [];
+      const topics = Object.keys(tp[ch] || {}).sort((a, b) => (names.indexOf(a) < 0 ? 1e4 : names.indexOf(a)) - (names.indexOf(b) < 0 ? 1e4 : names.indexOf(b)))
+        .map((t) => ({ t, n: tp[ch][t] }));
+      return { ch, name: jfChName(ch), n: m[ch], pyq: py[ch] || 0, topics };
+    });
+}
+const _jfEnc = (v) => encodeURIComponent(v).replace(/'/g, '%27');
+function jfTopicPool(subj, ch, topic, exam) {
+  return Q.filter((q) => q.s === subj && jfChKey(q) === ch && (!topic || q.t === topic) && jfInExamFor(q, exam) && jfIsChoice(getQType(q)));
+}
+function jfTopicPracticeT(subj, enc, tenc) {
+  const pool = jfTopicPool(subj, decodeURIComponent(enc), decodeURIComponent(tenc), jfExamNow());
+  const o = document.getElementById('jfx-topic'); if (o) o.remove();
+  if (!pool.length) { showToast('No questions on this topic yet.', 'info'); return; }
+  jfStartQuizSet(fisherShuffle(pool).slice(0, 20).map(shuffleQuestion), 'topicp');
 }
 async function jfOpenTopicPicker(subj) {
   const exam = jfExamNow();
@@ -328,22 +358,23 @@ async function jfOpenTopicPicker(subj) {
   const subs = JF_TRACKS[jfExamTrack(exam)].subjects;
   _jfTopicSubj = subj || _jfTopicSubj || subs[0];
   if (!subs.includes(_jfTopicSubj)) _jfTopicSubj = subs[0];
-  const asked = await jfMostAskedMap(exam);
   const chs = jfTopicChapters(_jfTopicSubj, exam);
-  const html = '<div class="jfx-h1">📚 Topic tests</div><div class="jfx-sub" style="margin-bottom:10px;">Pick a chapter. Practise untimed with solutions, or take a timed 15-question test.</div>' +
+  const html = '<div class="jfx-h1">📚 Chapters and topics</div><div class="jfx-sub" style="margin-bottom:10px;">Official ' + jfEsc(JF_EXAM_LABEL[exam]) + ' chapters. Practise untimed with solutions, take a timed 15-question test, or open the topics.</div>' +
     '<div class="jfx-seg">' + subs.map((s) => '<button class="' + (s === _jfTopicSubj ? 'on' : '') + '" data-onclick="jfOpenTopicPicker(\'' + s + '\')">' + JF_SUBJ_NAME[s] + '</button>').join('') + '</div>' +
     '<div class="jfx-chlist">' + chs.map((x) => {
-      const a = asked[_jfTopicSubj + '|' + x.ch];
-      const enc = encodeURIComponent(x.ch).replace(/'/g, '%27');
-      return '<div class="jfx-ch"><div class="jfx-ch-t"><b>' + jfEsc(x.ch) + '</b><span>' + x.n + ' questions' + (a ? ' · <em class="jfx-hot">🔥 asked ' + a + '× in PYQs</em>' : '') + '</span></div>' +
+      const enc = _jfEnc(x.ch);
+      const tps = x.topics.filter((t) => t.t !== 'Mixed');
+      return '<div class="jfx-ch"><div class="jfx-ch-t"><b>' + jfEsc(x.name) + '</b><span>' + x.n + ' questions' + (x.pyq ? ' · <em class="jfx-hot">' + x.pyq + ' from past papers</em>' : '') + '</span></div>' +
         '<button class="jfx-chip" data-onclick="jfTopicPractice(\'' + _jfTopicSubj + '\',\'' + enc + '\')">Practise</button>' +
-        '<button class="jfx-chip on" data-onclick="jfTopicTest(\'' + _jfTopicSubj + '\',\'' + enc + '\')">Test</button></div>';
+        '<button class="jfx-chip on" data-onclick="jfTopicTest(\'' + _jfTopicSubj + '\',\'' + enc + '\')">Test</button>' +
+        (tps.length ? '<details class="jfx-topics"><summary>' + tps.length + ' topic' + (tps.length === 1 ? '' : 's') + '</summary>' + tps.map((t) =>
+          '<button class="jfx-topic-row" data-onclick="jfTopicPracticeT(\'' + _jfTopicSubj + '\',\'' + enc + '\',\'' + _jfEnc(t.t) + '\')"><span>' + jfEsc(t.t) + '</span><b>' + t.n + '</b></button>').join('') + '</details>' : '') +
+        '</div>';
     }).join('') + '</div>';
   jfSheet('jfx-topic', html).style.zIndex = 8000;
 }
 function jfTopicPractice(subj, enc) {
-  const ch = decodeURIComponent(enc), exam = jfExamNow();
-  const pool = Q.filter((q) => q.s === subj && q.ch === ch && jfInExamFor(q, exam) && jfIsChoice(getQType(q)));
+  const pool = jfTopicPool(subj, decodeURIComponent(enc), null, jfExamNow());
   const o = document.getElementById('jfx-topic'); if (o) o.remove();
   jfStartQuizSet(fisherShuffle(pool).slice(0, 20).map(shuffleQuestion), 'topicp');
 }
@@ -357,17 +388,18 @@ function jfTopicTest(subj, enc) {
 function jfBuildTopicTest(key) {
   const parts = key.split('#'), subj = parts[1], ch = decodeURIComponent(parts[2]), n = parseInt(parts[3], 10) || 1;
   const exam = jfExamNow();
-  const pool = jfSeedShuffle(Q.filter((q) => q.s === subj && q.ch === ch && jfInExamFor(q, exam) && jfIsChoice(getQType(q))).sort((a, b) => a.id - b.id), jfHash('topic|' + subj + '|' + ch));
+  const pool = jfSeedShuffle(jfTopicPool(subj, ch, null, exam).sort((a, b) => a.id - b.id), jfHash('topic|' + subj + '|' + ch));
   const size = Math.min(15, pool.length);
   if (size < 5) return null;
   const start = ((n - 1) * size) % pool.length;
   const pick = pool.slice(start, start + size).concat(pool.slice(0, Math.max(0, start + size - pool.length)));
   const mk = exam === 'JEE_ADV' ? JF_MK.advS : JF_MK.main;
-  const sec = { name: JF_SUBJ_ABBR[subj], label: ch, subject: subj, type: 'mcq', count: pick.length, marking: mk };
+  const chN = jfChName(ch);
+  const sec = { name: JF_SUBJ_ABBR[subj], label: chN, subject: subj, type: 'mcq', count: pick.length, marking: mk };
   return {
-    key, series: 'TOPIC', exam, track: jfExamTrack(exam), label: 'Topic test · ' + ch + ' #' + n, time: Math.max(10, Math.round(pick.length * (exam === 'NEET' ? 1 : 2))), rankable: false,
+    key, series: 'TOPIC', exam, track: jfExamTrack(exam), label: 'Topic test · ' + chN + ' #' + n, time: Math.max(10, Math.round(pick.length * (exam === 'NEET' ? 1 : 2))), rankable: false,
     sections: [sec],
-    questions: pick.map((q) => Object.assign(jfSeedOpts(q, jfHash(key + q.id)), { _section: 0, _sectionType: 'mcq', _sectionLabel: ch, _marking: mk, _origId: q.id }))
+    questions: pick.map((q) => Object.assign(jfSeedOpts(q, jfHash(key + q.id)), { _section: 0, _sectionType: 'mcq', _sectionLabel: chN, _marking: mk, _origId: q.id }))
   };
 }
 (function () {

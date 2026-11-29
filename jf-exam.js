@@ -302,8 +302,17 @@ const JF_BOTANY = /plant|photosynth|flowering|mineral|kingdom (monera|protista|f
 function jfBioPart(q) { return JF_BOTANY.test(q.ch || '') ? 'botany' : 'zoology'; }
 function jfInExamFor(q, exam) {
   if (q.pyq && !jfPyqAllowed(q, exam)) return false;
-  if (exam === 'NEET') return q.s !== 'mathematics';
-  if (q.s === 'biology') return false;
+  if (exam === 'NEET' && q.s === 'mathematics') return false;
+  if (exam !== 'NEET' && q.s === 'biology') return false;
+  // v8.1: our own questions follow the official syllabus (jf-syllabus.js): chapter and topic must be in this exam.
+  // Previous-year questions keep the older rule below (they were in the syllabus of their year).
+  if (!q.pyq && q.c && window.JF_SYL && JF_SYL.chapters[q.c]) {
+    const L = exam === 'JEE_MAIN' ? 'M' : exam === 'JEE_ADV' ? 'A' : exam === 'NEET' ? 'N' : '';
+    const c = JF_SYL.chapters[q.c], tx = q.t && c.t[q.t];
+    if (L && !(typeof tx === 'string' ? tx : c.x).includes(L)) return false;
+    return true;
+  }
+  if (exam === 'NEET') return true;
   if (exam === 'JEE_MAIN' && JF_JEE_MAIN_DROPPED.test(q.ch || '')) return false;
   return true;
 }

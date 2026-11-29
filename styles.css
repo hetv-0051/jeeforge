@@ -1412,3 +1412,12 @@ body.dark .start-btn{box-shadow:var(--shadow);}
 .jfx-more>summary::-webkit-details-marker{display:none;}
 .jfx-more>summary::before{content:'▸';margin-right:8px;font-size:12px;}
 .jfx-more[open]>summary::before{content:'▾';}
+/* v8.1 chapter → topics list (Practice → Practise a chapter) */
+.jfx-topics{flex-basis:100%;margin-top:6px;}
+.jfx-topics>summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--accent);padding:4px 0;list-style:none;}
+.jfx-topics>summary::-webkit-details-marker{display:none;}
+.jfx-topics>summary::before{content:'▸ ';}
+.jfx-topics[open]>summary::before{content:'▾ ';}
+.jfx-topic-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-top:5px;font-size:13px;color:var(--text);cursor:pointer;min-height:40px;}
+.jfx-topic-row b{font-size:12px;color:var(--text3);font-weight:700;}
+.jfx-ch{flex-wrap:wrap;}

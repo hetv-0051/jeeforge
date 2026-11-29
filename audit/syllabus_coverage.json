@@ -1,0 +1,5603 @@
+{
+ "generated": "2026-11-29",
+ "threshold": 20,
+ "bank": 4323,
+ "mixed": 205,
+ "exams": {
+  "JEE_MAIN": {
+   "chapters": [
+    {
+     "id": "p-units",
+     "subject": "physics",
+     "chapter": "Units and Measurements",
+     "own": 23,
+     "pyq": 97,
+     "topics": [
+      {
+       "topic": "Units, SI system and significant figures",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Errors in measurement",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Dimensional analysis",
+       "own": 11,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-kinematics",
+     "subject": "physics",
+     "chapter": "Kinematics",
+     "own": 65,
+     "pyq": 72,
+     "topics": [
+      {
+       "topic": "Motion in a straight line and graphs",
+       "own": 37,
+       "status": "covered"
+      },
+      {
+       "topic": "Relative velocity",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Projectile motion",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Uniform circular motion (kinematics)",
+       "own": 4,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-nlm",
+     "subject": "physics",
+     "chapter": "Laws of Motion",
+     "own": 80,
+     "pyq": 94,
+     "topics": [
+      {
+       "topic": "Newton's laws, momentum and impulse",
+       "own": 27,
+       "status": "covered"
+      },
+      {
+       "topic": "Pulleys, constraints and equilibrium of forces",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Friction",
+       "own": 34,
+       "status": "covered"
+      },
+      {
+       "topic": "Dynamics of circular motion (banking)",
+       "own": 6,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-wep",
+     "subject": "physics",
+     "chapter": "Work, Energy and Power",
+     "own": 47,
+     "pyq": 125,
+     "topics": [
+      {
+       "topic": "Work and the work-energy theorem",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Potential energy, springs and conservation of energy",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Power",
+       "own": 41,
+       "status": "covered"
+      },
+      {
+       "topic": "Motion in a vertical circle",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Collisions",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-rotation",
+     "subject": "physics",
+     "chapter": "Rotational Motion",
+     "own": 55,
+     "pyq": 87,
+     "topics": [
+      {
+       "topic": "Centre of mass",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Moment of inertia and radius of gyration",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Torque, angular momentum and its conservation",
+       "own": 30,
+       "status": "covered"
+      },
+      {
+       "topic": "Rolling motion",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "Equilibrium of rigid bodies",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "p-gravitation",
+     "subject": "physics",
+     "chapter": "Gravitation",
+     "own": 51,
+     "pyq": 92,
+     "topics": [
+      {
+       "topic": "Law of gravitation and acceleration due to gravity",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "Kepler's laws",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Gravitational potential and energy",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Satellites and escape velocity",
+       "own": 29,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "p-matter",
+     "subject": "physics",
+     "chapter": "Properties of Solids and Liquids",
+     "own": 49,
+     "pyq": 69,
+     "topics": [
+      {
+       "topic": "Elasticity (stress, strain, moduli)",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Fluid pressure, Pascal's law and buoyancy",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Viscosity and Stokes' law",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Bernoulli's principle and continuity",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Surface tension and capillarity",
+       "own": 10,
+       "status": "thin"
+      },
+      {
+       "topic": "Thermal expansion and calorimetry",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Heat transfer: conduction, convection, radiation",
+       "own": 5,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-thermo",
+     "subject": "physics",
+     "chapter": "Thermodynamics",
+     "own": 65,
+     "pyq": 222,
+     "topics": [
+      {
+       "topic": "First law, heat, work and internal energy",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Thermodynamic processes (isothermal, adiabatic, cyclic)",
+       "own": 22,
+       "status": "covered"
+      },
+      {
+       "topic": "Second law, heat engines and refrigerators",
+       "own": 20,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "p-ktg",
+     "subject": "physics",
+     "chapter": "Kinetic Theory of Gases",
+     "own": 27,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Ideal gas equation",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Pressure, temperature and rms speed",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Degrees of freedom and specific heats",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Mean free path",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-shm-waves",
+     "subject": "physics",
+     "chapter": "Oscillations and Waves",
+     "own": 106,
+     "pyq": 304,
+     "topics": [
+      {
+       "topic": "Simple harmonic motion",
+       "own": 54,
+       "status": "covered"
+      },
+      {
+       "topic": "Spring and pendulum systems",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Wave motion and speed of waves",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Superposition, standing waves, strings and pipes",
+       "own": 21,
+       "status": "covered"
+      },
+      {
+       "topic": "Beats",
+       "own": 7,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-electrostatics",
+     "subject": "physics",
+     "chapter": "Electrostatics",
+     "own": 100,
+     "pyq": 232,
+     "topics": [
+      {
+       "topic": "Charges and Coulomb's law",
+       "own": 22,
+       "status": "covered"
+      },
+      {
+       "topic": "Electric field and dipole",
+       "own": 19,
+       "status": "thin"
+      },
+      {
+       "topic": "Gauss's law",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Electric potential and potential energy",
+       "own": 16,
+       "status": "thin"
+      },
+      {
+       "topic": "Capacitors and dielectrics",
+       "own": 25,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "p-current",
+     "subject": "physics",
+     "chapter": "Current Electricity",
+     "own": 68,
+     "pyq": 237,
+     "topics": [
+      {
+       "topic": "Drift velocity, Ohm's law and resistivity",
+       "own": 12,
+       "status": "thin"
+      },
+      {
+       "topic": "Combination of resistors",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Cells, emf and internal resistance",
+       "own": 20,
+       "status": "covered"
+      },
+      {
+       "topic": "Kirchhoff's laws, Wheatstone and metre bridge",
+       "own": 17,
+       "status": "thin"
+      },
+      {
+       "topic": "Electrical energy and power",
+       "own": 4,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-magnetism",
+     "subject": "physics",
+     "chapter": "Magnetic Effects of Current and Magnetism",
+     "own": 70,
+     "pyq": 206,
+     "topics": [
+      {
+       "topic": "Biot–Savart law",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Ampere's law and solenoids",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Force on moving charges (Lorentz force)",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Force and torque on current loops, galvanometer",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Magnetic dipole and bar magnet",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Magnetic materials",
+       "own": 8,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-emi-ac",
+     "subject": "physics",
+     "chapter": "Electromagnetic Induction and Alternating Currents",
+     "own": 55,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Faraday's and Lenz's laws, eddy currents",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "Self and mutual inductance",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "AC: rms values, reactance and impedance",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "LCR circuits, resonance and power",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "AC generator and transformer",
+       "own": 8,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-emw",
+     "subject": "physics",
+     "chapter": "Electromagnetic Waves",
+     "own": 3,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Displacement current and EM wave properties",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Electromagnetic spectrum and uses",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-optics",
+     "subject": "physics",
+     "chapter": "Optics",
+     "own": 91,
+     "pyq": 150,
+     "topics": [
+      {
+       "topic": "Reflection and spherical mirrors",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Refraction and total internal reflection",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Lenses and lens maker's formula",
+       "own": 17,
+       "status": "thin"
+      },
+      {
+       "topic": "Prism and dispersion",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Optical instruments",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Wavefronts and Huygens' principle",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Interference and Young's double slit",
+       "own": 27,
+       "status": "covered"
+      },
+      {
+       "topic": "Diffraction",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Polarisation",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-dual",
+     "subject": "physics",
+     "chapter": "Dual Nature of Matter and Radiation",
+     "own": 40,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Photoelectric effect",
+       "own": 25,
+       "status": "covered"
+      },
+      {
+       "topic": "Matter waves (de Broglie)",
+       "own": 15,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-atoms-nuclei",
+     "subject": "physics",
+     "chapter": "Atoms and Nuclei",
+     "own": 67,
+     "pyq": 116,
+     "topics": [
+      {
+       "topic": "Rutherford and Bohr models, hydrogen spectrum",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Nucleus, mass defect and binding energy",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Nuclear fission and fusion",
+       "own": 6,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-electronics",
+     "subject": "physics",
+     "chapter": "Electronic Devices",
+     "own": 53,
+     "pyq": 44,
+     "topics": [
+      {
+       "topic": "Semiconductors and p-n junction",
+       "own": 48,
+       "status": "covered"
+      },
+      {
+       "topic": "Diode as a rectifier",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "LED, photodiode, solar cell and Zener diode",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Logic gates",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-experiments",
+     "subject": "physics",
+     "chapter": "Experimental Skills",
+     "own": 0,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Vernier callipers and screw gauge",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Mechanics and heat experiments",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Electricity and optics experiments",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-basic",
+     "subject": "chemistry",
+     "chapter": "Some Basic Concepts in Chemistry",
+     "own": 16,
+     "pyq": 256,
+     "topics": [
+      {
+       "topic": "Laws of chemical combination and atomic masses",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Mole concept and molar mass",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Percentage composition, empirical and molecular formula",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Stoichiometry and limiting reagent",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-atom",
+     "subject": "chemistry",
+     "chapter": "Atomic Structure",
+     "own": 53,
+     "pyq": 83,
+     "topics": [
+      {
+       "topic": "Bohr model and hydrogen spectrum",
+       "own": 10,
+       "status": "thin"
+      },
+      {
+       "topic": "Dual nature, uncertainty and EM radiation",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Quantum numbers and orbitals",
+       "own": 24,
+       "status": "covered"
+      },
+      {
+       "topic": "Electronic configuration (Aufbau, Pauli, Hund)",
+       "own": 6,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-bonding",
+     "subject": "chemistry",
+     "chapter": "Chemical Bonding and Molecular Structure",
+     "own": 77,
+     "pyq": 59,
+     "topics": [
+      {
+       "topic": "Ionic bonding and lattice enthalpy",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Fajans' rule, polarity and dipole moment",
+       "own": 12,
+       "status": "thin"
+      },
+      {
+       "topic": "VSEPR theory and shapes of molecules",
+       "own": 23,
+       "status": "covered"
+      },
+      {
+       "topic": "Valence bond theory, hybridisation and resonance",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Molecular orbital theory and bond order",
+       "own": 19,
+       "status": "thin"
+      },
+      {
+       "topic": "Hydrogen bonding and metallic bonding",
+       "own": 6,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-thermo",
+     "subject": "chemistry",
+     "chapter": "Chemical Thermodynamics",
+     "own": 62,
+     "pyq": 77,
+     "topics": [
+      {
+       "topic": "System, state functions, work and heat",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "First law, enthalpy and heat capacity",
+       "own": 18,
+       "status": "thin"
+      },
+      {
+       "topic": "Hess's law and enthalpies of reactions",
+       "own": 16,
+       "status": "thin"
+      },
+      {
+       "topic": "Entropy, Gibbs energy and spontaneity",
+       "own": 21,
+       "status": "covered"
+      },
+      {
+       "topic": "Gibbs energy and equilibrium constant",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-solutions",
+     "subject": "chemistry",
+     "chapter": "Solutions",
+     "own": 51,
+     "pyq": 45,
+     "topics": [
+      {
+       "topic": "Concentration of solutions",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "Raoult's law, ideal and non-ideal solutions",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Colligative properties",
+       "own": 20,
+       "status": "covered"
+      },
+      {
+       "topic": "van't Hoff factor and abnormal molar mass",
+       "own": 9,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-equilibrium",
+     "subject": "chemistry",
+     "chapter": "Equilibrium",
+     "own": 75,
+     "pyq": 109,
+     "topics": [
+      {
+       "topic": "Physical equilibria and Henry's law",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Law of mass action, Kc and Kp",
+       "own": 25,
+       "status": "covered"
+      },
+      {
+       "topic": "Le Chatelier's principle",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Acids, bases and pH",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Hydrolysis of salts",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Buffer solutions",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Solubility product and common ion effect",
+       "own": 14,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-electrochem",
+     "subject": "chemistry",
+     "chapter": "Redox Reactions and Electrochemistry",
+     "own": 34,
+     "pyq": 71,
+     "topics": [
+      {
+       "topic": "Oxidation number and balancing redox reactions",
+       "own": 18,
+       "status": "thin"
+      },
+      {
+       "topic": "Conductance and Kohlrausch's law",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Galvanic cells and electrode potentials",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Nernst equation and Gibbs energy",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Electrolysis and Faraday's laws",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Batteries, fuel cells and corrosion",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-kinetics",
+     "subject": "chemistry",
+     "chapter": "Chemical Kinetics",
+     "own": 58,
+     "pyq": 74,
+     "topics": [
+      {
+       "topic": "Rate of reaction and factors",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Order, molecularity and rate law",
+       "own": 23,
+       "status": "covered"
+      },
+      {
+       "topic": "Integrated rate laws and half-life",
+       "own": 16,
+       "status": "thin"
+      },
+      {
+       "topic": "Temperature, Arrhenius equation and activation energy",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Collision theory",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-periodic",
+     "subject": "chemistry",
+     "chapter": "Classification of Elements and Periodicity",
+     "own": 59,
+     "pyq": 222,
+     "topics": [
+      {
+       "topic": "Periodic law and the periodic table",
+       "own": 59,
+       "status": "covered"
+      },
+      {
+       "topic": "Atomic and ionic radii",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Ionisation enthalpy and electron gain enthalpy",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Electronegativity, valence and reactivity",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-pblock",
+     "subject": "chemistry",
+     "chapter": "p-Block Elements",
+     "own": 44,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Group 13 (boron family)",
+       "own": 29,
+       "status": "covered"
+      },
+      {
+       "topic": "Group 14 (carbon family)",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Group 15 (nitrogen family)",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Group 16 (oxygen family)",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Group 17 (halogens)",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Group 18 (noble gases)",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "General trends and anomalous first elements",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-dfblock",
+     "subject": "chemistry",
+     "chapter": "d- and f-Block Elements",
+     "own": 21,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Properties of transition elements",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Potassium dichromate and permanganate",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Lanthanoids and lanthanoid contraction",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Actinoids",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-coord",
+     "subject": "chemistry",
+     "chapter": "Coordination Compounds",
+     "own": 29,
+     "pyq": 122,
+     "topics": [
+      {
+       "topic": "Werner's theory, ligands and denticity",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "IUPAC nomenclature of complexes",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Isomerism in complexes",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Valence bond theory of complexes",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Crystal field theory, colour and magnetism",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Stability and importance of complexes",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-purification",
+     "subject": "chemistry",
+     "chapter": "Purification and Characterisation of Organic Compounds",
+     "own": 0,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Methods of purification and chromatography",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Qualitative analysis of elements (Lassaigne's test)",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Quantitative analysis (Dumas, Kjeldahl, Carius)",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-goc",
+     "subject": "chemistry",
+     "chapter": "Some Basic Principles of Organic Chemistry",
+     "own": 33,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Classification and IUPAC nomenclature",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Structural isomerism",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Stereoisomerism (geometrical and optical)",
+       "own": 12,
+       "status": "thin"
+      },
+      {
+       "topic": "Reaction intermediates (carbocations, radicals, carbanions)",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Electronic effects (inductive, resonance, hyperconjugation)",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Acidity and basicity of organic compounds",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Types of organic reactions",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-hydrocarbons",
+     "subject": "chemistry",
+     "chapter": "Hydrocarbons",
+     "own": 22,
+     "pyq": 57,
+     "topics": [
+      {
+       "topic": "Alkanes and conformations",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Alkenes (Markovnikov, peroxide effect, ozonolysis)",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Alkynes",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Benzene, aromaticity and electrophilic substitution",
+       "own": 9,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-halo",
+     "subject": "chemistry",
+     "chapter": "Organic Compounds Containing Halogens",
+     "own": 14,
+     "pyq": 12,
+     "topics": [
+      {
+       "topic": "Preparation and properties of haloalkanes",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "SN1, SN2 and elimination mechanisms",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Haloarenes",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Polyhalogen compounds and uses",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-oxygen",
+     "subject": "chemistry",
+     "chapter": "Organic Compounds Containing Oxygen",
+     "own": 128,
+     "pyq": 107,
+     "topics": [
+      {
+       "topic": "Alcohols",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Phenols",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Ethers",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Aldehydes and ketones: nucleophilic addition",
+       "own": 79,
+       "status": "covered"
+      },
+      {
+       "topic": "Aldol, Cannizzaro and haloform reactions",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Carboxylic acids and derivatives",
+       "own": 25,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "c-nitrogen",
+     "subject": "chemistry",
+     "chapter": "Organic Compounds Containing Nitrogen",
+     "own": 4,
+     "pyq": 67,
+     "topics": [
+      {
+       "topic": "Amines: structure and basicity",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Preparation and reactions of amines",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Diazonium salts",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-biomolecules",
+     "subject": "chemistry",
+     "chapter": "Biomolecules",
+     "own": 7,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Carbohydrates",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Amino acids and proteins",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Enzymes, vitamins and hormones",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Nucleic acids",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-practical",
+     "subject": "chemistry",
+     "chapter": "Principles Related to Practical Chemistry",
+     "own": 10,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Detection of elements and functional groups",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Qualitative salt analysis",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Titrations and indicators",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Preparations and experiments",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "m-sets",
+     "subject": "mathematics",
+     "chapter": "Sets, Relations and Functions",
+     "own": 55,
+     "pyq": 155,
+     "topics": [
+      {
+       "topic": "Sets, Venn diagrams and power set",
+       "own": 30,
+       "status": "covered"
+      },
+      {
+       "topic": "Relations and equivalence relations",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Functions: types and composition",
+       "own": 17,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-complex-quad",
+     "subject": "mathematics",
+     "chapter": "Complex Numbers and Quadratic Equations",
+     "own": 127,
+     "pyq": 324,
+     "topics": [
+      {
+       "topic": "Algebra of complex numbers",
+       "own": 82,
+       "status": "covered"
+      },
+      {
+       "topic": "Modulus, argument and Argand plane",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Quadratic equations and nature of roots",
+       "own": 39,
+       "status": "covered"
+      },
+      {
+       "topic": "Relations between roots and coefficients",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-matrices",
+     "subject": "mathematics",
+     "chapter": "Matrices and Determinants",
+     "own": 38,
+     "pyq": 79,
+     "topics": [
+      {
+       "topic": "Matrix algebra and types of matrices",
+       "own": 30,
+       "status": "covered"
+      },
+      {
+       "topic": "Determinants and their properties",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "Adjoint and inverse",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Systems of linear equations",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-pnc",
+     "subject": "mathematics",
+     "chapter": "Permutations and Combinations",
+     "own": 40,
+     "pyq": 58,
+     "topics": [
+      {
+       "topic": "Fundamental principle of counting",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Permutations",
+       "own": 30,
+       "status": "covered"
+      },
+      {
+       "topic": "Combinations and selections",
+       "own": 10,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-binomial",
+     "subject": "mathematics",
+     "chapter": "Binomial Theorem",
+     "own": 42,
+     "pyq": 65,
+     "topics": [
+      {
+       "topic": "General and middle terms",
+       "own": 33,
+       "status": "covered"
+      },
+      {
+       "topic": "Binomial coefficients and their properties",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "m-sequences",
+     "subject": "mathematics",
+     "chapter": "Sequence and Series",
+     "own": 49,
+     "pyq": 84,
+     "topics": [
+      {
+       "topic": "Arithmetic progression",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Geometric progression",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Arithmetic and geometric means",
+       "own": 5,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-calculus-diff",
+     "subject": "mathematics",
+     "chapter": "Limit, Continuity and Differentiability",
+     "own": 139,
+     "pyq": 193,
+     "topics": [
+      {
+       "topic": "Limits",
+       "own": 53,
+       "status": "covered"
+      },
+      {
+       "topic": "Continuity and differentiability",
+       "own": 29,
+       "status": "covered"
+      },
+      {
+       "topic": "Methods of differentiation",
+       "own": 25,
+       "status": "covered"
+      },
+      {
+       "topic": "Rate of change and monotonicity",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Maxima and minima",
+       "own": 14,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-integrals",
+     "subject": "mathematics",
+     "chapter": "Integral Calculus",
+     "own": 83,
+     "pyq": 79,
+     "topics": [
+      {
+       "topic": "Indefinite integration (substitution, parts, partial fractions)",
+       "own": 63,
+       "status": "covered"
+      },
+      {
+       "topic": "Definite integrals and properties",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Area under curves",
+       "own": 18,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-de",
+     "subject": "mathematics",
+     "chapter": "Differential Equations",
+     "own": 52,
+     "pyq": 51,
+     "topics": [
+      {
+       "topic": "Order and degree; forming equations",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Variable separable equations",
+       "own": 27,
+       "status": "covered"
+      },
+      {
+       "topic": "Homogeneous differential equations",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Linear differential equations",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-coord",
+     "subject": "mathematics",
+     "chapter": "Co-ordinate Geometry",
+     "own": 169,
+     "pyq": 160,
+     "topics": [
+      {
+       "topic": "Basics: distance, section formula and locus",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Straight lines",
+       "own": 39,
+       "status": "covered"
+      },
+      {
+       "topic": "Circles",
+       "own": 43,
+       "status": "covered"
+      },
+      {
+       "topic": "Parabola",
+       "own": 32,
+       "status": "covered"
+      },
+      {
+       "topic": "Ellipse",
+       "own": 27,
+       "status": "covered"
+      },
+      {
+       "topic": "Hyperbola",
+       "own": 21,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "m-3d",
+     "subject": "mathematics",
+     "chapter": "Three Dimensional Geometry",
+     "own": 57,
+     "pyq": 93,
+     "topics": [
+      {
+       "topic": "Direction cosines and ratios",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Lines in space and shortest distance",
+       "own": 20,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "m-vectors",
+     "subject": "mathematics",
+     "chapter": "Vector Algebra",
+     "own": 47,
+     "pyq": 71,
+     "topics": [
+      {
+       "topic": "Vectors, components and addition",
+       "own": 12,
+       "status": "thin"
+      },
+      {
+       "topic": "Scalar (dot) product",
+       "own": 16,
+       "status": "thin"
+      },
+      {
+       "topic": "Vector (cross) product",
+       "own": 7,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-stats-prob",
+     "subject": "mathematics",
+     "chapter": "Statistics and Probability",
+     "own": 95,
+     "pyq": 141,
+     "topics": [
+      {
+       "topic": "Mean, median and mode",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Variance, standard deviation and mean deviation",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Probability basics and addition theorem",
+       "own": 70,
+       "status": "covered"
+      },
+      {
+       "topic": "Conditional probability, multiplication theorem and Bayes",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Random variables and probability distributions",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "m-trig",
+     "subject": "mathematics",
+     "chapter": "Trigonometry",
+     "own": 247,
+     "pyq": 377,
+     "topics": [
+      {
+       "topic": "Trigonometric identities and functions",
+       "own": 174,
+       "status": "covered"
+      },
+      {
+       "topic": "Inverse trigonometric functions",
+       "own": 51,
+       "status": "covered"
+      }
+     ]
+    }
+   ],
+   "covered": 46,
+   "thin": 157,
+   "missing": 31,
+   "topics": 234
+  },
+  "JEE_ADV": {
+   "chapters": [
+    {
+     "id": "p-units",
+     "subject": "physics",
+     "chapter": "Units and Measurements",
+     "own": 23,
+     "pyq": 14,
+     "topics": [
+      {
+       "topic": "Units, SI system and significant figures",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Errors in measurement",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Dimensional analysis",
+       "own": 11,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-kinematics",
+     "subject": "physics",
+     "chapter": "Kinematics",
+     "own": 65,
+     "pyq": 2,
+     "topics": [
+      {
+       "topic": "Motion in a straight line and graphs",
+       "own": 37,
+       "status": "covered"
+      },
+      {
+       "topic": "Relative velocity",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Projectile motion",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Uniform circular motion (kinematics)",
+       "own": 4,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-nlm",
+     "subject": "physics",
+     "chapter": "Laws of Motion",
+     "own": 80,
+     "pyq": 7,
+     "topics": [
+      {
+       "topic": "Newton's laws, momentum and impulse",
+       "own": 27,
+       "status": "covered"
+      },
+      {
+       "topic": "Pulleys, constraints and equilibrium of forces",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Friction",
+       "own": 34,
+       "status": "covered"
+      },
+      {
+       "topic": "Dynamics of circular motion (banking)",
+       "own": 6,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-wep",
+     "subject": "physics",
+     "chapter": "Work, Energy and Power",
+     "own": 47,
+     "pyq": 5,
+     "topics": [
+      {
+       "topic": "Work and the work-energy theorem",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Potential energy, springs and conservation of energy",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Power",
+       "own": 41,
+       "status": "covered"
+      },
+      {
+       "topic": "Motion in a vertical circle",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Collisions",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-rotation",
+     "subject": "physics",
+     "chapter": "Rotational Motion",
+     "own": 55,
+     "pyq": 15,
+     "topics": [
+      {
+       "topic": "Centre of mass",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Moment of inertia and radius of gyration",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Torque, angular momentum and its conservation",
+       "own": 30,
+       "status": "covered"
+      },
+      {
+       "topic": "Rolling motion",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "Equilibrium of rigid bodies",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "p-gravitation",
+     "subject": "physics",
+     "chapter": "Gravitation",
+     "own": 51,
+     "pyq": 9,
+     "topics": [
+      {
+       "topic": "Law of gravitation and acceleration due to gravity",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "Kepler's laws",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Gravitational potential and energy",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Satellites and escape velocity",
+       "own": 29,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "p-matter",
+     "subject": "physics",
+     "chapter": "Properties of Solids and Liquids",
+     "own": 49,
+     "pyq": 7,
+     "topics": [
+      {
+       "topic": "Elasticity (stress, strain, moduli)",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Fluid pressure, Pascal's law and buoyancy",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Viscosity and Stokes' law",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Bernoulli's principle and continuity",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Surface tension and capillarity",
+       "own": 10,
+       "status": "thin"
+      },
+      {
+       "topic": "Thermal expansion and calorimetry",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Heat transfer: conduction, convection, radiation",
+       "own": 5,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-thermo",
+     "subject": "physics",
+     "chapter": "Thermodynamics",
+     "own": 65,
+     "pyq": 27,
+     "topics": [
+      {
+       "topic": "First law, heat, work and internal energy",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Thermodynamic processes (isothermal, adiabatic, cyclic)",
+       "own": 22,
+       "status": "covered"
+      },
+      {
+       "topic": "Second law, heat engines and refrigerators",
+       "own": 20,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "p-ktg",
+     "subject": "physics",
+     "chapter": "Kinetic Theory of Gases",
+     "own": 27,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Ideal gas equation",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Pressure, temperature and rms speed",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Degrees of freedom and specific heats",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Mean free path",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-shm-waves",
+     "subject": "physics",
+     "chapter": "Oscillations and Waves",
+     "own": 106,
+     "pyq": 26,
+     "topics": [
+      {
+       "topic": "Simple harmonic motion",
+       "own": 54,
+       "status": "covered"
+      },
+      {
+       "topic": "Spring and pendulum systems",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Wave motion and speed of waves",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Superposition, standing waves, strings and pipes",
+       "own": 21,
+       "status": "covered"
+      },
+      {
+       "topic": "Beats",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "Doppler effect",
+       "own": 6,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-electrostatics",
+     "subject": "physics",
+     "chapter": "Electrostatics",
+     "own": 100,
+     "pyq": 28,
+     "topics": [
+      {
+       "topic": "Charges and Coulomb's law",
+       "own": 22,
+       "status": "covered"
+      },
+      {
+       "topic": "Electric field and dipole",
+       "own": 19,
+       "status": "thin"
+      },
+      {
+       "topic": "Gauss's law",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Electric potential and potential energy",
+       "own": 16,
+       "status": "thin"
+      },
+      {
+       "topic": "Capacitors and dielectrics",
+       "own": 25,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "p-current",
+     "subject": "physics",
+     "chapter": "Current Electricity",
+     "own": 68,
+     "pyq": 9,
+     "topics": [
+      {
+       "topic": "Drift velocity, Ohm's law and resistivity",
+       "own": 12,
+       "status": "thin"
+      },
+      {
+       "topic": "Combination of resistors",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Cells, emf and internal resistance",
+       "own": 20,
+       "status": "covered"
+      },
+      {
+       "topic": "Kirchhoff's laws, Wheatstone and metre bridge",
+       "own": 17,
+       "status": "thin"
+      },
+      {
+       "topic": "Electrical energy and power",
+       "own": 4,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-magnetism",
+     "subject": "physics",
+     "chapter": "Magnetic Effects of Current and Magnetism",
+     "own": 70,
+     "pyq": 15,
+     "topics": [
+      {
+       "topic": "Biot–Savart law",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Ampere's law and solenoids",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Force on moving charges (Lorentz force)",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Force and torque on current loops, galvanometer",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Magnetic dipole and bar magnet",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Magnetic materials",
+       "own": 8,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-emi-ac",
+     "subject": "physics",
+     "chapter": "Electromagnetic Induction and Alternating Currents",
+     "own": 55,
+     "pyq": 1,
+     "topics": [
+      {
+       "topic": "Faraday's and Lenz's laws, eddy currents",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "Self and mutual inductance",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "AC: rms values, reactance and impedance",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "LCR circuits, resonance and power",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "AC generator and transformer",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "LR, RC and LC transients",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "p-emw",
+     "subject": "physics",
+     "chapter": "Electromagnetic Waves",
+     "own": 3,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Displacement current and EM wave properties",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Electromagnetic spectrum and uses",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-optics",
+     "subject": "physics",
+     "chapter": "Optics",
+     "own": 91,
+     "pyq": 23,
+     "topics": [
+      {
+       "topic": "Reflection and spherical mirrors",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Refraction and total internal reflection",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Lenses and lens maker's formula",
+       "own": 17,
+       "status": "thin"
+      },
+      {
+       "topic": "Prism and dispersion",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Optical instruments",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Wavefronts and Huygens' principle",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Interference and Young's double slit",
+       "own": 27,
+       "status": "covered"
+      },
+      {
+       "topic": "Diffraction",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Polarisation",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-dual",
+     "subject": "physics",
+     "chapter": "Dual Nature of Matter and Radiation",
+     "own": 40,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Photoelectric effect",
+       "own": 25,
+       "status": "covered"
+      },
+      {
+       "topic": "Matter waves (de Broglie)",
+       "own": 15,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-atoms-nuclei",
+     "subject": "physics",
+     "chapter": "Atoms and Nuclei",
+     "own": 67,
+     "pyq": 17,
+     "topics": [
+      {
+       "topic": "Rutherford and Bohr models, hydrogen spectrum",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Nucleus, mass defect and binding energy",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Nuclear fission and fusion",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Radioactivity and decay",
+       "own": 22,
+       "status": "covered"
+      },
+      {
+       "topic": "X-rays",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-electronics",
+     "subject": "physics",
+     "chapter": "Electronic Devices",
+     "own": 53,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Semiconductors and p-n junction",
+       "own": 48,
+       "status": "covered"
+      },
+      {
+       "topic": "Diode as a rectifier",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "LED, photodiode, solar cell and Zener diode",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Logic gates",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-experiments",
+     "subject": "physics",
+     "chapter": "Experimental Skills",
+     "own": 0,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Vernier callipers and screw gauge",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Mechanics and heat experiments",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Electricity and optics experiments",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-basic",
+     "subject": "chemistry",
+     "chapter": "Some Basic Concepts in Chemistry",
+     "own": 16,
+     "pyq": 43,
+     "topics": [
+      {
+       "topic": "Laws of chemical combination and atomic masses",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Mole concept and molar mass",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Percentage composition, empirical and molecular formula",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Stoichiometry and limiting reagent",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-atom",
+     "subject": "chemistry",
+     "chapter": "Atomic Structure",
+     "own": 53,
+     "pyq": 9,
+     "topics": [
+      {
+       "topic": "Bohr model and hydrogen spectrum",
+       "own": 10,
+       "status": "thin"
+      },
+      {
+       "topic": "Dual nature, uncertainty and EM radiation",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Quantum numbers and orbitals",
+       "own": 24,
+       "status": "covered"
+      },
+      {
+       "topic": "Electronic configuration (Aufbau, Pauli, Hund)",
+       "own": 6,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-bonding",
+     "subject": "chemistry",
+     "chapter": "Chemical Bonding and Molecular Structure",
+     "own": 77,
+     "pyq": 11,
+     "topics": [
+      {
+       "topic": "Ionic bonding and lattice enthalpy",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Fajans' rule, polarity and dipole moment",
+       "own": 12,
+       "status": "thin"
+      },
+      {
+       "topic": "VSEPR theory and shapes of molecules",
+       "own": 23,
+       "status": "covered"
+      },
+      {
+       "topic": "Valence bond theory, hybridisation and resonance",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Molecular orbital theory and bond order",
+       "own": 19,
+       "status": "thin"
+      },
+      {
+       "topic": "Hydrogen bonding and metallic bonding",
+       "own": 6,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-thermo",
+     "subject": "chemistry",
+     "chapter": "Chemical Thermodynamics",
+     "own": 62,
+     "pyq": 12,
+     "topics": [
+      {
+       "topic": "System, state functions, work and heat",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "First law, enthalpy and heat capacity",
+       "own": 18,
+       "status": "thin"
+      },
+      {
+       "topic": "Hess's law and enthalpies of reactions",
+       "own": 16,
+       "status": "thin"
+      },
+      {
+       "topic": "Entropy, Gibbs energy and spontaneity",
+       "own": 21,
+       "status": "covered"
+      },
+      {
+       "topic": "Gibbs energy and equilibrium constant",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-solutions",
+     "subject": "chemistry",
+     "chapter": "Solutions",
+     "own": 51,
+     "pyq": 5,
+     "topics": [
+      {
+       "topic": "Concentration of solutions",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "Raoult's law, ideal and non-ideal solutions",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Colligative properties",
+       "own": 20,
+       "status": "covered"
+      },
+      {
+       "topic": "van't Hoff factor and abnormal molar mass",
+       "own": 9,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-equilibrium",
+     "subject": "chemistry",
+     "chapter": "Equilibrium",
+     "own": 75,
+     "pyq": 12,
+     "topics": [
+      {
+       "topic": "Physical equilibria and Henry's law",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Law of mass action, Kc and Kp",
+       "own": 25,
+       "status": "covered"
+      },
+      {
+       "topic": "Le Chatelier's principle",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Acids, bases and pH",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Hydrolysis of salts",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Buffer solutions",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Solubility product and common ion effect",
+       "own": 14,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-electrochem",
+     "subject": "chemistry",
+     "chapter": "Redox Reactions and Electrochemistry",
+     "own": 34,
+     "pyq": 11,
+     "topics": [
+      {
+       "topic": "Oxidation number and balancing redox reactions",
+       "own": 18,
+       "status": "thin"
+      },
+      {
+       "topic": "Conductance and Kohlrausch's law",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Galvanic cells and electrode potentials",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Nernst equation and Gibbs energy",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Electrolysis and Faraday's laws",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Batteries, fuel cells and corrosion",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-kinetics",
+     "subject": "chemistry",
+     "chapter": "Chemical Kinetics",
+     "own": 58,
+     "pyq": 9,
+     "topics": [
+      {
+       "topic": "Rate of reaction and factors",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Order, molecularity and rate law",
+       "own": 23,
+       "status": "covered"
+      },
+      {
+       "topic": "Integrated rate laws and half-life",
+       "own": 16,
+       "status": "thin"
+      },
+      {
+       "topic": "Temperature, Arrhenius equation and activation energy",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Collision theory",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-periodic",
+     "subject": "chemistry",
+     "chapter": "Classification of Elements and Periodicity",
+     "own": 59,
+     "pyq": 18,
+     "topics": [
+      {
+       "topic": "Periodic law and the periodic table",
+       "own": 59,
+       "status": "covered"
+      },
+      {
+       "topic": "Atomic and ionic radii",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Ionisation enthalpy and electron gain enthalpy",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Electronegativity, valence and reactivity",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-pblock",
+     "subject": "chemistry",
+     "chapter": "p-Block Elements",
+     "own": 44,
+     "pyq": 1,
+     "topics": [
+      {
+       "topic": "Group 13 (boron family)",
+       "own": 29,
+       "status": "covered"
+      },
+      {
+       "topic": "Group 14 (carbon family)",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Group 15 (nitrogen family)",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Group 16 (oxygen family)",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Group 17 (halogens)",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Group 18 (noble gases)",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "General trends and anomalous first elements",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-dfblock",
+     "subject": "chemistry",
+     "chapter": "d- and f-Block Elements",
+     "own": 21,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Properties of transition elements",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Potassium dichromate and permanganate",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Lanthanoids and lanthanoid contraction",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Actinoids",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-coord",
+     "subject": "chemistry",
+     "chapter": "Coordination Compounds",
+     "own": 29,
+     "pyq": 17,
+     "topics": [
+      {
+       "topic": "Werner's theory, ligands and denticity",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "IUPAC nomenclature of complexes",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Isomerism in complexes",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Valence bond theory of complexes",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Crystal field theory, colour and magnetism",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Stability and importance of complexes",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-purification",
+     "subject": "chemistry",
+     "chapter": "Purification and Characterisation of Organic Compounds",
+     "own": 0,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Methods of purification and chromatography",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Qualitative analysis of elements (Lassaigne's test)",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Quantitative analysis (Dumas, Kjeldahl, Carius)",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-goc",
+     "subject": "chemistry",
+     "chapter": "Some Basic Principles of Organic Chemistry",
+     "own": 33,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Classification and IUPAC nomenclature",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Structural isomerism",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Stereoisomerism (geometrical and optical)",
+       "own": 12,
+       "status": "thin"
+      },
+      {
+       "topic": "Reaction intermediates (carbocations, radicals, carbanions)",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Electronic effects (inductive, resonance, hyperconjugation)",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Acidity and basicity of organic compounds",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Types of organic reactions",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-hydrocarbons",
+     "subject": "chemistry",
+     "chapter": "Hydrocarbons",
+     "own": 22,
+     "pyq": 7,
+     "topics": [
+      {
+       "topic": "Alkanes and conformations",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Alkenes (Markovnikov, peroxide effect, ozonolysis)",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Alkynes",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Benzene, aromaticity and electrophilic substitution",
+       "own": 9,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-halo",
+     "subject": "chemistry",
+     "chapter": "Organic Compounds Containing Halogens",
+     "own": 14,
+     "pyq": 2,
+     "topics": [
+      {
+       "topic": "Preparation and properties of haloalkanes",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "SN1, SN2 and elimination mechanisms",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Haloarenes",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Polyhalogen compounds and uses",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-oxygen",
+     "subject": "chemistry",
+     "chapter": "Organic Compounds Containing Oxygen",
+     "own": 128,
+     "pyq": 13,
+     "topics": [
+      {
+       "topic": "Alcohols",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Phenols",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Ethers",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Aldehydes and ketones: nucleophilic addition",
+       "own": 79,
+       "status": "covered"
+      },
+      {
+       "topic": "Aldol, Cannizzaro and haloform reactions",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Carboxylic acids and derivatives",
+       "own": 25,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "c-nitrogen",
+     "subject": "chemistry",
+     "chapter": "Organic Compounds Containing Nitrogen",
+     "own": 4,
+     "pyq": 5,
+     "topics": [
+      {
+       "topic": "Amines: structure and basicity",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Preparation and reactions of amines",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Diazonium salts",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-biomolecules",
+     "subject": "chemistry",
+     "chapter": "Biomolecules",
+     "own": 7,
+     "pyq": 1,
+     "topics": [
+      {
+       "topic": "Carbohydrates",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Amino acids and proteins",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Enzymes, vitamins and hormones",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Nucleic acids",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-practical",
+     "subject": "chemistry",
+     "chapter": "Principles Related to Practical Chemistry",
+     "own": 10,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Detection of elements and functional groups",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Qualitative salt analysis",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Titrations and indicators",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Preparations and experiments",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-states",
+     "subject": "chemistry",
+     "chapter": "States of Matter: Gases and Liquids",
+     "own": 24,
+     "pyq": 12,
+     "topics": [
+      {
+       "topic": "Gas laws and ideal gas equation",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Dalton's and Graham's laws",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Kinetic theory and molecular speeds",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Real gases and van der Waals equation",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Liquid state: vapour pressure, viscosity, surface tension",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-solid",
+     "subject": "chemistry",
+     "chapter": "Solid State",
+     "own": 33,
+     "pyq": 9,
+     "topics": [
+      {
+       "topic": "Crystal lattices and unit cells",
+       "own": 17,
+       "status": "thin"
+      },
+      {
+       "topic": "Packing efficiency, density and voids",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Defects and properties of solids",
+       "own": 9,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-surface",
+     "subject": "chemistry",
+     "chapter": "Surface Chemistry",
+     "own": 33,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Adsorption and isotherms",
+       "own": 10,
+       "status": "thin"
+      },
+      {
+       "topic": "Catalysis",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "Colloids and emulsions",
+       "own": 16,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-hydrogen",
+     "subject": "chemistry",
+     "chapter": "Hydrogen",
+     "own": 0,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Hydrogen, hydrides, water and hydrogen peroxide",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-sblock",
+     "subject": "chemistry",
+     "chapter": "s-Block Elements",
+     "own": 20,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Alkali metals",
+       "own": 12,
+       "status": "thin"
+      },
+      {
+       "topic": "Alkaline earth metals",
+       "own": 8,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-metallurgy",
+     "subject": "chemistry",
+     "chapter": "Isolation of Metals (Metallurgy)",
+     "own": 0,
+     "pyq": 7,
+     "topics": [
+      {
+       "topic": "Ores, concentration and extraction of metals",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-environment",
+     "subject": "chemistry",
+     "chapter": "Environmental Chemistry",
+     "own": 19,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Pollution of air, water and soil",
+       "own": 14,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-polymers",
+     "subject": "chemistry",
+     "chapter": "Polymers",
+     "own": 3,
+     "pyq": 6,
+     "topics": [
+      {
+       "topic": "Polymers: types and preparation",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-everyday",
+     "subject": "chemistry",
+     "chapter": "Chemistry in Everyday Life",
+     "own": 15,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Drugs, food chemicals and cleansing agents",
+       "own": 14,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-sets",
+     "subject": "mathematics",
+     "chapter": "Sets, Relations and Functions",
+     "own": 55,
+     "pyq": 12,
+     "topics": [
+      {
+       "topic": "Sets, Venn diagrams and power set",
+       "own": 30,
+       "status": "covered"
+      },
+      {
+       "topic": "Relations and equivalence relations",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Functions: types and composition",
+       "own": 17,
+       "status": "thin"
+      },
+      {
+       "topic": "Domain, range and inverse of functions",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "m-complex-quad",
+     "subject": "mathematics",
+     "chapter": "Complex Numbers and Quadratic Equations",
+     "own": 127,
+     "pyq": 20,
+     "topics": [
+      {
+       "topic": "Algebra of complex numbers",
+       "own": 82,
+       "status": "covered"
+      },
+      {
+       "topic": "Modulus, argument and Argand plane",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Cube roots of unity and De Moivre",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Quadratic equations and nature of roots",
+       "own": 39,
+       "status": "covered"
+      },
+      {
+       "topic": "Relations between roots and coefficients",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-matrices",
+     "subject": "mathematics",
+     "chapter": "Matrices and Determinants",
+     "own": 38,
+     "pyq": 14,
+     "topics": [
+      {
+       "topic": "Matrix algebra and types of matrices",
+       "own": 30,
+       "status": "covered"
+      },
+      {
+       "topic": "Determinants and their properties",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "Adjoint and inverse",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Systems of linear equations",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-pnc",
+     "subject": "mathematics",
+     "chapter": "Permutations and Combinations",
+     "own": 40,
+     "pyq": 5,
+     "topics": [
+      {
+       "topic": "Fundamental principle of counting",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Permutations",
+       "own": 30,
+       "status": "covered"
+      },
+      {
+       "topic": "Combinations and selections",
+       "own": 10,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-binomial",
+     "subject": "mathematics",
+     "chapter": "Binomial Theorem",
+     "own": 42,
+     "pyq": 1,
+     "topics": [
+      {
+       "topic": "General and middle terms",
+       "own": 33,
+       "status": "covered"
+      },
+      {
+       "topic": "Binomial coefficients and their properties",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "m-sequences",
+     "subject": "mathematics",
+     "chapter": "Sequence and Series",
+     "own": 49,
+     "pyq": 1,
+     "topics": [
+      {
+       "topic": "Arithmetic progression",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Geometric progression",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Arithmetic and geometric means",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Special series and summation",
+       "own": 15,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-calculus-diff",
+     "subject": "mathematics",
+     "chapter": "Limit, Continuity and Differentiability",
+     "own": 139,
+     "pyq": 28,
+     "topics": [
+      {
+       "topic": "Limits",
+       "own": 53,
+       "status": "covered"
+      },
+      {
+       "topic": "Continuity and differentiability",
+       "own": 29,
+       "status": "covered"
+      },
+      {
+       "topic": "Methods of differentiation",
+       "own": 25,
+       "status": "covered"
+      },
+      {
+       "topic": "Rate of change and monotonicity",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Maxima and minima",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Tangents, normals and mean value theorems",
+       "own": 10,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-integrals",
+     "subject": "mathematics",
+     "chapter": "Integral Calculus",
+     "own": 83,
+     "pyq": 4,
+     "topics": [
+      {
+       "topic": "Indefinite integration (substitution, parts, partial fractions)",
+       "own": 63,
+       "status": "covered"
+      },
+      {
+       "topic": "Definite integrals and properties",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Area under curves",
+       "own": 18,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-de",
+     "subject": "mathematics",
+     "chapter": "Differential Equations",
+     "own": 52,
+     "pyq": 2,
+     "topics": [
+      {
+       "topic": "Order and degree; forming equations",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Variable separable equations",
+       "own": 27,
+       "status": "covered"
+      },
+      {
+       "topic": "Homogeneous differential equations",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Linear differential equations",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-coord",
+     "subject": "mathematics",
+     "chapter": "Co-ordinate Geometry",
+     "own": 169,
+     "pyq": 21,
+     "topics": [
+      {
+       "topic": "Basics: distance, section formula and locus",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Straight lines",
+       "own": 39,
+       "status": "covered"
+      },
+      {
+       "topic": "Circles",
+       "own": 43,
+       "status": "covered"
+      },
+      {
+       "topic": "Parabola",
+       "own": 32,
+       "status": "covered"
+      },
+      {
+       "topic": "Ellipse",
+       "own": 27,
+       "status": "covered"
+      },
+      {
+       "topic": "Hyperbola",
+       "own": 21,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "m-3d",
+     "subject": "mathematics",
+     "chapter": "Three Dimensional Geometry",
+     "own": 57,
+     "pyq": 10,
+     "topics": [
+      {
+       "topic": "Direction cosines and ratios",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Lines in space and shortest distance",
+       "own": 20,
+       "status": "covered"
+      },
+      {
+       "topic": "Planes",
+       "own": 20,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "m-vectors",
+     "subject": "mathematics",
+     "chapter": "Vector Algebra",
+     "own": 47,
+     "pyq": 8,
+     "topics": [
+      {
+       "topic": "Vectors, components and addition",
+       "own": 12,
+       "status": "thin"
+      },
+      {
+       "topic": "Scalar (dot) product",
+       "own": 16,
+       "status": "thin"
+      },
+      {
+       "topic": "Vector (cross) product",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "Scalar triple product",
+       "own": 9,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "m-stats-prob",
+     "subject": "mathematics",
+     "chapter": "Statistics and Probability",
+     "own": 95,
+     "pyq": 21,
+     "topics": [
+      {
+       "topic": "Mean, median and mode",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Variance, standard deviation and mean deviation",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Probability basics and addition theorem",
+       "own": 70,
+       "status": "covered"
+      },
+      {
+       "topic": "Conditional probability, multiplication theorem and Bayes",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Random variables and probability distributions",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "m-trig",
+     "subject": "mathematics",
+     "chapter": "Trigonometry",
+     "own": 247,
+     "pyq": 34,
+     "topics": [
+      {
+       "topic": "Trigonometric identities and functions",
+       "own": 174,
+       "status": "covered"
+      },
+      {
+       "topic": "Trigonometric equations",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Inverse trigonometric functions",
+       "own": 51,
+       "status": "covered"
+      },
+      {
+       "topic": "Properties of triangles",
+       "own": 11,
+       "status": "thin"
+      }
+     ]
+    }
+   ],
+   "covered": 48,
+   "thin": 181,
+   "missing": 35,
+   "topics": 264
+  },
+  "NEET": {
+   "chapters": [
+    {
+     "id": "p-units",
+     "subject": "physics",
+     "chapter": "Units and Measurements",
+     "own": 23,
+     "pyq": 13,
+     "topics": [
+      {
+       "topic": "Units, SI system and significant figures",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Errors in measurement",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Dimensional analysis",
+       "own": 11,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-kinematics",
+     "subject": "physics",
+     "chapter": "Kinematics",
+     "own": 65,
+     "pyq": 6,
+     "topics": [
+      {
+       "topic": "Motion in a straight line and graphs",
+       "own": 37,
+       "status": "covered"
+      },
+      {
+       "topic": "Relative velocity",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Projectile motion",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Uniform circular motion (kinematics)",
+       "own": 4,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-nlm",
+     "subject": "physics",
+     "chapter": "Laws of Motion",
+     "own": 80,
+     "pyq": 9,
+     "topics": [
+      {
+       "topic": "Newton's laws, momentum and impulse",
+       "own": 27,
+       "status": "covered"
+      },
+      {
+       "topic": "Pulleys, constraints and equilibrium of forces",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Friction",
+       "own": 34,
+       "status": "covered"
+      },
+      {
+       "topic": "Dynamics of circular motion (banking)",
+       "own": 6,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-wep",
+     "subject": "physics",
+     "chapter": "Work, Energy and Power",
+     "own": 47,
+     "pyq": 7,
+     "topics": [
+      {
+       "topic": "Work and the work-energy theorem",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Potential energy, springs and conservation of energy",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Power",
+       "own": 41,
+       "status": "covered"
+      },
+      {
+       "topic": "Motion in a vertical circle",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Collisions",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-rotation",
+     "subject": "physics",
+     "chapter": "Rotational Motion",
+     "own": 55,
+     "pyq": 10,
+     "topics": [
+      {
+       "topic": "Centre of mass",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Moment of inertia and radius of gyration",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Torque, angular momentum and its conservation",
+       "own": 30,
+       "status": "covered"
+      },
+      {
+       "topic": "Rolling motion",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "Equilibrium of rigid bodies",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "p-gravitation",
+     "subject": "physics",
+     "chapter": "Gravitation",
+     "own": 51,
+     "pyq": 12,
+     "topics": [
+      {
+       "topic": "Law of gravitation and acceleration due to gravity",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "Kepler's laws",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Gravitational potential and energy",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Satellites and escape velocity",
+       "own": 29,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "p-matter",
+     "subject": "physics",
+     "chapter": "Properties of Solids and Liquids",
+     "own": 49,
+     "pyq": 6,
+     "topics": [
+      {
+       "topic": "Elasticity (stress, strain, moduli)",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Fluid pressure, Pascal's law and buoyancy",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Viscosity and Stokes' law",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Bernoulli's principle and continuity",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Surface tension and capillarity",
+       "own": 10,
+       "status": "thin"
+      },
+      {
+       "topic": "Thermal expansion and calorimetry",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Heat transfer: conduction, convection, radiation",
+       "own": 5,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-thermo",
+     "subject": "physics",
+     "chapter": "Thermodynamics",
+     "own": 65,
+     "pyq": 16,
+     "topics": [
+      {
+       "topic": "First law, heat, work and internal energy",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Thermodynamic processes (isothermal, adiabatic, cyclic)",
+       "own": 22,
+       "status": "covered"
+      },
+      {
+       "topic": "Second law, heat engines and refrigerators",
+       "own": 20,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "p-ktg",
+     "subject": "physics",
+     "chapter": "Kinetic Theory of Gases",
+     "own": 27,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Ideal gas equation",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Pressure, temperature and rms speed",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Degrees of freedom and specific heats",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Mean free path",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-shm-waves",
+     "subject": "physics",
+     "chapter": "Oscillations and Waves",
+     "own": 106,
+     "pyq": 20,
+     "topics": [
+      {
+       "topic": "Simple harmonic motion",
+       "own": 54,
+       "status": "covered"
+      },
+      {
+       "topic": "Spring and pendulum systems",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Wave motion and speed of waves",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Superposition, standing waves, strings and pipes",
+       "own": 21,
+       "status": "covered"
+      },
+      {
+       "topic": "Beats",
+       "own": 7,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-electrostatics",
+     "subject": "physics",
+     "chapter": "Electrostatics",
+     "own": 100,
+     "pyq": 31,
+     "topics": [
+      {
+       "topic": "Charges and Coulomb's law",
+       "own": 22,
+       "status": "covered"
+      },
+      {
+       "topic": "Electric field and dipole",
+       "own": 19,
+       "status": "thin"
+      },
+      {
+       "topic": "Gauss's law",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Electric potential and potential energy",
+       "own": 16,
+       "status": "thin"
+      },
+      {
+       "topic": "Capacitors and dielectrics",
+       "own": 25,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "p-current",
+     "subject": "physics",
+     "chapter": "Current Electricity",
+     "own": 68,
+     "pyq": 21,
+     "topics": [
+      {
+       "topic": "Drift velocity, Ohm's law and resistivity",
+       "own": 12,
+       "status": "thin"
+      },
+      {
+       "topic": "Combination of resistors",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Cells, emf and internal resistance",
+       "own": 20,
+       "status": "covered"
+      },
+      {
+       "topic": "Kirchhoff's laws, Wheatstone and metre bridge",
+       "own": 17,
+       "status": "thin"
+      },
+      {
+       "topic": "Electrical energy and power",
+       "own": 4,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-magnetism",
+     "subject": "physics",
+     "chapter": "Magnetic Effects of Current and Magnetism",
+     "own": 70,
+     "pyq": 29,
+     "topics": [
+      {
+       "topic": "Biot–Savart law",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Ampere's law and solenoids",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Force on moving charges (Lorentz force)",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Force and torque on current loops, galvanometer",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Magnetic dipole and bar magnet",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Magnetic materials",
+       "own": 8,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-emi-ac",
+     "subject": "physics",
+     "chapter": "Electromagnetic Induction and Alternating Currents",
+     "own": 55,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Faraday's and Lenz's laws, eddy currents",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "Self and mutual inductance",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "AC: rms values, reactance and impedance",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "LCR circuits, resonance and power",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "AC generator and transformer",
+       "own": 8,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-emw",
+     "subject": "physics",
+     "chapter": "Electromagnetic Waves",
+     "own": 3,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Displacement current and EM wave properties",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Electromagnetic spectrum and uses",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-optics",
+     "subject": "physics",
+     "chapter": "Optics",
+     "own": 91,
+     "pyq": 18,
+     "topics": [
+      {
+       "topic": "Reflection and spherical mirrors",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Refraction and total internal reflection",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Lenses and lens maker's formula",
+       "own": 17,
+       "status": "thin"
+      },
+      {
+       "topic": "Prism and dispersion",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Optical instruments",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Wavefronts and Huygens' principle",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Interference and Young's double slit",
+       "own": 27,
+       "status": "covered"
+      },
+      {
+       "topic": "Diffraction",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Polarisation",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-dual",
+     "subject": "physics",
+     "chapter": "Dual Nature of Matter and Radiation",
+     "own": 40,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Photoelectric effect",
+       "own": 25,
+       "status": "covered"
+      },
+      {
+       "topic": "Matter waves (de Broglie)",
+       "own": 15,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-atoms-nuclei",
+     "subject": "physics",
+     "chapter": "Atoms and Nuclei",
+     "own": 67,
+     "pyq": 13,
+     "topics": [
+      {
+       "topic": "Rutherford and Bohr models, hydrogen spectrum",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Nucleus, mass defect and binding energy",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Nuclear fission and fusion",
+       "own": 6,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-electronics",
+     "subject": "physics",
+     "chapter": "Electronic Devices",
+     "own": 53,
+     "pyq": 7,
+     "topics": [
+      {
+       "topic": "Semiconductors and p-n junction",
+       "own": 48,
+       "status": "covered"
+      },
+      {
+       "topic": "Diode as a rectifier",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "LED, photodiode, solar cell and Zener diode",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Logic gates",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "p-experiments",
+     "subject": "physics",
+     "chapter": "Experimental Skills",
+     "own": 0,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Vernier callipers and screw gauge",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Mechanics and heat experiments",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Electricity and optics experiments",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-basic",
+     "subject": "chemistry",
+     "chapter": "Some Basic Concepts in Chemistry",
+     "own": 16,
+     "pyq": 20,
+     "topics": [
+      {
+       "topic": "Laws of chemical combination and atomic masses",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Mole concept and molar mass",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Percentage composition, empirical and molecular formula",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Stoichiometry and limiting reagent",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-atom",
+     "subject": "chemistry",
+     "chapter": "Atomic Structure",
+     "own": 53,
+     "pyq": 5,
+     "topics": [
+      {
+       "topic": "Bohr model and hydrogen spectrum",
+       "own": 10,
+       "status": "thin"
+      },
+      {
+       "topic": "Dual nature, uncertainty and EM radiation",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Quantum numbers and orbitals",
+       "own": 24,
+       "status": "covered"
+      },
+      {
+       "topic": "Electronic configuration (Aufbau, Pauli, Hund)",
+       "own": 6,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-bonding",
+     "subject": "chemistry",
+     "chapter": "Chemical Bonding and Molecular Structure",
+     "own": 77,
+     "pyq": 7,
+     "topics": [
+      {
+       "topic": "Ionic bonding and lattice enthalpy",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Fajans' rule, polarity and dipole moment",
+       "own": 12,
+       "status": "thin"
+      },
+      {
+       "topic": "VSEPR theory and shapes of molecules",
+       "own": 23,
+       "status": "covered"
+      },
+      {
+       "topic": "Valence bond theory, hybridisation and resonance",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Molecular orbital theory and bond order",
+       "own": 19,
+       "status": "thin"
+      },
+      {
+       "topic": "Hydrogen bonding and metallic bonding",
+       "own": 6,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-thermo",
+     "subject": "chemistry",
+     "chapter": "Chemical Thermodynamics",
+     "own": 62,
+     "pyq": 9,
+     "topics": [
+      {
+       "topic": "System, state functions, work and heat",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "First law, enthalpy and heat capacity",
+       "own": 18,
+       "status": "thin"
+      },
+      {
+       "topic": "Hess's law and enthalpies of reactions",
+       "own": 16,
+       "status": "thin"
+      },
+      {
+       "topic": "Entropy, Gibbs energy and spontaneity",
+       "own": 21,
+       "status": "covered"
+      },
+      {
+       "topic": "Gibbs energy and equilibrium constant",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-solutions",
+     "subject": "chemistry",
+     "chapter": "Solutions",
+     "own": 51,
+     "pyq": 7,
+     "topics": [
+      {
+       "topic": "Concentration of solutions",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "Raoult's law, ideal and non-ideal solutions",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Colligative properties",
+       "own": 20,
+       "status": "covered"
+      },
+      {
+       "topic": "van't Hoff factor and abnormal molar mass",
+       "own": 9,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-equilibrium",
+     "subject": "chemistry",
+     "chapter": "Equilibrium",
+     "own": 75,
+     "pyq": 13,
+     "topics": [
+      {
+       "topic": "Physical equilibria and Henry's law",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Law of mass action, Kc and Kp",
+       "own": 25,
+       "status": "covered"
+      },
+      {
+       "topic": "Le Chatelier's principle",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Acids, bases and pH",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Hydrolysis of salts",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Buffer solutions",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Solubility product and common ion effect",
+       "own": 14,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-electrochem",
+     "subject": "chemistry",
+     "chapter": "Redox Reactions and Electrochemistry",
+     "own": 34,
+     "pyq": 5,
+     "topics": [
+      {
+       "topic": "Oxidation number and balancing redox reactions",
+       "own": 18,
+       "status": "thin"
+      },
+      {
+       "topic": "Conductance and Kohlrausch's law",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Galvanic cells and electrode potentials",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Nernst equation and Gibbs energy",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Electrolysis and Faraday's laws",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Batteries, fuel cells and corrosion",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-kinetics",
+     "subject": "chemistry",
+     "chapter": "Chemical Kinetics",
+     "own": 58,
+     "pyq": 7,
+     "topics": [
+      {
+       "topic": "Rate of reaction and factors",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Order, molecularity and rate law",
+       "own": 23,
+       "status": "covered"
+      },
+      {
+       "topic": "Integrated rate laws and half-life",
+       "own": 16,
+       "status": "thin"
+      },
+      {
+       "topic": "Temperature, Arrhenius equation and activation energy",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Collision theory",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-periodic",
+     "subject": "chemistry",
+     "chapter": "Classification of Elements and Periodicity",
+     "own": 59,
+     "pyq": 25,
+     "topics": [
+      {
+       "topic": "Periodic law and the periodic table",
+       "own": 59,
+       "status": "covered"
+      },
+      {
+       "topic": "Atomic and ionic radii",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Ionisation enthalpy and electron gain enthalpy",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Electronegativity, valence and reactivity",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-pblock",
+     "subject": "chemistry",
+     "chapter": "p-Block Elements",
+     "own": 44,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Group 13 (boron family)",
+       "own": 29,
+       "status": "covered"
+      },
+      {
+       "topic": "Group 14 (carbon family)",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Group 15 (nitrogen family)",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Group 16 (oxygen family)",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Group 17 (halogens)",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Group 18 (noble gases)",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "General trends and anomalous first elements",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-dfblock",
+     "subject": "chemistry",
+     "chapter": "d- and f-Block Elements",
+     "own": 21,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Properties of transition elements",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Potassium dichromate and permanganate",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Lanthanoids and lanthanoid contraction",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Actinoids",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-coord",
+     "subject": "chemistry",
+     "chapter": "Coordination Compounds",
+     "own": 29,
+     "pyq": 14,
+     "topics": [
+      {
+       "topic": "Werner's theory, ligands and denticity",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "IUPAC nomenclature of complexes",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Isomerism in complexes",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Valence bond theory of complexes",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Crystal field theory, colour and magnetism",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Stability and importance of complexes",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-purification",
+     "subject": "chemistry",
+     "chapter": "Purification and Characterisation of Organic Compounds",
+     "own": 0,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Methods of purification and chromatography",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Qualitative analysis of elements (Lassaigne's test)",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Quantitative analysis (Dumas, Kjeldahl, Carius)",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "c-goc",
+     "subject": "chemistry",
+     "chapter": "Some Basic Principles of Organic Chemistry",
+     "own": 33,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Classification and IUPAC nomenclature",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Structural isomerism",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Stereoisomerism (geometrical and optical)",
+       "own": 12,
+       "status": "thin"
+      },
+      {
+       "topic": "Reaction intermediates (carbocations, radicals, carbanions)",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Electronic effects (inductive, resonance, hyperconjugation)",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Acidity and basicity of organic compounds",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Types of organic reactions",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-hydrocarbons",
+     "subject": "chemistry",
+     "chapter": "Hydrocarbons",
+     "own": 22,
+     "pyq": 6,
+     "topics": [
+      {
+       "topic": "Alkanes and conformations",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Alkenes (Markovnikov, peroxide effect, ozonolysis)",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Alkynes",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Benzene, aromaticity and electrophilic substitution",
+       "own": 9,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-halo",
+     "subject": "chemistry",
+     "chapter": "Organic Compounds Containing Halogens",
+     "own": 14,
+     "pyq": 2,
+     "topics": [
+      {
+       "topic": "Preparation and properties of haloalkanes",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "SN1, SN2 and elimination mechanisms",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Haloarenes",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Polyhalogen compounds and uses",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-oxygen",
+     "subject": "chemistry",
+     "chapter": "Organic Compounds Containing Oxygen",
+     "own": 128,
+     "pyq": 11,
+     "topics": [
+      {
+       "topic": "Alcohols",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Phenols",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Ethers",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Aldehydes and ketones: nucleophilic addition",
+       "own": 79,
+       "status": "covered"
+      },
+      {
+       "topic": "Aldol, Cannizzaro and haloform reactions",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Carboxylic acids and derivatives",
+       "own": 25,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "c-nitrogen",
+     "subject": "chemistry",
+     "chapter": "Organic Compounds Containing Nitrogen",
+     "own": 4,
+     "pyq": 7,
+     "topics": [
+      {
+       "topic": "Amines: structure and basicity",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Preparation and reactions of amines",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Diazonium salts",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-biomolecules",
+     "subject": "chemistry",
+     "chapter": "Biomolecules",
+     "own": 7,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Carbohydrates",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Amino acids and proteins",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Enzymes, vitamins and hormones",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Nucleic acids",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "c-practical",
+     "subject": "chemistry",
+     "chapter": "Principles Related to Practical Chemistry",
+     "own": 10,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Detection of elements and functional groups",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Qualitative salt analysis",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Titrations and indicators",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Preparations and experiments",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "b-living",
+     "subject": "biology",
+     "chapter": "The Living World",
+     "own": 8,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Characteristics of living organisms and taxonomy",
+       "own": 8,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-classification",
+     "subject": "biology",
+     "chapter": "Biological Classification",
+     "own": 54,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Five-kingdom classification and Monera",
+       "own": 21,
+       "status": "covered"
+      },
+      {
+       "topic": "Protista",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Fungi",
+       "own": 15,
+       "status": "thin"
+      },
+      {
+       "topic": "Viruses, viroids and lichens",
+       "own": 9,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-plant-kingdom",
+     "subject": "biology",
+     "chapter": "Plant Kingdom",
+     "own": 21,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Algae",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "Bryophytes and pteridophytes",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Gymnosperms and angiosperms",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Plant life cycles and alternation of generations",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "b-animal-kingdom",
+     "subject": "biology",
+     "chapter": "Animal Kingdom",
+     "own": 22,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Basis of classification",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Non-chordates",
+       "own": 17,
+       "status": "thin"
+      },
+      {
+       "topic": "Chordates",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-morphology",
+     "subject": "biology",
+     "chapter": "Morphology of Flowering Plants",
+     "own": 31,
+     "pyq": 54,
+     "topics": [
+      {
+       "topic": "Root, stem and leaf",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Inflorescence and flower",
+       "own": 21,
+       "status": "covered"
+      },
+      {
+       "topic": "Fruit, seed and families",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-anatomy",
+     "subject": "biology",
+     "chapter": "Anatomy of Flowering Plants",
+     "own": 31,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Plant tissues",
+       "own": 16,
+       "status": "thin"
+      },
+      {
+       "topic": "Tissue systems and anatomy of root, stem and leaf",
+       "own": 10,
+       "status": "thin"
+      },
+      {
+       "topic": "Secondary growth",
+       "own": 5,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-animal-structure",
+     "subject": "biology",
+     "chapter": "Structural Organisation in Animals",
+     "own": 37,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Animal tissues",
+       "own": 21,
+       "status": "covered"
+      },
+      {
+       "topic": "Frog: morphology and anatomy",
+       "own": 7,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-cell",
+     "subject": "biology",
+     "chapter": "Cell: The Unit of Life",
+     "own": 69,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Cell theory, prokaryotic and eukaryotic cells",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Cell membrane and cell wall",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "Cell organelles",
+       "own": 38,
+       "status": "covered"
+      },
+      {
+       "topic": "Nucleus and chromosomes",
+       "own": 11,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-biomolecules",
+     "subject": "biology",
+     "chapter": "Biomolecules",
+     "own": 45,
+     "pyq": 36,
+     "topics": [
+      {
+       "topic": "Carbohydrates, lipids and amino acids",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Proteins and nucleic acids",
+       "own": 20,
+       "status": "covered"
+      },
+      {
+       "topic": "Enzymes",
+       "own": 11,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-cell-cycle",
+     "subject": "biology",
+     "chapter": "Cell Cycle and Cell Division",
+     "own": 52,
+     "pyq": 32,
+     "topics": [
+      {
+       "topic": "Cell cycle and interphase",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "Mitosis",
+       "own": 26,
+       "status": "covered"
+      },
+      {
+       "topic": "Meiosis",
+       "own": 13,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-photosynthesis",
+     "subject": "biology",
+     "chapter": "Photosynthesis in Higher Plants",
+     "own": 45,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Pigments and light reaction",
+       "own": 17,
+       "status": "thin"
+      },
+      {
+       "topic": "Calvin cycle, C4 pathway and photorespiration",
+       "own": 22,
+       "status": "covered"
+      },
+      {
+       "topic": "Factors affecting photosynthesis",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-respiration-plants",
+     "subject": "biology",
+     "chapter": "Respiration in Plants",
+     "own": 21,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Glycolysis and fermentation",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Krebs cycle and electron transport",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "Respiratory quotient and amphibolic pathway",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-plant-growth",
+     "subject": "biology",
+     "chapter": "Plant Growth and Development",
+     "own": 27,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Growth, differentiation and development",
+       "own": 2,
+       "status": "thin"
+      },
+      {
+       "topic": "Plant growth regulators",
+       "own": 21,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "b-breathing",
+     "subject": "biology",
+     "chapter": "Breathing and Exchange of Gases",
+     "own": 17,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Respiratory organs and mechanism of breathing",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Exchange and transport of gases",
+       "own": 7,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-circulation",
+     "subject": "biology",
+     "chapter": "Body Fluids and Circulation",
+     "own": 27,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Blood, lymph and blood groups",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Human heart and cardiac cycle",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Double circulation and disorders",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-excretion",
+     "subject": "biology",
+     "chapter": "Excretory Products and their Elimination",
+     "own": 21,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Modes of excretion and human excretory system",
+       "own": 9,
+       "status": "thin"
+      },
+      {
+       "topic": "Urine formation and its regulation",
+       "own": 10,
+       "status": "thin"
+      },
+      {
+       "topic": "Disorders and role of other organs",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-locomotion",
+     "subject": "biology",
+     "chapter": "Locomotion and Movement",
+     "own": 6,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Muscle and muscle contraction",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Skeletal system and joints",
+       "own": 0,
+       "status": "missing"
+      },
+      {
+       "topic": "Disorders of muscles and bones",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "b-neural",
+     "subject": "biology",
+     "chapter": "Neural Control and Coordination",
+     "own": 16,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Neuron and nerve impulse",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Central nervous system and reflexes",
+       "own": 5,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-chemical",
+     "subject": "biology",
+     "chapter": "Chemical Coordination and Integration",
+     "own": 47,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Endocrine glands and hormones",
+       "own": 44,
+       "status": "covered"
+      },
+      {
+       "topic": "Mechanism of hormone action and disorders",
+       "own": 3,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-plant-repro",
+     "subject": "biology",
+     "chapter": "Sexual Reproduction in Flowering Plants",
+     "own": 21,
+     "pyq": 39,
+     "topics": [
+      {
+       "topic": "Flower structure, microsporogenesis and megasporogenesis",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Pollination",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Double fertilisation, endosperm, embryo and seed",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Apomixis and polyembryony",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "b-human-repro",
+     "subject": "biology",
+     "chapter": "Human Reproduction",
+     "own": 17,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Male and female reproductive systems",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Gametogenesis and menstrual cycle",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Fertilisation, implantation, pregnancy and parturition",
+       "own": 5,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-repro-health",
+     "subject": "biology",
+     "chapter": "Reproductive Health",
+     "own": 2,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Contraception and population",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "STIs and assisted reproductive technologies",
+       "own": 1,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-inheritance",
+     "subject": "biology",
+     "chapter": "Principles of Inheritance and Variation",
+     "own": 53,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Mendel's laws and monohybrid/dihybrid crosses",
+       "own": 27,
+       "status": "covered"
+      },
+      {
+       "topic": "Incomplete dominance, co-dominance and multiple alleles",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Chromosomal theory, linkage and sex determination",
+       "own": 7,
+       "status": "thin"
+      },
+      {
+       "topic": "Mutation and genetic disorders",
+       "own": 12,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-molecular",
+     "subject": "biology",
+     "chapter": "Molecular Basis of Inheritance",
+     "own": 37,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "DNA structure, packaging and search for genetic material",
+       "own": 4,
+       "status": "thin"
+      },
+      {
+       "topic": "Replication",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Transcription and genetic code",
+       "own": 10,
+       "status": "thin"
+      },
+      {
+       "topic": "Translation and regulation (lac operon)",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "Human Genome Project and DNA fingerprinting",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "b-evolution",
+     "subject": "biology",
+     "chapter": "Evolution",
+     "own": 28,
+     "pyq": 93,
+     "topics": [
+      {
+       "topic": "Origin of life and evidence of evolution",
+       "own": 11,
+       "status": "thin"
+      },
+      {
+       "topic": "Mechanism: Darwin, Hardy-Weinberg and natural selection",
+       "own": 14,
+       "status": "thin"
+      },
+      {
+       "topic": "Human evolution",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "b-health",
+     "subject": "biology",
+     "chapter": "Human Health and Disease",
+     "own": 34,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Common diseases in humans",
+       "own": 25,
+       "status": "covered"
+      },
+      {
+       "topic": "Immunity and vaccination",
+       "own": 8,
+       "status": "thin"
+      },
+      {
+       "topic": "AIDS and cancer",
+       "own": 1,
+       "status": "thin"
+      },
+      {
+       "topic": "Drugs and alcohol abuse",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "b-microbes",
+     "subject": "biology",
+     "chapter": "Microbes in Human Welfare",
+     "own": 27,
+     "pyq": 21,
+     "topics": [
+      {
+       "topic": "Microbes in household products and industry",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Microbes in sewage treatment, biogas, biocontrol and biofertilisers",
+       "own": 21,
+       "status": "covered"
+      }
+     ]
+    },
+    {
+     "id": "b-biotech-principles",
+     "subject": "biology",
+     "chapter": "Biotechnology: Principles and Processes",
+     "own": 35,
+     "pyq": 11,
+     "topics": [
+      {
+       "topic": "Restriction enzymes and cloning vectors",
+       "own": 20,
+       "status": "covered"
+      },
+      {
+       "topic": "Recombinant DNA processes",
+       "own": 15,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-biotech-apps",
+     "subject": "biology",
+     "chapter": "Biotechnology and its Applications",
+     "own": 5,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Applications in agriculture (Bt crops, RNAi)",
+       "own": 5,
+       "status": "thin"
+      },
+      {
+       "topic": "Applications in medicine, transgenic animals and ethics",
+       "own": 0,
+       "status": "missing"
+      }
+     ]
+    },
+    {
+     "id": "b-organisms",
+     "subject": "biology",
+     "chapter": "Organisms and Populations",
+     "own": 33,
+     "pyq": 34,
+     "topics": [
+      {
+       "topic": "Population attributes and growth",
+       "own": 10,
+       "status": "thin"
+      },
+      {
+       "topic": "Population interactions",
+       "own": 13,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-ecosystem",
+     "subject": "biology",
+     "chapter": "Ecosystem",
+     "own": 24,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Structure, productivity and decomposition",
+       "own": 3,
+       "status": "thin"
+      },
+      {
+       "topic": "Energy flow and ecological pyramids",
+       "own": 13,
+       "status": "thin"
+      },
+      {
+       "topic": "Ecological succession and nutrient cycles",
+       "own": 6,
+       "status": "thin"
+      }
+     ]
+    },
+    {
+     "id": "b-biodiversity",
+     "subject": "biology",
+     "chapter": "Biodiversity and its Conservation",
+     "own": 8,
+     "pyq": 0,
+     "topics": [
+      {
+       "topic": "Patterns and importance of biodiversity",
+       "own": 6,
+       "status": "thin"
+      },
+      {
+       "topic": "Loss of biodiversity and conservation",
+       "own": 2,
+       "status": "thin"
+      }
+     ]
+    }
+   ],
+   "covered": 39,
+   "thin": 203,
+   "missing": 34,
+   "topics": 276
+  }
+ }
+}

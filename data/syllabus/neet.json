@@ -1,0 +1,802 @@
+{
+ "exam": "NEET",
+ "source": {
+  "title": "NEET (UG) 2026 syllabus, finalised by the National Medical Commission (NMC)",
+  "publisher": "National Medical Commission / NTA",
+  "url": "https://www.nmc.org.in/",
+  "page": "https://neet.nta.nic.in/",
+  "published": "2025-12-22 (as reported)",
+  "checked": "2026-11-29",
+  "forYear": 2027,
+  "official2027": false,
+  "note": "The NEET (UG) 2027 syllabus was not published on 29 Nov 2026 (expected from NMC early 2027). Lists follow the NMC 2026 syllabus (no change from 2025). Re-check when NMC publishes 2027."
+ },
+ "subjects": {
+  "physics": [
+   {
+    "id": "p-units",
+    "chapter": "Units and Measurements",
+    "class": 11,
+    "topics": [
+     "Units, SI system and significant figures",
+     "Errors in measurement",
+     "Dimensional analysis"
+    ]
+   },
+   {
+    "id": "p-kinematics",
+    "chapter": "Kinematics",
+    "class": 11,
+    "topics": [
+     "Motion in a straight line and graphs",
+     "Relative velocity",
+     "Projectile motion",
+     "Uniform circular motion (kinematics)"
+    ]
+   },
+   {
+    "id": "p-nlm",
+    "chapter": "Laws of Motion",
+    "class": 11,
+    "topics": [
+     "Newton's laws, momentum and impulse",
+     "Pulleys, constraints and equilibrium of forces",
+     "Friction",
+     "Dynamics of circular motion (banking)"
+    ]
+   },
+   {
+    "id": "p-wep",
+    "chapter": "Work, Energy and Power",
+    "class": 11,
+    "topics": [
+     "Work and the work-energy theorem",
+     "Potential energy, springs and conservation of energy",
+     "Power",
+     "Motion in a vertical circle",
+     "Collisions"
+    ]
+   },
+   {
+    "id": "p-rotation",
+    "chapter": "Rotational Motion",
+    "class": 11,
+    "topics": [
+     "Centre of mass",
+     "Moment of inertia and radius of gyration",
+     "Torque, angular momentum and its conservation",
+     "Rolling motion",
+     "Equilibrium of rigid bodies"
+    ]
+   },
+   {
+    "id": "p-gravitation",
+    "chapter": "Gravitation",
+    "class": 11,
+    "topics": [
+     "Law of gravitation and acceleration due to gravity",
+     "Kepler's laws",
+     "Gravitational potential and energy",
+     "Satellites and escape velocity"
+    ]
+   },
+   {
+    "id": "p-matter",
+    "chapter": "Properties of Solids and Liquids",
+    "class": 11,
+    "topics": [
+     "Elasticity (stress, strain, moduli)",
+     "Fluid pressure, Pascal's law and buoyancy",
+     "Viscosity and Stokes' law",
+     "Bernoulli's principle and continuity",
+     "Surface tension and capillarity",
+     "Thermal expansion and calorimetry",
+     "Heat transfer: conduction, convection, radiation"
+    ]
+   },
+   {
+    "id": "p-thermo",
+    "chapter": "Thermodynamics",
+    "class": 11,
+    "topics": [
+     "First law, heat, work and internal energy",
+     "Thermodynamic processes (isothermal, adiabatic, cyclic)",
+     "Second law, heat engines and refrigerators"
+    ]
+   },
+   {
+    "id": "p-ktg",
+    "chapter": "Kinetic Theory of Gases",
+    "class": 11,
+    "topics": [
+     "Ideal gas equation",
+     "Pressure, temperature and rms speed",
+     "Degrees of freedom and specific heats",
+     "Mean free path"
+    ]
+   },
+   {
+    "id": "p-shm-waves",
+    "chapter": "Oscillations and Waves",
+    "class": 11,
+    "topics": [
+     "Simple harmonic motion",
+     "Spring and pendulum systems",
+     "Wave motion and speed of waves",
+     "Superposition, standing waves, strings and pipes",
+     "Beats"
+    ]
+   },
+   {
+    "id": "p-electrostatics",
+    "chapter": "Electrostatics",
+    "class": 12,
+    "topics": [
+     "Charges and Coulomb's law",
+     "Electric field and dipole",
+     "Gauss's law",
+     "Electric potential and potential energy",
+     "Capacitors and dielectrics"
+    ]
+   },
+   {
+    "id": "p-current",
+    "chapter": "Current Electricity",
+    "class": 12,
+    "topics": [
+     "Drift velocity, Ohm's law and resistivity",
+     "Combination of resistors",
+     "Cells, emf and internal resistance",
+     "Kirchhoff's laws, Wheatstone and metre bridge",
+     "Electrical energy and power"
+    ]
+   },
+   {
+    "id": "p-magnetism",
+    "chapter": "Magnetic Effects of Current and Magnetism",
+    "class": 12,
+    "topics": [
+     "Biot–Savart law",
+     "Ampere's law and solenoids",
+     "Force on moving charges (Lorentz force)",
+     "Force and torque on current loops, galvanometer",
+     "Magnetic dipole and bar magnet",
+     "Magnetic materials"
+    ]
+   },
+   {
+    "id": "p-emi-ac",
+    "chapter": "Electromagnetic Induction and Alternating Currents",
+    "class": 12,
+    "topics": [
+     "Faraday's and Lenz's laws, eddy currents",
+     "Self and mutual inductance",
+     "AC: rms values, reactance and impedance",
+     "LCR circuits, resonance and power",
+     "AC generator and transformer"
+    ]
+   },
+   {
+    "id": "p-emw",
+    "chapter": "Electromagnetic Waves",
+    "class": 12,
+    "topics": [
+     "Displacement current and EM wave properties",
+     "Electromagnetic spectrum and uses"
+    ]
+   },
+   {
+    "id": "p-optics",
+    "chapter": "Optics",
+    "class": 12,
+    "topics": [
+     "Reflection and spherical mirrors",
+     "Refraction and total internal reflection",
+     "Lenses and lens maker's formula",
+     "Prism and dispersion",
+     "Optical instruments",
+     "Wavefronts and Huygens' principle",
+     "Interference and Young's double slit",
+     "Diffraction",
+     "Polarisation"
+    ]
+   },
+   {
+    "id": "p-dual",
+    "chapter": "Dual Nature of Matter and Radiation",
+    "class": 12,
+    "topics": [
+     "Photoelectric effect",
+     "Matter waves (de Broglie)"
+    ]
+   },
+   {
+    "id": "p-atoms-nuclei",
+    "chapter": "Atoms and Nuclei",
+    "class": 12,
+    "topics": [
+     "Rutherford and Bohr models, hydrogen spectrum",
+     "Nucleus, mass defect and binding energy",
+     "Nuclear fission and fusion"
+    ]
+   },
+   {
+    "id": "p-electronics",
+    "chapter": "Electronic Devices",
+    "class": 12,
+    "topics": [
+     "Semiconductors and p-n junction",
+     "Diode as a rectifier",
+     "LED, photodiode, solar cell and Zener diode",
+     "Logic gates"
+    ]
+   },
+   {
+    "id": "p-experiments",
+    "chapter": "Experimental Skills",
+    "class": 12,
+    "topics": [
+     "Vernier callipers and screw gauge",
+     "Mechanics and heat experiments",
+     "Electricity and optics experiments"
+    ]
+   }
+  ],
+  "chemistry": [
+   {
+    "id": "c-basic",
+    "chapter": "Some Basic Concepts in Chemistry",
+    "class": 11,
+    "topics": [
+     "Laws of chemical combination and atomic masses",
+     "Mole concept and molar mass",
+     "Percentage composition, empirical and molecular formula",
+     "Stoichiometry and limiting reagent"
+    ]
+   },
+   {
+    "id": "c-atom",
+    "chapter": "Atomic Structure",
+    "class": 11,
+    "topics": [
+     "Bohr model and hydrogen spectrum",
+     "Dual nature, uncertainty and EM radiation",
+     "Quantum numbers and orbitals",
+     "Electronic configuration (Aufbau, Pauli, Hund)"
+    ]
+   },
+   {
+    "id": "c-bonding",
+    "chapter": "Chemical Bonding and Molecular Structure",
+    "class": 11,
+    "topics": [
+     "Ionic bonding and lattice enthalpy",
+     "Fajans' rule, polarity and dipole moment",
+     "VSEPR theory and shapes of molecules",
+     "Valence bond theory, hybridisation and resonance",
+     "Molecular orbital theory and bond order",
+     "Hydrogen bonding and metallic bonding"
+    ]
+   },
+   {
+    "id": "c-thermo",
+    "chapter": "Chemical Thermodynamics",
+    "class": 11,
+    "topics": [
+     "System, state functions, work and heat",
+     "First law, enthalpy and heat capacity",
+     "Hess's law and enthalpies of reactions",
+     "Entropy, Gibbs energy and spontaneity",
+     "Gibbs energy and equilibrium constant"
+    ]
+   },
+   {
+    "id": "c-solutions",
+    "chapter": "Solutions",
+    "class": 12,
+    "topics": [
+     "Concentration of solutions",
+     "Raoult's law, ideal and non-ideal solutions",
+     "Colligative properties",
+     "van't Hoff factor and abnormal molar mass"
+    ]
+   },
+   {
+    "id": "c-equilibrium",
+    "chapter": "Equilibrium",
+    "class": 11,
+    "topics": [
+     "Physical equilibria and Henry's law",
+     "Law of mass action, Kc and Kp",
+     "Le Chatelier's principle",
+     "Acids, bases and pH",
+     "Hydrolysis of salts",
+     "Buffer solutions",
+     "Solubility product and common ion effect"
+    ]
+   },
+   {
+    "id": "c-electrochem",
+    "chapter": "Redox Reactions and Electrochemistry",
+    "class": 12,
+    "topics": [
+     "Oxidation number and balancing redox reactions",
+     "Conductance and Kohlrausch's law",
+     "Galvanic cells and electrode potentials",
+     "Nernst equation and Gibbs energy",
+     "Electrolysis and Faraday's laws",
+     "Batteries, fuel cells and corrosion"
+    ]
+   },
+   {
+    "id": "c-kinetics",
+    "chapter": "Chemical Kinetics",
+    "class": 12,
+    "topics": [
+     "Rate of reaction and factors",
+     "Order, molecularity and rate law",
+     "Integrated rate laws and half-life",
+     "Temperature, Arrhenius equation and activation energy",
+     "Collision theory"
+    ]
+   },
+   {
+    "id": "c-periodic",
+    "chapter": "Classification of Elements and Periodicity",
+    "class": 11,
+    "topics": [
+     "Periodic law and the periodic table",
+     "Atomic and ionic radii",
+     "Ionisation enthalpy and electron gain enthalpy",
+     "Electronegativity, valence and reactivity"
+    ]
+   },
+   {
+    "id": "c-pblock",
+    "chapter": "p-Block Elements",
+    "class": 12,
+    "topics": [
+     "Group 13 (boron family)",
+     "Group 14 (carbon family)",
+     "Group 15 (nitrogen family)",
+     "Group 16 (oxygen family)",
+     "Group 17 (halogens)",
+     "Group 18 (noble gases)",
+     "General trends and anomalous first elements"
+    ]
+   },
+   {
+    "id": "c-dfblock",
+    "chapter": "d- and f-Block Elements",
+    "class": 12,
+    "topics": [
+     "Properties of transition elements",
+     "Potassium dichromate and permanganate",
+     "Lanthanoids and lanthanoid contraction",
+     "Actinoids"
+    ]
+   },
+   {
+    "id": "c-coord",
+    "chapter": "Coordination Compounds",
+    "class": 12,
+    "topics": [
+     "Werner's theory, ligands and denticity",
+     "IUPAC nomenclature of complexes",
+     "Isomerism in complexes",
+     "Valence bond theory of complexes",
+     "Crystal field theory, colour and magnetism",
+     "Stability and importance of complexes"
+    ]
+   },
+   {
+    "id": "c-purification",
+    "chapter": "Purification and Characterisation of Organic Compounds",
+    "class": 11,
+    "topics": [
+     "Methods of purification and chromatography",
+     "Qualitative analysis of elements (Lassaigne's test)",
+     "Quantitative analysis (Dumas, Kjeldahl, Carius)"
+    ]
+   },
+   {
+    "id": "c-goc",
+    "chapter": "Some Basic Principles of Organic Chemistry",
+    "class": 11,
+    "topics": [
+     "Classification and IUPAC nomenclature",
+     "Structural isomerism",
+     "Stereoisomerism (geometrical and optical)",
+     "Reaction intermediates (carbocations, radicals, carbanions)",
+     "Electronic effects (inductive, resonance, hyperconjugation)",
+     "Acidity and basicity of organic compounds",
+     "Types of organic reactions"
+    ]
+   },
+   {
+    "id": "c-hydrocarbons",
+    "chapter": "Hydrocarbons",
+    "class": 11,
+    "topics": [
+     "Alkanes and conformations",
+     "Alkenes (Markovnikov, peroxide effect, ozonolysis)",
+     "Alkynes",
+     "Benzene, aromaticity and electrophilic substitution"
+    ]
+   },
+   {
+    "id": "c-halo",
+    "chapter": "Organic Compounds Containing Halogens",
+    "class": 12,
+    "topics": [
+     "Preparation and properties of haloalkanes",
+     "SN1, SN2 and elimination mechanisms",
+     "Haloarenes",
+     "Polyhalogen compounds and uses"
+    ]
+   },
+   {
+    "id": "c-oxygen",
+    "chapter": "Organic Compounds Containing Oxygen",
+    "class": 12,
+    "topics": [
+     "Alcohols",
+     "Phenols",
+     "Ethers",
+     "Aldehydes and ketones: nucleophilic addition",
+     "Aldol, Cannizzaro and haloform reactions",
+     "Carboxylic acids and derivatives"
+    ]
+   },
+   {
+    "id": "c-nitrogen",
+    "chapter": "Organic Compounds Containing Nitrogen",
+    "class": 12,
+    "topics": [
+     "Amines: structure and basicity",
+     "Preparation and reactions of amines",
+     "Diazonium salts"
+    ]
+   },
+   {
+    "id": "c-biomolecules",
+    "chapter": "Biomolecules",
+    "class": 12,
+    "topics": [
+     "Carbohydrates",
+     "Amino acids and proteins",
+     "Enzymes, vitamins and hormones",
+     "Nucleic acids"
+    ]
+   },
+   {
+    "id": "c-practical",
+    "chapter": "Principles Related to Practical Chemistry",
+    "class": 12,
+    "topics": [
+     "Detection of elements and functional groups",
+     "Qualitative salt analysis",
+     "Titrations and indicators",
+     "Preparations and experiments"
+    ]
+   }
+  ],
+  "biology": [
+   {
+    "id": "b-living",
+    "chapter": "The Living World",
+    "class": 11,
+    "topics": [
+     "Characteristics of living organisms and taxonomy"
+    ]
+   },
+   {
+    "id": "b-classification",
+    "chapter": "Biological Classification",
+    "class": 11,
+    "topics": [
+     "Five-kingdom classification and Monera",
+     "Protista",
+     "Fungi",
+     "Viruses, viroids and lichens"
+    ]
+   },
+   {
+    "id": "b-plant-kingdom",
+    "chapter": "Plant Kingdom",
+    "class": 11,
+    "topics": [
+     "Algae",
+     "Bryophytes and pteridophytes",
+     "Gymnosperms and angiosperms",
+     "Plant life cycles and alternation of generations"
+    ]
+   },
+   {
+    "id": "b-animal-kingdom",
+    "chapter": "Animal Kingdom",
+    "class": 11,
+    "topics": [
+     "Basis of classification",
+     "Non-chordates",
+     "Chordates"
+    ]
+   },
+   {
+    "id": "b-morphology",
+    "chapter": "Morphology of Flowering Plants",
+    "class": 11,
+    "topics": [
+     "Root, stem and leaf",
+     "Inflorescence and flower",
+     "Fruit, seed and families"
+    ]
+   },
+   {
+    "id": "b-anatomy",
+    "chapter": "Anatomy of Flowering Plants",
+    "class": 11,
+    "topics": [
+     "Plant tissues",
+     "Tissue systems and anatomy of root, stem and leaf",
+     "Secondary growth"
+    ]
+   },
+   {
+    "id": "b-animal-structure",
+    "chapter": "Structural Organisation in Animals",
+    "class": 11,
+    "topics": [
+     "Animal tissues",
+     "Frog: morphology and anatomy"
+    ]
+   },
+   {
+    "id": "b-cell",
+    "chapter": "Cell: The Unit of Life",
+    "class": 11,
+    "topics": [
+     "Cell theory, prokaryotic and eukaryotic cells",
+     "Cell membrane and cell wall",
+     "Cell organelles",
+     "Nucleus and chromosomes"
+    ]
+   },
+   {
+    "id": "b-biomolecules",
+    "chapter": "Biomolecules",
+    "class": 11,
+    "topics": [
+     "Carbohydrates, lipids and amino acids",
+     "Proteins and nucleic acids",
+     "Enzymes"
+    ]
+   },
+   {
+    "id": "b-cell-cycle",
+    "chapter": "Cell Cycle and Cell Division",
+    "class": 11,
+    "topics": [
+     "Cell cycle and interphase",
+     "Mitosis",
+     "Meiosis"
+    ]
+   },
+   {
+    "id": "b-photosynthesis",
+    "chapter": "Photosynthesis in Higher Plants",
+    "class": 11,
+    "topics": [
+     "Pigments and light reaction",
+     "Calvin cycle, C4 pathway and photorespiration",
+     "Factors affecting photosynthesis"
+    ]
+   },
+   {
+    "id": "b-respiration-plants",
+    "chapter": "Respiration in Plants",
+    "class": 11,
+    "topics": [
+     "Glycolysis and fermentation",
+     "Krebs cycle and electron transport",
+     "Respiratory quotient and amphibolic pathway"
+    ]
+   },
+   {
+    "id": "b-plant-growth",
+    "chapter": "Plant Growth and Development",
+    "class": 11,
+    "topics": [
+     "Growth, differentiation and development",
+     "Plant growth regulators"
+    ]
+   },
+   {
+    "id": "b-breathing",
+    "chapter": "Breathing and Exchange of Gases",
+    "class": 11,
+    "topics": [
+     "Respiratory organs and mechanism of breathing",
+     "Exchange and transport of gases"
+    ]
+   },
+   {
+    "id": "b-circulation",
+    "chapter": "Body Fluids and Circulation",
+    "class": 11,
+    "topics": [
+     "Blood, lymph and blood groups",
+     "Human heart and cardiac cycle",
+     "Double circulation and disorders"
+    ]
+   },
+   {
+    "id": "b-excretion",
+    "chapter": "Excretory Products and their Elimination",
+    "class": 11,
+    "topics": [
+     "Modes of excretion and human excretory system",
+     "Urine formation and its regulation",
+     "Disorders and role of other organs"
+    ]
+   },
+   {
+    "id": "b-locomotion",
+    "chapter": "Locomotion and Movement",
+    "class": 11,
+    "topics": [
+     "Muscle and muscle contraction",
+     "Skeletal system and joints",
+     "Disorders of muscles and bones"
+    ]
+   },
+   {
+    "id": "b-neural",
+    "chapter": "Neural Control and Coordination",
+    "class": 11,
+    "topics": [
+     "Neuron and nerve impulse",
+     "Central nervous system and reflexes"
+    ]
+   },
+   {
+    "id": "b-chemical",
+    "chapter": "Chemical Coordination and Integration",
+    "class": 11,
+    "topics": [
+     "Endocrine glands and hormones",
+     "Mechanism of hormone action and disorders"
+    ]
+   },
+   {
+    "id": "b-plant-repro",
+    "chapter": "Sexual Reproduction in Flowering Plants",
+    "class": 12,
+    "topics": [
+     "Flower structure, microsporogenesis and megasporogenesis",
+     "Pollination",
+     "Double fertilisation, endosperm, embryo and seed",
+     "Apomixis and polyembryony"
+    ]
+   },
+   {
+    "id": "b-human-repro",
+    "chapter": "Human Reproduction",
+    "class": 12,
+    "topics": [
+     "Male and female reproductive systems",
+     "Gametogenesis and menstrual cycle",
+     "Fertilisation, implantation, pregnancy and parturition"
+    ]
+   },
+   {
+    "id": "b-repro-health",
+    "chapter": "Reproductive Health",
+    "class": 12,
+    "topics": [
+     "Contraception and population",
+     "STIs and assisted reproductive technologies"
+    ]
+   },
+   {
+    "id": "b-inheritance",
+    "chapter": "Principles of Inheritance and Variation",
+    "class": 12,
+    "topics": [
+     "Mendel's laws and monohybrid/dihybrid crosses",
+     "Incomplete dominance, co-dominance and multiple alleles",
+     "Chromosomal theory, linkage and sex determination",
+     "Mutation and genetic disorders"
+    ]
+   },
+   {
+    "id": "b-molecular",
+    "chapter": "Molecular Basis of Inheritance",
+    "class": 12,
+    "topics": [
+     "DNA structure, packaging and search for genetic material",
+     "Replication",
+     "Transcription and genetic code",
+     "Translation and regulation (lac operon)",
+     "Human Genome Project and DNA fingerprinting"
+    ]
+   },
+   {
+    "id": "b-evolution",
+    "chapter": "Evolution",
+    "class": 12,
+    "topics": [
+     "Origin of life and evidence of evolution",
+     "Mechanism: Darwin, Hardy-Weinberg and natural selection",
+     "Human evolution"
+    ]
+   },
+   {
+    "id": "b-health",
+    "chapter": "Human Health and Disease",
+    "class": 12,
+    "topics": [
+     "Common diseases in humans",
+     "Immunity and vaccination",
+     "AIDS and cancer",
+     "Drugs and alcohol abuse"
+    ]
+   },
+   {
+    "id": "b-microbes",
+    "chapter": "Microbes in Human Welfare",
+    "class": 12,
+    "topics": [
+     "Microbes in household products and industry",
+     "Microbes in sewage treatment, biogas, biocontrol and biofertilisers"
+    ]
+   },
+   {
+    "id": "b-biotech-principles",
+    "chapter": "Biotechnology: Principles and Processes",
+    "class": 12,
+    "topics": [
+     "Restriction enzymes and cloning vectors",
+     "Recombinant DNA processes"
+    ]
+   },
+   {
+    "id": "b-biotech-apps",
+    "chapter": "Biotechnology and its Applications",
+    "class": 12,
+    "topics": [
+     "Applications in agriculture (Bt crops, RNAi)",
+     "Applications in medicine, transgenic animals and ethics"
+    ]
+   },
+   {
+    "id": "b-organisms",
+    "chapter": "Organisms and Populations",
+    "class": 12,
+    "topics": [
+     "Population attributes and growth",
+     "Population interactions"
+    ]
+   },
+   {
+    "id": "b-ecosystem",
+    "chapter": "Ecosystem",
+    "class": 12,
+    "topics": [
+     "Structure, productivity and decomposition",
+     "Energy flow and ecological pyramids",
+     "Ecological succession and nutrient cycles"
+    ]
+   },
+   {
+    "id": "b-biodiversity",
+    "chapter": "Biodiversity and its Conservation",
+    "class": 12,
+    "topics": [
+     "Patterns and importance of biodiversity",
+     "Loss of biodiversity and conservation"
+    ]
+   }
+  ]
+ }
+}
