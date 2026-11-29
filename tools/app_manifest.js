@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 
 // Raise when a web build needs Android code newer than an installed app has (the app then waits for a Play update).
 const MIN_NATIVE = 6;
-const SERVER_ONLY = [/^data\/pyq\//, /^\.well-known\//, /^_headers$/, /^_redirects$/, /^sw\.js$/, /^plans\.html$/, /^app-signin\.(html|js)$/, /^app-manifest\.json$/, /^asset-manifest\.json$/];
+const SERVER_ONLY = [/^data\/pyq\//, /^\.well-known\//, /^_headers$/, /^_redirects$/, /^sw\.js$/, /^plans\.html$/, /^app-signin\.(html|js)$/, /^admin\.(html|js)$/, /^app-manifest\.json$/, /^asset-manifest\.json$/];
 
 function walk(dir, base = dir, out = []) {
   for (const f of fs.readdirSync(dir).sort()) {

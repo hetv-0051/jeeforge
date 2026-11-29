@@ -26,5 +26,6 @@ run "e2e app Google sign-in v8.1" node tools/e2e_appsignin.js
 run "e2e syllabus v8.1"     node tools/e2e_syllabus.js
 run "e2e functions v8.1"    node tools/e2e_functions.js
 run "e2e WhatsApp v8.1"     node tools/e2e_whatsapp.js
+run "e2e admin v8.1"       node tools/e2e_admin.js
 run "e2e full sweep"        bash -c 'cd tools && node e2e_full_test.js > /tmp/jf_full.log 2>&1; s=$?; tail -5 /tmp/jf_full.log; exit $s'
 [[ $fail == 0 ]] && echo "ALL TESTS PASSED" || { echo "SOME TESTS FAILED"; exit 1; }
