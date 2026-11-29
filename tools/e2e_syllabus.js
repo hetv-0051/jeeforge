@@ -19,6 +19,12 @@ const loadBank = (files) => new Function('window', files.map((f) => fs.readFileS
     check('bank: no question removed or renumbered (all ids of the committed bank still there, same text)', old.every((o) => { const n = Q.find((q) => q.id === o.id); return n && n.q === o.q && n.a === o.a && n.ch === o.ch; }), old.length + ' → ' + Q.length);
     void oldIds;
   } catch (e) { check('bank: compare with committed bank', false, e.message); }
+  const jf = Q.filter((q) => q.src === 'jf');
+  check('new questions: ≥ 20 per topic that had none, ids 30001+, 4 distinct options, key in range, rv set', jf.length >= 660 && jf.every((q) => q.id >= 30001 && q.o.length === 4 && new Set(q.o).size === 4 && q.a >= 0 && q.a < 4 && (q.rv === 'calc' || q.rv === 'ai') && q.sol), jf.length);
+  const nums = (t) => (String(t).match(/\d+(?:\.\d+)?/g) || []);
+  check('new questions (computed): every number in the answer appears in the worked solution', jf.filter((q) => q.rv === 'calc').every((q) => nums(q.o[q.a]).every((n) => q.sol.includes(n))));
+  const perTopic = {}; jf.forEach((q) => { perTopic[q.c + '|' + q.t] = (perTopic[q.c + '|' + q.t] || 0) + 1; });
+  check('new questions: each new topic has at least 20', Object.values(perTopic).every((n) => n >= 20), perTopic);
   let tagOk = true; try { execSync('node tools/syllabus_tag.js --check', { cwd: ROOT, stdio: 'pipe' }); } catch (e) { tagOk = false; }
   check('tags are up to date (tools/syllabus_tag.js --check)', tagOk);
   for (const f of ['jee_main', 'jee_adv', 'neet']) {
@@ -33,6 +39,7 @@ const loadBank = (files) => new Function('window', files.map((f) => fs.readFileS
     if (!(t.own >= 1 || t.status === 'missing')) listed = false;
   }
   check('audit: every official topic has ≥ 1 question or is listed as missing', listed);
+  check('audit: no official topic is missing any more', Object.values(cov.exams).every((e) => e.missing === 0), Object.values(cov.exams).map((e) => e.missing));
   check('audit: counts match the current bank (run node tools/syllabus_coverage.js after changes)', consistent);
 
   // ── browser ──
@@ -93,6 +100,9 @@ const loadBank = (files) => new Function('window', files.map((f) => fs.readFileS
   const syl = (await p.textContent('#syllabus-content')).replace(/\s+/g, ' ');
   check('syllabus tab: JEE Main 2027 heading, new chapter, removed chapters marked', /2027/.test(await p.textContent('#syl-head')) && /Purification and Characterisation of Organic Compounds/.test(syl) && /JEE ADVANCED ONLY/.test(syl) && /Not in your exam/.test(syl));
   check('syllabus tab: a chapter lists its official topics', /official topics/.test(syl) && /Projectile motion/.test(syl));
+  // a JEEForge original shows its source label
+  const lbl = await p.evaluate(() => jfSrcLabel('jf'));
+  check('new questions show "JEEForge original" as the source', lbl === 'JEEForge original');
   check('no page errors', errs.length === 0, errs);
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);

@@ -3681,6 +3681,8 @@ const Q_TYPE = { MCQ:'mcq', NUM:'num', AR:'ar' };
 // num = numerical answer (integer/decimal), o:null, a:<number>, tolerance:<number>
 // ar  = assertion-reason, standard 4 options
 function getQType(q) { return q.type || Q_TYPE.MCQ; }
+/* v8.1: questions written by JEEForge carry src "jf" */
+function jfSrcLabel(src) { return src === 'jf' ? 'JEEForge original' : src; }
 
 // ═══════════════════════════════════════════════════════════════
 // QUESTION BANK — 500+ Questions from Source Documents
@@ -5396,7 +5398,7 @@ function _renderQuizInner(){
     <span style="font-size:12px;color:var(--text3);">${q.ch}</span>
     <span class="diff-badge" style="background:${dc.bg};color:${dc.col};border:1px solid ${dc.bdr};">${q.d?.toUpperCase()}</span>
     ${(weakChapSel[q.s]||[]).includes(q.ch)?`<span class="diff-badge" style="color:var(--warn);background:var(--warnBg);border-color:var(--warnBdr);">🎯 Priority</span>`:''}
-    ${q.pyq?jfPyqBadge(q):(q.src?`<span style="font-size:10px;color:var(--text3);background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:2px 6px;">📖 ${q.src}</span>`:'')}
+    ${q.pyq?jfPyqBadge(q):(q.src?`<span style="font-size:10px;color:var(--text3);background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:2px 6px;">📖 ${jfEsc(jfSrcLabel(q.src))}</span>`:'')}
     ${q.type&&q.type!=='mcq'?`<span class="jfx-badge">${JF_TYPE_LABEL[q.type]||q.type}</span>`:''}${typeof jfHotBadge==='function'?jfHotBadge(q):''}
   `;
   
@@ -5548,7 +5550,7 @@ function renderQuizResult(){
             <span style="font-size:12px;color:var(--success);">${jfT(q,q.con)}</span>
         <button data-onclick="jfReportQuestion(${jfEsc(JSON.stringify(String(q.id)))})" style="display:block;margin-top:8px;background:none;border:none;color:var(--text3);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">Report an error in this question</button>
           </div>
-          ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${q.src}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
+          ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${jfEsc(jfSrcLabel(q.src))}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
         </div>
         <button data-onclick="nextQuestion()" class="btn-primary" style="margin-top:14px;">Next Question →</button>
       `;
@@ -5597,7 +5599,7 @@ function renderQuizResult(){
         <span style="font-size:12px;color:var(--success);">${jfT(q,q.con)}</span>
         <button data-onclick="jfReportQuestion(${jfEsc(JSON.stringify(String(q.id)))})" style="display:block;margin-top:8px;background:none;border:none;color:var(--text3);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">Report an error in this question</button>
       </div>
-      ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${q.src}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
+      ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${jfEsc(jfSrcLabel(q.src))}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
     </div>
     <button data-onclick="nextQuestion()" class="btn-primary" style="margin-top:14px;">Next Question →</button>
     ${isPlanAtLeast('pro')

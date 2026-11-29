@@ -10,8 +10,9 @@ const check = process.argv.includes('--check');
 const f = (n) => path.join(ROOT, n);
 
 function tagOne(q, isPyq) {
-  const r = classify(q);
   const before = (q.c || '') + '|' + (q.t || '');
+  if (q.src === 'jf' && q.c && q.t) return false;   // v8.1 originals are written for a topic: their tag is fixed
+  const r = classify(q);
   if (!r || !r.chapter) { delete q.c; delete q.t; }
   else if (isPyq && !(q.q && String(q.q).length > 20)) { q.c = r.viaAlias ? r.chapter : undefined; if (!q.c) delete q.c; delete q.t; }
   else { q.c = r.chapter; q.t = r.fallback ? 'Mixed' : r.topic; }

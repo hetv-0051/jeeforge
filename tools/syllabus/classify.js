@@ -30,11 +30,15 @@ function classify(q) {
   let best = null;
   for (const c of chs) {
     const alias = c.alias.test(raw) ? 10 : 0;   // the old chapter name wins unless several chapters match it
+    // When the old name IS this chapter's name ("Periodic Table and Periodicity"), it says nothing about the topic:
+    // only the question decides the topic. When it is a topic-like name ("Arrhenius Equation – …") it counts 3×.
+    const rawW = alias ? 0 : 3;
     let kwScore = 0;
     const tScores = c.topicsC.map((t) => {
       let n = 0;
-      for (const r of t.kws) n += (r.test(raw) ? 3 : 0) + (r.test(tq) ? 1 : 0) + (r.test(ts) ? 0.5 : 0);
-      kwScore += n; return n;
+      for (const r of t.kws) n += (rawW && r.test(raw) ? rawW : 0) + (r.test(tq) ? 1 : 0) + (r.test(ts) ? 0.5 : 0);
+      kwScore += n;
+      return n;
     });
     const score = alias + Math.min(kwScore, 8);   // cap: many weak hits in a long solution must not beat the chapter name
     if (!best || score > best.score) best = { c, score, alias, tScores };
@@ -46,7 +50,7 @@ function classify(q) {
   if (best.tScores[tIdx] === 0) {
     let alt = null;
     for (const c of chs) c.topicsC.forEach((t, i) => {
-      let n = 0; for (const r of t.kws) n += (r.test(raw) ? 3 : 0) + (r.test(tq) ? 1 : 0) + (r.test(ts) ? 0.5 : 0);
+      let n = 0; for (const r of t.kws) n += (!best.alias && r.test(raw) ? 3 : 0) + (r.test(tq) ? 1 : 0) + (r.test(ts) ? 0.5 : 0);
       if (n >= 2 && (!alt || n > alt.n)) alt = { c, i, n };
     });
     if (alt) { const sc = alt.c.topicsC.map((t, i) => (i === alt.i ? alt.n : 0)); best = { c: alt.c, score: alt.n, alias: 0, tScores: sc }; tIdx = alt.i; }
