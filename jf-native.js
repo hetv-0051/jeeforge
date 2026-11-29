@@ -160,9 +160,63 @@
       const r = await jfApi('/test/pro', {});
       tester = !!(r && r.tester);
       if (r && r.granted) { await refreshPlanFromServer(); toast('Tester: Pro is on for 30 days.', 'success'); }
+      testerMsg = (r && r.message) || null;
+      if (testerMsg && !testerMsg.answered) {
+        const later = LS.get('jf_tmsg_later', null);   // "Later" = ask again tomorrow, not every open
+        if (!(later && later.id === testerMsg.id && Date.now() - later.at < 20 * 3600000)) setTimeout(() => showTesterMsg(testerMsg), 1200);
+      }
     } catch (e) { tester = false; }
     renderTestCard();
   }
+  /* v8.1 message from the owner to all testers (Admin → Testers → Message): popup with stars + text, a Play rating
+     button, or just OK. Built with textContent only (the text comes from the server). */
+  let testerMsg = null;
+  function showTesterMsg(m) {
+    if (!m || document.getElementById('jf-tmsg')) return;
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const wrap = el('div', 'jf-tmsg-wrap'); wrap.id = 'jf-tmsg'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
+    const box = el('div', 'jf-tmsg'); wrap.appendChild(box);
+    box.appendChild(el('div', 'jf-tmsg-tag', '🧪 Message for testers'));
+    box.appendChild(el('h3', 'jf-tmsg-title', m.title));
+    box.appendChild(el('p', 'jf-tmsg-text', m.text));
+    const close = () => wrap.remove();
+    const later = el('button', 'jf-tmsg-later', 'Later');
+    later.onclick = () => { LS.set('jf_tmsg_later', { id: m.id, at: Date.now() }); close(); };
+    const send = async (body, okText) => {
+      try { await jfApi('/test/feedback', Object.assign({ msgId: m.id }, body)); m.answered = true; close(); toast(okText || 'Thank you! 🙏', 'success'); renderTestCard(); }
+      catch (e) { toast(e.message || 'Could not send. Check your internet.', 'warn'); }
+    };
+    function form() {
+      let stars = 0;
+      const row = el('div', 'jf-tmsg-stars'); row.setAttribute('aria-label', 'Your rating');
+      const btns = [1, 2, 3, 4, 5].map((n) => { const b = el('button', 'jf-tmsg-star', '★'); b.type = 'button'; b.setAttribute('aria-label', n + ' star' + (n > 1 ? 's' : '')); b.onclick = () => { stars = n; btns.forEach((x, i) => x.classList.toggle('on', i < n)); }; row.appendChild(b); return b; });
+      const ta = el('textarea', 'jf-tmsg-ta'); ta.rows = 4; ta.maxLength = 2000; ta.placeholder = 'What did you like? What was confusing or broken?';
+      const go = el('button', 'jf-tmsg-go', 'Send review');
+      go.onclick = () => { if (!stars) { toast('Tap the stars first (1–5).', 'warn'); return; } send({ stars, text: ta.value }); };
+      return [row, ta, go];
+    }
+    const acts = el('div', 'jf-tmsg-acts');
+    if (m.action === 'feedback') form().forEach((x) => box.appendChild(x));
+    else if (m.action === 'playReview') {
+      const play = el('button', 'jf-tmsg-go', '⭐ Rate on Google Play');
+      play.onclick = async () => {
+        let ok = false;
+        try { await call('review', {}, 60000); ok = true; } catch (e) {}
+        if (!ok) { try { window.open('https://play.google.com/store/apps/details?id=com.jeeforge.app', '_blank'); } catch (e) {} }
+        send({ playRated: true }, 'Thank you for rating! 🙏');
+      };
+      box.appendChild(play);
+      const here = el('button', 'jf-tmsg-alt', 'Write it here instead');
+      here.onclick = () => { here.remove(); play.remove(); form().forEach((x) => box.insertBefore(x, acts)); };
+      box.appendChild(here);
+    } else {
+      const ok = el('button', 'jf-tmsg-go', 'OK'); ok.onclick = () => { LS.set('jf_tmsg_later', { id: m.id, at: Date.now() + 3650 * 86400000 }); close(); }; box.appendChild(ok);
+    }
+    if (m.action !== 'none') acts.appendChild(later);
+    box.appendChild(acts);
+    document.body.appendChild(wrap);
+  }
+  window.jfShowTesterMsg = () => testerMsg && showTesterMsg(testerMsg);
   window.jfTestSetPlan = async function (plan) {
     try { await jfApi('/test/plan', { plan, clearAddons: plan === 'free' }); await refreshPlanFromServer(); toast('Test plan: ' + (plan === 'basic' ? 'Plus' : plan[0].toUpperCase() + plan.slice(1)), 'success'); renderTestCard(); if (typeof renderProfile === 'function') renderProfile(); }
     catch (e) { toast(e.message || 'Could not change the test plan.', 'warn'); }
@@ -176,7 +230,8 @@
     box.innerHTML = '<div class="sec-head">🧪 Test tools</div><div class="card" style="padding:14px 16px;margin-bottom:12px;">' +
       '<div style="font-size:13px;color:var(--text2);margin-bottom:10px;">You are a tester. Plan now: <b>' + esc(name) + '</b>. Switch to Free or Plus, then buy a plan to test payments: ' +
       (isTestBuild() ? 'this test app shows a <b>pretend Google Play</b> sheet with test cards (no money).' : 'Google Play shows its <b>test cards</b> for licence testers (no money).') + '</div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + b('free', 'Free') + b('basic', 'Plus') + b('pro', 'Pro') + '</div></div>';
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + b('free', 'Free') + b('basic', 'Plus') + b('pro', 'Pro') + '</div>' +
+      (testerMsg && testerMsg.action !== 'none' && !testerMsg.answered ? '<button class="jfx-chip" style="margin-top:12px;" data-onclick="jfShowTesterMsg()">📝 Message from the owner: ' + esc(testerMsg.title) + '</button>' : '') + '</div>';
   }
   (function hookProfile(n) {
     if (typeof window.renderProfile === 'function') { const o = window.renderProfile; window.renderProfile = function () { const r = o.apply(this, arguments); try { renderTestCard(); } catch (e) {} return r; }; return; }

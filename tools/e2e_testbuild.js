@@ -35,7 +35,8 @@ async function run(b, testBuild, isTester, card) {
     api.push(u.pathname + ' ' + (r.request().postData() || ''));
     const J = (o, st) => r.fulfill({ status: st || 200, headers: H, contentType: 'application/json', body: JSON.stringify(o) });
     if (u.pathname === '/plans') return J(JSON.parse(fs.readFileSync(ROOT + '/backend/plans.config.json')));
-    if (u.pathname === '/test/pro') { if (!isTester) return J({ tester: false }); db.plan = JSON.stringify({ plan: 'pro', term: 'tester', planActivatedAt: Date.now(), planExpiresAt: fut }); return J({ tester: true, granted: true, plan: 'pro' }); }
+    if (u.pathname === '/test/pro') { if (!isTester) return J({ tester: false }); db.plan = JSON.stringify({ plan: 'pro', term: 'tester', planActivatedAt: Date.now(), planExpiresAt: fut }); return J({ tester: true, granted: true, plan: 'pro', message: { id: '77', title: 'Testing ends Friday', text: 'Please leave a review <b>x</b>', action: 'feedback', answered: false } }); }
+    if (u.pathname === '/test/feedback') return J({ ok: true });
     if (u.pathname === '/test/plan') { const p = JSON.parse(r.request().postData()).plan; db.plan = p === 'free' ? JSON.stringify({ plan: 'free', planExpiresAt: 0 }) : JSON.stringify({ plan: p, term: 'tester', planActivatedAt: Date.now(), planExpiresAt: fut }); return J({ ok: true, plan: p }); }
     if (u.pathname === '/quote') return J({ amount: 69900, listAmount: 69900, credit: 0, kind: 'new' });
     if (u.pathname === '/play/verify') { if (!isTester) return J({ error: 'Test purchases are only for test accounts' }, 403); db.plan = JSON.stringify({ plan: 'basic', term: 'exam_pass', planActivatedAt: Date.now(), planExpiresAt: fut, source: 'play' }); return J({ success: true, plan: 'basic' }); }
@@ -63,6 +64,11 @@ async function buyPlus(p) {
   const b = await chromium.launch();
   { const { ctx, p, api, errs } = await run(b, true, true);
     check('tester: asks the server at sign-in (no key in the app)', api.some((x) => x.startsWith('/test/pro {}')));
+    check('owner message: popup for testers (text shown as text) with stars', await p.isVisible('#jf-tmsg') && /Testing ends Friday/.test(await p.textContent('#jf-tmsg')) && /<b>x<\/b>/.test(await p.textContent('#jf-tmsg')) && (await p.$$('#jf-tmsg .jf-tmsg-star')).length === 5);
+    await p.click('#jf-tmsg .jf-tmsg-go'); await p.waitForTimeout(200);
+    check('owner message: no stars → asks for stars, nothing sent', !api.some((x) => x.startsWith('/test/feedback')) && await p.isVisible('#jf-tmsg'));
+    await p.click('#jf-tmsg .jf-tmsg-star:nth-child(4)'); await p.fill('#jf-tmsg textarea', 'Mock tests are great'); await p.click('#jf-tmsg .jf-tmsg-go'); await p.waitForTimeout(500);
+    check('owner message: 4 stars + text sent to the server, popup closes', api.some((x) => /^\/test\/feedback .*"msgId":"77".*"stars":4.*Mock tests are great/.test(x)) && !(await p.$('#jf-tmsg')));
     check('tester: plan is Pro', await p.evaluate(() => getUserPlan() === 'pro'));
     await p.evaluate(() => { switchTab('profile'); renderProfile(); }); await p.waitForTimeout(500);
     const card = (await p.textContent('#jf-testbuild')).replace(/\s+/g, ' ');

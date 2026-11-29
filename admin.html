@@ -54,6 +54,14 @@ h3{font-size:14px;margin:16px 0 6px}textarea{width:100%;font:inherit;padding:8px
       <textarea id="tnames" rows="5" placeholder="Riya Shah&#10;Aman&#10;Kavya"></textarea>
       <div class="row" style="margin-top:8px"><button id="tmake" type="button">Create accounts</button><span id="tmm" class="muted"></span></div>
       <div id="tnew"></div>
+      <h3>Message to all testers (e.g. "please leave a review")</h3>
+      <p class="muted">Shows as a popup the next time each tester opens the app (and a phone notification for testers who turned on reminders). One message at a time; a new one replaces the old.</p>
+      <div id="tmcur"></div>
+      <input id="tmt" maxlength="80" placeholder="Title, e.g. Testing ends on Friday 🙏" style="width:100%;margin-bottom:6px">
+      <textarea id="tmx" rows="3" maxlength="600" placeholder="Message, e.g. Thank you for testing JEEForge! Please give your review before Friday — it helps us a lot."></textarea>
+      <div class="row" style="margin-top:6px"><select id="tma"><option value="feedback">Ask for a review in the app (stars + text, comes back here)</option><option value="playReview">Ask for a Google Play rating</option><option value="none">Just a message (OK button)</option></select><button id="tms" type="button">Send to all testers</button><span id="tmm" class="muted"></span></div>
+      <h3>Reviews from testers</h3>
+      <div id="tfb"></div>
       <h3>Testers (accounts made here and tester emails that signed in)</h3>
       <div id="tactive"></div>
       <h3>Tester emails (people who sign in with their own Gmail)</h3>

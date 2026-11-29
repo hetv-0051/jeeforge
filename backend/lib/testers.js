@@ -22,7 +22,7 @@ const ABC = 'abcdefghjkmnpqrstuvwxyz', NUM = '23456789';   // no 0/o, 1/l/i: eas
 const pick = (set, n) => Array.from(crypto.randomBytes(n), (b) => set[b % set.length]).join('');
 const newPassword = () => pick(ABC, 6) + pick(NUM, 4);      // e.g. "hkqmzt4829": a letter and a number, 10 chars
 
-function createTesters({ db, config, now = () => Date.now(), envEmails = '', max = 200, audit = async () => {}, auth = null }) {
+function createTesters({ db, config, now = () => Date.now(), envEmails = '', max = 200, audit = async () => {}, auth = null, push = null }) {
   const val = async (p) => (await db.ref(p).get()).val();
   const fromEnv = new Set(String(envEmails || '').split(',').map(normEmail).filter((e) => EMAIL.test(e)));
   const rank = (pl) => (config.plans[pl] ? config.plans[pl].rank : 0);
@@ -49,7 +49,10 @@ function createTesters({ db, config, now = () => Date.now(), envEmails = '', max
     if (granted) updates[`users/${uid}/plan`] = { plan: 'pro', term: 'tester', planActivatedAt: t, planExpiresAt: t + 30 * DAY, amountPaid: 0, grantedBy: 'tester-list' };
     await db.ref().update(updates);
     if (granted) await audit('tester-list', 'tester.pro', uid, { days: 30 });
-    return { tester: true, granted, plan: granted ? 'pro' : (act ? act.plan : 'free') };
+    const out = { tester: true, granted, plan: granted ? 'pro' : (act ? act.plan : 'free') };
+    const m = await val('testerMessage');
+    if (m && m.id) { const fb = await val(`testerFeedback/${uid}`); out.message = { id: m.id, title: m.title, text: m.text, action: m.action, answered: !!(fb && fb.msgId === m.id) }; }
+    return out;
   }
 
   /** Test tools (testers only): set my own plan, to try a real Play test purchase from Free or Plus. */
@@ -118,14 +121,45 @@ function createTesters({ db, config, now = () => Date.now(), envEmails = '', max
     return { ok: true, username: k.username, password };
   }
 
+  /** Admin: one message for all testers (e.g. "please leave a review"). Shown as a popup in the app at the next open;
+   *  testers with notifications on also get a push. action: feedback (stars + text in the app) | playReview | none. */
+  async function setMessage(by, b) {
+    b = b || {};
+    if (b.clear) { await db.ref('testerMessage').set(null); await audit(by, 'tester.message.clear', 'all', null); return { ok: true }; }
+    const clean = (x, n) => String(x || '').replace(/[<>\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, n);
+    const title = clean(b.title, 80), text = clean(b.text, 600), action = ['feedback', 'playReview', 'none'].includes(b.action) ? b.action : 'feedback';
+    if (!title || !text) return { status: 400, error: 'Write a title and a message' };
+    const id = String(now());
+    await db.ref('testerMessage').set({ id, title, text, action, at: now(), by });
+    await audit(by, 'tester.message', 'all', { title, action });
+    let pushed = 0;
+    if (push) {
+      const uids = Object.keys((await val('testers')) || {}); const tokens = [];
+      for (const uid of uids) { const r = await val(`users/${uid}/reminder/tokens`); if (r) tokens.push(...Object.values(r)); }
+      if (tokens.length) { try { const r = await push(tokens.slice(0, 500), { title, body: text.slice(0, 140), link: '/?src=app' }); pushed = r.successCount || 0; } catch (e) { /* the popup still shows */ } }
+    }
+    return { ok: true, id, pushed };
+  }
+  /** Tester answers the message: 1–5 stars + text (or "rated on Play"). One answer per tester (latest wins). */
+  async function feedback(uid, b) {
+    if (!(await val(`users/${uid}/tester`))) return { status: 403, error: 'Only for test accounts' };
+    b = b || {};
+    const stars = Number(b.stars); const text = String(b.text || '').replace(/[<>\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, 2000);
+    if (!(stars >= 1 && stars <= 5 && Number.isInteger(stars)) && !b.playRated) return { status: 400, error: 'Pick 1 to 5 stars' };
+    const k = await val(`testers/${uid}`);
+    await db.ref(`testerFeedback/${uid}`).set({ msgId: String(b.msgId || '').slice(0, 20), stars: stars || null, text, playRated: !!b.playRated, at: now(), name: (k && k.name) || '', username: (k && k.username) || '' });
+    return { ok: true };
+  }
+
   async function list() {
     const emails = Object.values((await val('testerEmails')) || {}).map((x) => ({ email: x.email, at: x.at, source: 'dashboard' }))
       .concat([...fromEnv].map((e) => ({ email: e, at: null, source: 'TESTER_EMAILS' })));
     const active = Object.entries((await val('testers')) || {}).map(([uid, x]) => ({ uid, at: x.at, last: x.last, account: !!x.account, name: x.name || '', username: x.username || '' })).sort((a, b) => (b.last || 0) - (a.last || 0));
-    return { emails, active, max };
+    const fb = Object.entries((await val('testerFeedback')) || {}).map(([uid, x]) => ({ uid, ...x })).sort((a, b) => b.at - a.at);
+    return { emails, active, max, message: (await val('testerMessage')) || null, feedback: fb };
   }
 
-  return { claimPro, setPlan, addEmail, removeEmail, list, isTesterEmail, createAccounts, resetPassword };
+  return { claimPro, setPlan, addEmail, removeEmail, list, isTesterEmail, createAccounts, resetPassword, setMessage, feedback };
 }
 
 module.exports = { createTesters };
