@@ -670,3 +670,41 @@ function jfMixCardHTML() {
     if (tiles) tiles.insertAdjacentHTML('afterend', jfMixCardHTML());
   };
 })();
+
+/* ── v8.1 math text fix: some phones have no font for the combining arrow (a⃗) or ⊥ and show □.
+   Draw them with CSS instead, and turn a_z / aᵧ into real subscripts. Text nodes only; no HTML from data. ── */
+(function () {
+  const NEED = /[⃗⊥ᵧₓ]|[A-Za-z]_[a-z0-9]/;
+  const RX = /(\S)⃗|⊥|([A-Za-z])_([a-z0-9])(?=$|[^a-z]|[a-z]_)|ᵧ|ₓ/g;
+  const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 0 };
+  function fixNode(t) {
+    const s = t.nodeValue; if (!s || !NEED.test(s)) return;
+    const p = t.parentNode; if (!p || SKIP[p.nodeName] || (p.closest && p.closest('[contenteditable],.jf-vec,.jf-perp'))) return;
+    const frag = document.createDocumentFragment(); let last = 0, m; RX.lastIndex = 0; let hit = false;
+    while ((m = RX.exec(s))) {
+      hit = true; frag.appendChild(document.createTextNode(s.slice(last, m.index))); last = RX.lastIndex;
+      const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; return e; };
+      if (m[1]) frag.appendChild(el('span', 'jf-vec', m[1]));
+      else if (m[0] === '⊥') frag.appendChild(el('span', 'jf-perp', 'T'));
+      else if (m[2]) { frag.appendChild(document.createTextNode(m[2])); frag.appendChild(el('sub', '', m[3])); }
+      else frag.appendChild(el('sub', '', m[0] === 'ᵧ' ? 'y' : 'x'));
+    }
+    if (!hit) return;
+    frag.appendChild(document.createTextNode(s.slice(last))); p.replaceChild(frag, t);
+  }
+  function walk(root) {
+    if (root.nodeType === 3) return fixNode(root);
+    if (root.nodeType !== 1 || SKIP[root.nodeName]) return;
+    if (!NEED.test(root.textContent || '')) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const list = []; let n;
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(fixNode);
+  }
+  window.jfFixMath = walk;
+  function start() {
+    walk(document.body);
+    new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'characterData') fixNode(m.target); else m.addedNodes.forEach(walk); }))
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();

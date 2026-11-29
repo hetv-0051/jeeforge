@@ -1519,3 +1519,11 @@ body.dark .streak-card{--streakText:var(--text2);}
 .jf-adm-fold>summary::-webkit-details-marker{display:none;}.jf-adm-fold>summary span{font-weight:600;font-size:12px;color:var(--text3);}
 .jf-adm-fold[open]>summary{border-bottom:1px solid var(--border);}
 .jf-adm-sync{padding:8px 14px;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text2);font-weight:700;font-size:12px;cursor:pointer;}
+
+/* v8.1 math text fix (jf-ui.js): vector arrow and ⊥ drawn without needing a math font */
+.jf-vec{position:relative;display:inline-block;}
+.jf-vec::after{content:'';position:absolute;left:5%;right:5%;top:-.12em;height:.13em;border-top:.09em solid currentColor;
+  -webkit-mask:none;}
+.jf-vec::before{content:'';position:absolute;right:0;top:-.24em;width:.26em;height:.26em;border-top:.09em solid currentColor;border-right:.09em solid currentColor;transform:rotate(45deg) scale(.7);transform-origin:center;}
+.jf-perp{display:inline-block;transform:rotate(180deg);}
+sub{font-size:.7em;line-height:0;}
