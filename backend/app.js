@@ -74,20 +74,30 @@ function createApp(deps) {
 
   const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
+  // v8.1 webhooks get their own limiter (they come before the general one): 300 per minute per sender IP.
+  const hookLimit = rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false });
   // v8.1 WhatsApp Cloud API webhook (Meta): GET = verification, POST = inbound messages (STOP). Raw body for the signature.
-  app.get('/whatsapp/webhook', (req, res) => { const r = wa.verify(req.query || {}); if (r.status) return res.status(r.status).end(); res.type('text/plain').send(r.challenge); });
-  app.post('/whatsapp/webhook', express.raw({ type: 'application/json', limit: '200kb' }), wrap(async (req, res) => {
+  app.get('/whatsapp/webhook', hookLimit, (req, res) => { const r = wa.verify(req.query || {}); if (r.status) return res.status(r.status).end(); res.type('text/plain').send(r.challenge); });
+  app.post('/whatsapp/webhook', hookLimit, express.raw({ type: 'application/json', limit: '200kb' }), wrap(async (req, res) => {
     if (!wa.signatureOk(req.body, req.get('x-hub-signature-256'))) return res.status(403).end();
     let body = {}; try { body = JSON.parse(req.body.toString('utf8')); } catch (e) { return res.status(400).end(); }
     res.json(await wa.inbound(body));
   }));
 
   // Webhook needs the raw body for its signature – register BEFORE express.json().
-  app.post('/razorpay-webhook', express.raw({ type: 'application/json', limit: '100kb' }), wrap(async (req, res) => {
+  app.post('/razorpay-webhook', hookLimit, express.raw({ type: 'application/json', limit: '100kb' }), wrap(async (req, res) => {
     if (!RAZORPAY_WEBHOOK_SECRET) return res.status(503).end();
     const expected = crypto.createHmac('sha256', RAZORPAY_WEBHOOK_SECRET).update(req.body).digest('hex');
     if (!safeEqual(req.get('x-razorpay-signature') || '', expected)) return res.status(400).end();
-    const r = await billing.handleWebhook(JSON.parse(req.body.toString('utf8')));
+    let event; try { event = JSON.parse(req.body.toString('utf8')); } catch (e) { return res.status(400).end(); }
+    // v8.1 replay window: ignore signed events older than 3 days (Razorpay retries for 24 h), and each event id once.
+    if (Number(event.created_at) && now() / 1000 - Number(event.created_at) > 3 * 86400) return res.json({ ok: true, result: 'too_old' });
+    const evId = String(req.get('x-razorpay-event-id') || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 64);
+    if (evId) {
+      const seen = await db.ref(`webhookEvents/${evId}`).transaction((cur) => (cur ? undefined : { at: now(), type: String(event.event || '').slice(0, 40) }));
+      if (!seen.committed) return res.json({ ok: true, result: 'duplicate' });
+    }
+    const r = await billing.handleWebhook(event);
     res.json({ ok: true, result: r.result });
   }));
 
@@ -163,7 +173,7 @@ function createApp(deps) {
     catch (e) { if (e.status) return res.status(e.status).json({ error: e.message, code: e.code }); throw e; }
   }));
   // Play Real-time developer notifications (Pub/Sub push subscription URL: <site>/v1/play/rtdn?token=<PLAY_RTDN_TOKEN>).
-  app.post('/play/rtdn', wrap(async (req, res) => {
+  app.post('/play/rtdn', hookLimit, wrap(async (req, res) => {
     if (!PLAY_RTDN_TOKEN || !safeEqual(String(req.query.token || ''), PLAY_RTDN_TOKEN)) return res.status(403).json({ error: 'Forbidden' });
     res.json(await play.rtdn(req.body));
   }));
@@ -350,6 +360,9 @@ function createApp(deps) {
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
     if (err instanceof HttpError) return res.status(err.status).json({ error: err.message });
+    // v8.1: body-parser errors (too large, bad JSON) are the client's fault: 413 / 400, not a 500 in the logs.
+    if (err && (err.type === 'entity.too.large' || err.status === 413)) return res.status(413).json({ error: 'Request too large' });
+    if (err && (err.type === 'entity.parse.failed' || err instanceof SyntaxError)) return res.status(400).json({ error: 'Bad request' });
     log.error(err);
     res.status(500).json({ error: 'Server error' });
   });

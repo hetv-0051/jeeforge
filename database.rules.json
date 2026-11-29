@@ -133,6 +133,10 @@
       ".read": false,
       ".write": false
     },
+    "webhookEvents": {
+      ".read": false,
+      ".write": false
+    },
     "adminLog": {
       ".read": "auth != null && auth.token.admin === true",
       ".write": false

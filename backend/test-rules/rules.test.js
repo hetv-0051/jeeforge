@@ -120,3 +120,19 @@ test('v7.7 pyqSolutions: signed-in users read, nobody writes from a client', asy
   denied(await req('PUT', 'pyqSolutions/101', { sol: 'fake', ans: 1 }, 'alice'));
   denied(await req('PUT', 'pyqSolutions/202', { sol: 'new', ans: 2 }, 'alice'));
 });
+
+// v8.1 security pass: EVERY top-level path that the rules mark server-only is checked here automatically, so a new
+// server-only path cannot be added without being tested; and every users/{uid} child that is server-written.
+test('v8.1: every server-only top-level path refuses read and write by a signed-in user', async () => {
+  const rules = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'database.rules.json'), 'utf8')).rules;
+  const serverOnly = Object.keys(rules).filter((k) => !k.startsWith('.') && rules[k]['.write'] === false && (rules[k]['.read'] === false || /admin === true/.test(String(rules[k]['.read']))));
+  assert.ok(serverOnly.length >= 15, 'found ' + serverOnly.length);
+  for (const k of serverOnly) {
+    denied(await req('GET', k, undefined, 'mallory'));
+    denied(await req('PUT', k + '/x', { a: 1 }, 'mallory'));
+    denied(await req('PUT', k + '/x', { a: 1 }));
+  }
+  for (const child of ['plan', 'addons', 'reminder', 'details', 'parent']) denied(await req('PUT', `users/mallory/${child}`, { plan: 'pro', planExpiresAt: 9e12 }, 'mallory'));
+  denied(await req('PUT', 'users/mallory/age', { dob: '2000-01-01', minor: false }, 'mallory'));   // no rule → root .write false
+  denied(await req('GET', 'users/alice', undefined, 'mallory'));
+});
