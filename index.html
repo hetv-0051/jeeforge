@@ -444,10 +444,12 @@
       <div id="jfx-track-card"></div>
       <!-- Streak Card (themed to match app, no orange/yellow) -->
       <div class="streak-card">
-        <!-- v5.0: Animated sine wave background -->
-        <svg class="streak-wave-svg" viewBox="0 0 480 60" preserveAspectRatio="none" aria-hidden="true">
-          <path class="streak-wave-path" fill="rgba(255,255,255,0.15)" d="M0,20 C80,5 160,35 240,20 C320,5 400,35 480,20 L480,60 L0,60 Z"/>
-        </svg>
+        <!-- v8.1: moving background (drifting glows + two waves that keep sliding) -->
+        <div class="streak-bg" aria-hidden="true">
+          <span class="sb-blob sb-1"></span><span class="sb-blob sb-2"></span>
+          <svg class="sb-wave sb-w1" viewBox="0 0 960 60" preserveAspectRatio="none"><path d="M0,30 C80,14 160,14 240,30 C320,46 400,46 480,30 C560,14 640,14 720,30 C800,46 880,46 960,30 L960,60 L0,60 Z"/></svg>
+          <svg class="sb-wave sb-w2" viewBox="0 0 960 60" preserveAspectRatio="none"><path d="M0,36 C160,54 320,18 480,36 C640,54 800,18 960,36 L960,60 L0,60 Z"/></svg>
+        </div>
         <div style="position:relative;z-index:1;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
           <div>

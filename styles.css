@@ -1463,3 +1463,26 @@ body.dark .auth-wave-1{fill:rgba(120,160,255,.10);}
 body.dark .auth-wave-2{fill:rgba(167,139,250,.08);}
 #auth-screen::before{z-index:0;}
 @media (prefers-reduced-motion:reduce){.auth-blob,.auth-wave,.auth-page,.auth-msg.is-err{animation:none !important;}}
+
+/* ── v8.1 STREAK CARD: moving background (same motion as the sign-in screen) ── */
+.streak-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;border-radius:inherit;}
+.streak-card > :not(.streak-bg){position:relative;z-index:1;}
+.streak-card::before,.streak-card::after{z-index:0;}
+.streak-card::before{animation:jfSbFloat1 9s ease-in-out infinite alternate;}
+.streak-card::after{animation:jfSbFloat2 11s ease-in-out infinite alternate;}
+@keyframes jfSbFloat1{to{transform:translate(-40px,26px) scale(1.15);}}
+@keyframes jfSbFloat2{to{transform:translate(60px,-14px) scale(1.25);}}
+.sb-blob{position:absolute;border-radius:50%;will-change:transform;}
+.sb-1{width:180px;height:180px;top:-60px;left:-50px;background:radial-gradient(circle,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 70%);animation:jfSbBlob1 12s ease-in-out infinite alternate;}
+.sb-2{width:160px;height:160px;bottom:-70px;right:10%;background:radial-gradient(circle,rgba(255,214,102,.22) 0%,rgba(255,214,102,0) 70%);animation:jfSbBlob2 15s ease-in-out infinite alternate;}
+@keyframes jfSbBlob1{to{transform:translate(140px,30px) scale(1.2);}}
+@keyframes jfSbBlob2{to{transform:translate(-160px,-20px) scale(.9);}}
+.sb-wave{position:absolute;left:0;bottom:0;width:200%;height:46px;will-change:transform;}
+.sb-w1{fill:rgba(255,255,255,.16);animation:jfWave 7s linear infinite;}
+.sb-w2{fill:rgba(255,255,255,.10);height:58px;animation:jfWave 11s linear infinite reverse;}
+body.dark .sb-w1{fill:rgba(120,160,255,.14);}
+body.dark .sb-w2{fill:rgba(167,139,250,.10);}
+body.dark .sb-1{background:radial-gradient(circle,rgba(120,160,255,.18) 0%,rgba(120,160,255,0) 70%);}
+@media (prefers-reduced-motion:reduce){.sb-blob,.sb-wave,.streak-card::before,.streak-card::after{animation:none !important;}}
+.streak-card{--streakText:rgba(255,255,255,.88);}
+body.dark .streak-card{--streakText:var(--text2);}
