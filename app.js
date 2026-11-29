@@ -462,10 +462,46 @@ function openAdminPanel() {
   }
   const screen = document.getElementById('admin-screen');
   if (screen) screen.classList.add('active');
-  try { jfAdminStudents(); } catch (e) { console.warn(e); }
-  adminRenderStats();
-  adminRenderList();
-  adminFetchFirebase();
+  jfOwnerHome();
+  // Heavy parts load only when opened (the question list has 15k+ rows).
+  const qb = document.getElementById('adm-qbank');
+  if (qb && !qb._jfWired) { qb._jfWired = true; qb.addEventListener('toggle', () => { if (qb.open && !qb._jfLoaded) { qb._jfLoaded = true; adminRenderStats(); adminRenderList(); adminFetchFirebase(); } }); }
+  const st = document.getElementById('jf-owner-students');
+  if (st && !st._jfWired) { st._jfWired = true; st.addEventListener('toggle', () => { if (st.open) { try { jfAdminStudents(); } catch (e) { console.warn(e); } } }); }
+}
+
+/* v8.1 owner home inside the app: the numbers that matter + shortcuts into the full dashboard tabs. */
+async function jfOwnerHome() {
+  const box = document.getElementById('jf-owner'); if (!box) return;
+  const who = (_jfUser && _jfUser.email) || '';
+  const link = (tab, ico, title, sub) => `<a class="jf-owner-link" href="/admin.html#${tab}" data-onclick="jfOpenAdminTab('${tab}')"><span class="ico">${ico}</span><span><b>${title}</b><small>${sub}</small></span><span class="go">›</span></a>`;
+  const tiles = (d) => {
+    const t = (label, v) => `<div class="jf-owner-tile"><b>${_e(String(v))}</b><span>${_e(label)}</span></div>`;
+    if (!d) return '<div class="jf-owner-tiles">' + ['Students', 'Active today', 'Paid', 'Open reports'].map((l) => t(l, '…')).join('') + '</div>';
+    const today = d.dau ? (d.dau[Object.keys(d.dau).pop()] || 0) : 0;
+    const paid = Object.keys(d.byPlan || {}).filter((k) => k !== 'free').reduce((a, k) => a + d.byPlan[k], 0);
+    const inr = '₹' + Math.round(((d.revenue && d.revenue.razorpay && d.revenue.razorpay.amount) || 0) / 100).toLocaleString('en-IN');
+    return '<div class="jf-owner-tiles">' + t('Students', d.totalUsers) + t('Active today', today) + t('Paid', paid) + t('Revenue (web)', inr) + t('Questions today', d.questionsToday) + t('Open reports', d.reports ? d.reports.open : 0) + '</div>';
+  };
+  const render = (d, err) => {
+    box.innerHTML = `<div class="jf-owner-hi">Hi 👋 <span>${_e(who)}</span></div>` + tiles(d) +
+      (err ? `<div class="jf-owner-err">${_e(err)}</div>` : '') +
+      '<div class="jf-owner-links">' +
+      link('overview', '📊', 'Full dashboard', 'Charts, revenue, AI use, weak chapters') +
+      link('testers', '🧪', 'Testers', 'Make accounts · message · reviews') +
+      link('reports', '🚩', 'Question reports', d && d.reports && d.reports.open ? d.reports.open + ' open' : 'Fix wrong questions') +
+      link('students', '🎓', 'Find a student', 'Search · change plan') +
+      '</div>';
+  };
+  render(null);
+  try { render(await jfApiGet('/admin/dashboard')); }
+  catch (e) { render(null, /503/.test(e.message || '') ? 'Server not set up yet (Netlify env).' : (e.message || 'Could not load numbers.')); }
+}
+function jfOpenAdminTab(tab) {
+  try { localStorage.setItem('jf_admin_tab', tab); } catch (e) {}
+  // App: open in this window (Android Back returns here). Website: a new tab.
+  if (window.JFNative && JFNative.info) location.href = '/admin.html#' + tab;
+  else window.open('/admin.html#' + tab, '_blank', 'noopener');
 }
 
 function closeAdminPanel() {
@@ -9180,7 +9216,7 @@ let _jfAdminRows = [];
 async function jfAdminStudents() {
   const screen = document.getElementById('admin-screen'); if (!screen) return;
   let box = document.getElementById('jf-admin-students');
-  if (!box) { box = document.createElement('div'); box.id = 'jf-admin-students'; box.style.padding = '16px 20px 0'; screen.insertBefore(box, screen.children[1] || null); }
+  if (!box) { box = document.createElement('div'); box.id = 'jf-admin-students'; box.style.padding = '8px 0 0'; const slot = document.getElementById('jf-admin-students-slot'); if (slot) slot.appendChild(box); else screen.insertBefore(box, screen.children[1] || null); }
   box.innerHTML = '<div class="sec-head" style="margin-top:0;">Students</div><div class="card" style="padding:14px;">Loading…</div>';
   try { _jfAdminRows = (await jfApiGet('/admin/users')).users || []; } catch (e) { box.innerHTML = '<div class="card" style="padding:14px;color:var(--danger);">' + _e(e.message) + ' (deploy the backend and set the admin claim)</div>'; return; }
   const plans = {}; _jfAdminRows.forEach((u) => { plans[u.plan] = (plans[u.plan] || 0) + 1; });

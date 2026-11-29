@@ -3,7 +3,7 @@
  try{const u=JSON.parse(localStorage.getItem(K));if(u)cur=mk(u);}catch(e){}
  function mk(d){return {uid:d.uid,email:d.email,displayName:d.displayName,providerData:[{providerId:'password'}],
    metadata:{creationTime:'a',lastSignInTime:d.fresh?'a':'b'},
-   async updateProfile(p){this.displayName=p.displayName;save(this);},async sendEmailVerification(){},
+   async updateProfile(p){this.displayName=p.displayName;save(this);},async sendEmailVerification(){},async reload(){},
    async getIdToken(){return 'TOKEN_'+this.uid},async getIdTokenResult(){return {claims:{admin:this.email==='boss@x.com'}}}};}
  function save(u){localStorage.setItem(K,JSON.stringify({uid:u.uid,email:u.email,displayName:u.displayName}));}
  const users=JSON.parse(localStorage.getItem('__mock_users')||'{}');

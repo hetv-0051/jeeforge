@@ -1,76 +1,132 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin — JEEForge</title><meta name="jf-api" content="/v1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="/icons/favicon-32.png"><style>
-:root{--bg:#F6F8FC;--card:#fff;--text:#0F172A;--muted:#475569;--accent:#1D6AE5;--border:#E2E8F0;--good:#0E9F6E;--bad:#DC2626;--bar:#BFD3F8}
-@media (prefers-color-scheme:dark){:root{--bg:#0E1116;--card:#181D27;--text:#DCE3EE;--muted:#A9B4C6;--accent:#7A9CFF;--border:#272F3D;--good:#34C38F;--bad:#F07178;--bar:#2F4A7A}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--card);position:sticky;top:0;z-index:2}
-header img{width:30px;height:30px;border-radius:8px}header b{font-size:16px}header .sp{flex:1}
-main{max-width:1200px;margin:0 auto;padding:18px 16px 60px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:16px}
-.tile{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}.tile span{display:block;color:var(--muted);font-size:12px}.tile b{font-size:24px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;overflow-x:auto}
-h2{font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
-table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Admin — JEEForge</title><meta name="jf-api" content="/v1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="/icons/favicon-32.png"><meta name="theme-color" content="#1D6AE5"><style>
+:root{--bg:#F4F7FC;--card:#fff;--text:#0F172A;--muted:#5B6B82;--accent:#1D6AE5;--accent2:#4F8DFF;--soft:#EAF1FE;--border:#E2E8F0;--good:#0E9F6E;--bad:#DC2626;--bar:#BFD3F8;--shadow:0 1px 2px rgba(15,23,42,.05),0 4px 16px rgba(15,23,42,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#0B0F16;--card:#151B26;--text:#DCE3EE;--muted:#9AA7BB;--accent:#7A9CFF;--accent2:#9DB6FF;--soft:#1B2538;--border:#252E3D;--good:#34C38F;--bad:#F07178;--bar:#2F4A7A;--shadow:none}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:12px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--border);background:var(--card);position:sticky;top:0;z-index:5}
+header img{width:30px;height:30px;border-radius:8px}header b{font-size:16px;white-space:nowrap}header .sp{flex:1}#who{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+main{max-width:1180px;margin:0 auto;padding:16px 16px 96px}
+/* tabs: a row under the header on desktop, a bar at the bottom on phones */
+#tabs{display:flex;gap:4px;max-width:1180px;margin:0 auto;padding:10px 16px 0}
+#tabs button{background:transparent;color:var(--muted);border:0;border-radius:10px;padding:9px 14px;font-weight:700;display:flex;align-items:center;gap:6px}
+#tabs button.on{background:var(--soft);color:var(--accent)}#tabs .ico{font-size:16px}
+#tabs .badge{background:var(--bad);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;min-width:18px;text-align:center}
+@media (max-width:760px){
+  #tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;margin:0;max-width:none}
+  #tabs button{flex-direction:column;gap:0;padding:6px 4px;font-size:11px;flex:1;justify-content:center}#tabs .ico{font-size:20px}
+  #tabs .badge{position:absolute;margin:-2px 0 0 22px;font-size:10px}
+  header .hide-s{display:none}
+}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}.tile span{display:block;color:var(--muted);font-size:12px}.tile b{font-size:22px;line-height:1.3}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;overflow-x:auto;box-shadow:var(--shadow)}
+h2{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}h3{font-size:15px;margin:0 0 6px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--border);padding:7px 8px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600;white-space:nowrap}
 .bars{display:flex;align-items:flex-end;gap:3px;height:90px}.bars i{flex:1;background:var(--bar);border-radius:3px 3px 0 0;min-height:1px}.bl{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
-button,select,input{font:inherit}button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:7px 12px;cursor:pointer}button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}button.bad{background:var(--bad)}
-input,select{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.muted{color:var(--muted)}.err{color:var(--bad);font-weight:600}
-#login{max-width:380px;margin:60px auto}#login input{width:100%;margin:6px 0}#login button{width:100%;margin-top:8px}
+button,select,input,textarea{font:inherit}button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;min-height:40px}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}button.bad{background:var(--bad)}button:disabled{opacity:.6}
+input,select,textarea{padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);min-height:40px;max-width:100%}textarea{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.muted{color:var(--muted)}.err{color:var(--bad);font-weight:600}.ok{color:var(--good);font-weight:600}
+.new{background:rgba(14,159,110,.08);border:1px solid var(--good);border-radius:10px;padding:10px;margin-top:10px}
+code{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:5px}
+.sub{margin-top:18px;padding-top:14px;border-top:1px dashed var(--border)}
 [hidden]{display:none!important}
-h3{font-size:14px;margin:16px 0 6px}textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
-.new{background:rgba(14,159,110,.08);border:1px solid var(--good);border-radius:10px;padding:10px;margin-top:10px}code{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:5px}
-#claim{max-width:480px;margin:40px auto}
+/* sign-in */
+.gate{max-width:400px;margin:7vh auto 0;text-align:center}
+.gate img{width:64px;height:64px;border-radius:18px;box-shadow:0 8px 24px rgba(29,106,229,.3)}
+.gate h1{font-size:22px;margin:12px 0 4px}.gate p{margin:0 0 18px}
+.gate .card{text-align:left;padding:20px}
+.gbtn{width:100%;background:var(--card);color:var(--text);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;font-weight:700}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:14px 0}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--border)}
+.gate input{width:100%;margin:5px 0}.gate form button{width:100%;margin-top:8px;min-height:46px}
+.lnk{background:none;border:0;color:var(--accent);padding:6px 0;min-height:0;font-weight:700}
 </style></head>
 <body>
-<header><img src="/icons/icon-192.png" alt=""><b>JEEForge admin</b><span class="sp"></span><span id="who" class="muted"></span><button id="refresh" class="ghost" hidden>Refresh</button><button id="out" class="ghost" hidden>Sign out</button></header>
+<header><img src="/icons/icon-192.png" alt=""><b>JEEForge admin</b><span class="sp"></span><span id="who" class="muted hide-s"></span><button id="refresh" class="ghost" hidden>Refresh</button><button id="out" class="ghost" hidden>Sign out</button></header>
+<nav id="tabs" hidden>
+  <button data-tab="overview" class="on"><span class="ico">📊</span>Overview</button>
+  <button data-tab="testers"><span class="ico">🧪</span>Testers</button>
+  <button data-tab="reports"><span class="ico">🚩</span>Reports<span class="badge" id="rbadge" hidden></span></button>
+  <button data-tab="students"><span class="ico">🎓</span>Students</button>
+  <button data-tab="log"><span class="ico">📜</span>Log</button>
+</nav>
 <main>
-  <section id="login" class="card" hidden>
-    <h2>Sign in (admin only)</h2>
-    <form id="lf"><input id="le" type="email" placeholder="Email" autocomplete="username" required><input id="lp" type="password" placeholder="Password" autocomplete="current-password" required><button type="submit">Sign in</button></form>
-    <button id="lg" class="ghost" type="button">Sign in with Google</button>
-    <p id="lm" class="err"></p>
+  <!-- sign-in: only the owner's account gets past this (the server checks the admin claim on every request) -->
+  <section id="login" class="gate" hidden>
+    <img src="/icons/icon-192.png" alt="">
+    <h1>Owner dashboard</h1>
+    <p class="muted">Sign in with the owner account.</p>
+    <div class="card">
+      <button id="lg" class="gbtn" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</button>
+      <div class="or">or email</div>
+      <form id="lf"><input id="le" type="email" placeholder="Email" autocomplete="username" required><input id="lp" type="password" placeholder="Password" autocomplete="current-password" required><button type="submit">Sign in</button></form>
+      <button id="lforgot" class="lnk" type="button">Forgot password?</button>
+      <p id="lm" class="err" role="alert"></p>
+    </div>
   </section>
-  <section id="claim" class="card" hidden>
-    <h2>Not an admin yet</h2>
-    <p>If this is the owner's email, tap below once. The server checks the email is on the owner list and verified.</p>
-    <button id="claimb" type="button">Make me admin</button> <p id="cm" class="err"></p>
+  <!-- signed in with email + password but the email is not verified yet -->
+  <section id="verify" class="gate" hidden>
+    <h1>Verify your email</h1>
+    <p class="muted">For safety, the dashboard opens only for a verified owner email. We can send a link to <b id="vem"></b>.</p>
+    <div class="card"><button id="vsend" type="button" style="width:100%">Send verification link</button><button id="vcheck" class="ghost" type="button" style="width:100%;margin-top:8px">I clicked the link — check again</button><p id="vm" class="muted"></p>
+    <p class="muted" style="font-size:12px">Faster: sign out and use <b>Continue with Google</b> with the same Gmail; Google accounts are verified already.</p></div>
   </section>
+  <!-- signed in, verified, but not the owner (or the server is not set up) -->
+  <section id="claim" class="gate" hidden>
+    <h1>Not the owner account</h1>
+    <p class="muted">This dashboard is only for the owner. Signed in as <b id="cem"></b>.</p>
+    <div class="card"><button id="claimb" type="button" style="width:100%">Check again</button><p id="cm" class="err"></p></div>
+  </section>
+
   <section id="dash" hidden>
-    <div class="tiles" id="tiles"></div>
-    <div class="grid2">
-      <div class="card"><h2>Sign-ups per day (30 days)</h2><div id="signups"></div></div>
-      <div class="card"><h2>Daily active students (answered ≥ 1 question)</h2><div id="dau"></div></div>
-      <div class="card"><h2>Revenue</h2><div id="rev"></div></div>
-      <div class="card"><h2>AI doubts per day (14 days)</h2><div id="ai"></div></div>
-      <div class="card"><h2>Weakest chapters (all students)</h2><div id="weak"></div></div>
-      <div class="card"><h2>Reminders</h2><div id="rem"></div></div>
+    <div data-panel="overview">
+      <div class="tiles" id="tiles"></div>
+      <div class="grid2">
+        <div class="card"><h2>Sign-ups per day (30 days)</h2><div id="signups"></div></div>
+        <div class="card"><h2>Active students per day</h2><div id="dau"></div></div>
+        <div class="card"><h2>Revenue</h2><div id="rev"></div></div>
+        <div class="card"><h2>AI doubts per day (14 days)</h2><div id="ai"></div></div>
+        <div class="card"><h2>Weakest chapters</h2><div id="weak"></div></div>
+        <div class="card"><h2>Reminders</h2><div id="rem"></div></div>
+      </div>
     </div>
-    <div class="card" id="testers-card"><h2>Testers</h2>
-      <p class="muted" id="tsx"></p>
-      <h3>Make tester accounts (no email needed)</h3>
-      <p class="muted">One name per line. Each gets a username + password and Pro for 30 days (renews while they test). Passwords are shown <b>only once</b> — copy them now.</p>
-      <textarea id="tnames" rows="5" placeholder="Riya Shah&#10;Aman&#10;Kavya"></textarea>
-      <div class="row" style="margin-top:8px"><button id="tmake" type="button">Create accounts</button><span id="tmm" class="muted"></span></div>
-      <div id="tnew"></div>
-      <h3>Message to all testers (e.g. "please leave a review")</h3>
-      <p class="muted">Shows as a popup the next time each tester opens the app (and a phone notification for testers who turned on reminders). One message at a time; a new one replaces the old.</p>
-      <div id="tmcur"></div>
-      <input id="tmt" maxlength="80" placeholder="Title, e.g. Testing ends on Friday 🙏" style="width:100%;margin-bottom:6px">
-      <textarea id="tmx" rows="3" maxlength="600" placeholder="Message, e.g. Thank you for testing JEEForge! Please give your review before Friday — it helps us a lot."></textarea>
-      <div class="row" style="margin-top:6px"><select id="tma"><option value="feedback">Ask for a review in the app (stars + text, comes back here)</option><option value="playReview">Ask for a Google Play rating</option><option value="none">Just a message (OK button)</option></select><button id="tms" type="button">Send to all testers</button><span id="tmm" class="muted"></span></div>
-      <h3>Reviews from testers</h3>
-      <div id="tfb"></div>
-      <h3>Testers (accounts made here and tester emails that signed in)</h3>
-      <div id="tactive"></div>
-      <h3>Tester emails (people who sign in with their own Gmail)</h3>
-      <form id="tef" class="row"><input id="tee" type="email" placeholder="name@gmail.com" required><button type="submit">Add email</button></form>
-      <div id="temails" style="margin-top:8px"></div>
+
+    <div data-panel="testers" id="testers-card" hidden>
+      <div class="card"><p class="muted" id="tsx" style="margin:0"></p></div>
+      <div class="card"><h3>Make tester accounts</h3>
+        <p class="muted">No email needed. One name per line → username + password + Pro for 30 days. Passwords are shown <b>only once</b>.</p>
+        <textarea id="tnames" rows="4" placeholder="Riya Shah&#10;Aman&#10;Kavya"></textarea>
+        <div class="row" style="margin-top:8px"><button id="tmake" type="button">Create accounts</button><span id="tmm" class="muted"></span></div>
+        <div id="tnew"></div>
+      </div>
+      <div class="card"><h3>Message to all testers</h3>
+        <p class="muted">Popup at their next app open (+ phone notification if they turned on reminders). A new message replaces the old one.</p>
+        <div id="tmcur"></div>
+        <input id="tmt" maxlength="80" placeholder="Title, e.g. Testing ends on Friday 🙏" style="width:100%;margin-bottom:6px">
+        <textarea id="tmx" rows="3" maxlength="600" placeholder="Message, e.g. Thank you for testing JEEForge! Please give your review before Friday."></textarea>
+        <div class="row" style="margin-top:6px"><select id="tma"><option value="feedback">Ask for a review in the app (stars + text)</option><option value="playReview">Ask for a Google Play rating</option><option value="none">Just a message (OK button)</option></select><button id="tms" type="button">Send to all testers</button><span id="tmsm" class="muted"></span></div>
+      </div>
+      <div class="card"><h3>Reviews from testers</h3><div id="tfb"></div></div>
+      <div class="card"><h3>Testers</h3><div id="tactive"></div>
+        <div class="sub"><h3>Tester Gmails</h3><p class="muted">For people who sign in with their own Gmail.</p>
+          <form id="tef" class="row"><input id="tee" type="email" placeholder="name@gmail.com" required><button type="submit">Add email</button></form>
+          <div id="temails" style="margin-top:8px"></div></div>
+      </div>
     </div>
-    <div class="card"><h2>Question reports</h2><div class="row" style="margin-bottom:8px"><select id="rs"><option value="open">Open</option><option value="fixed">Fixed</option><option value="rejected">Rejected</option><option value="all">All</option></select></div><div id="reports"></div></div>
-    <div class="card"><h2>Students</h2><form id="sf" class="row"><input id="sq" placeholder="Search name, email or uid" minlength="2" required><button type="submit">Search</button></form><div id="users" style="margin-top:10px"></div></div>
-    <div class="card"><h2>Admin log (last 100)</h2><div id="log"></div></div>
+
+    <div data-panel="reports" hidden>
+      <div class="card"><h2>Question reports</h2><div class="row" style="margin-bottom:8px"><select id="rs"><option value="open">Open</option><option value="fixed">Fixed</option><option value="rejected">Rejected</option><option value="all">All</option></select></div><div id="reports"></div></div>
+    </div>
+    <div data-panel="students" hidden>
+      <div class="card"><h2>Find a student</h2><form id="sf" class="row"><input id="sq" placeholder="Name, email or uid" minlength="2" required style="flex:1;min-width:180px"><button type="submit">Search</button></form><div id="users" style="margin-top:10px"></div></div>
+    </div>
+    <div data-panel="log" hidden>
+      <div class="card"><h2>Admin log (last 100)</h2><div id="log"></div></div>
+    </div>
   </section>
   <p id="msg" class="err"></p>
 </main>
