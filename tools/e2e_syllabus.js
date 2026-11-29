@@ -20,11 +20,14 @@ const loadBank = (files) => new Function('window', files.map((f) => fs.readFileS
     void oldIds;
   } catch (e) { check('bank: compare with committed bank', false, e.message); }
   const jf = Q.filter((q) => q.src === 'jf');
-  check('new questions: ≥ 20 per topic that had none, ids 30001+, 4 distinct options, key in range, rv set', jf.length >= 660 && jf.every((q) => q.id >= 30001 && q.o.length === 4 && new Set(q.o).size === 4 && q.a >= 0 && q.a < 4 && (q.rv === 'calc' || q.rv === 'ai') && q.sol), jf.length);
+  check('new questions: ≥ 20 per topic that had none, ids 30001+, 4 distinct options, key in range, rv set', jf.length >= 1190 && jf.every((q) => q.id >= 30001 && q.o.length === 4 && new Set(q.o).size === 4 && q.a >= 0 && q.a < 4 && (q.rv === 'calc' || q.rv === 'ai') && q.sol), jf.length);
   const nums = (t) => (String(t).match(/\d+(?:\.\d+)?/g) || []);
   check('new questions (computed): every number in the answer appears in the worked solution', jf.filter((q) => q.rv === 'calc').every((q) => nums(q.o[q.a]).every((n) => q.sol.includes(n))));
   const perTopic = {}; jf.forEach((q) => { perTopic[q.c + '|' + q.t] = (perTopic[q.c + '|' + q.t] || 0) + 1; });
   check('new questions: each new topic has at least 20', Object.values(perTopic).every((n) => n >= 20), perTopic);
+  const TARGET = require(ROOT + '/tools/qgen/targets.js');
+  check('new questions: each new topic has exactly its target (30 / 40 / 50 by past-paper weight)', Object.keys(TARGET).every((k) => perTopic[k] === TARGET[k]) && Object.keys(perTopic).every((k) => k in TARGET), Object.keys(TARGET).filter((k) => perTopic[k] !== TARGET[k]));
+  check('new questions: no repeated question text within a topic', Object.keys(perTopic).every((k) => { const qs = jf.filter((q) => q.c + '|' + q.t === k).map((q) => q.q); return new Set(qs).size === qs.length; }));
   let tagOk = true; try { execSync('node tools/syllabus_tag.js --check', { cwd: ROOT, stdio: 'pipe' }); } catch (e) { tagOk = false; }
   check('tags are up to date (tools/syllabus_tag.js --check)', tagOk);
   for (const f of ['jee_main', 'jee_adv', 'neet']) {

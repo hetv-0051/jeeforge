@@ -1,7 +1,7 @@
 {
  "generated": "2026-11-29",
  "threshold": 20,
- "bank": 5003,
+ "bank": 5513,
  "mixed": 313,
  "exams": {
   "JEE_MAIN": {
@@ -92,7 +92,7 @@
      "id": "p-wep",
      "subject": "physics",
      "chapter": "Work, Energy and Power",
-     "own": 68,
+     "own": 98,
      "pyq": 125,
      "topics": [
       {
@@ -112,7 +112,7 @@
       },
       {
        "topic": "Motion in a vertical circle",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       },
       {
@@ -126,12 +126,12 @@
      "id": "p-rotation",
      "subject": "physics",
      "chapter": "Rotational Motion",
-     "own": 96,
+     "own": 136,
      "pyq": 87,
      "topics": [
       {
        "topic": "Centre of mass",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       },
       {
@@ -151,7 +151,7 @@
       },
       {
        "topic": "Equilibrium of rigid bodies",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       }
      ]
@@ -189,7 +189,7 @@
      "id": "p-matter",
      "subject": "physics",
      "chapter": "Properties of Solids and Liquids",
-     "own": 84,
+     "own": 104,
      "pyq": 69,
      "topics": [
       {
@@ -219,12 +219,12 @@
       },
       {
        "topic": "Thermal expansion and calorimetry",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Heat transfer: conduction, convection, radiation",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -427,7 +427,7 @@
      "id": "p-emi-ac",
      "subject": "physics",
      "chapter": "Electromagnetic Induction and Alternating Currents",
-     "own": 77,
+     "own": 87,
      "pyq": 0,
      "topics": [
       {
@@ -480,7 +480,7 @@
      "id": "p-optics",
      "subject": "physics",
      "chapter": "Optics",
-     "own": 111,
+     "own": 131,
      "pyq": 150,
      "topics": [
       {
@@ -510,7 +510,7 @@
       },
       {
        "topic": "Wavefronts and Huygens' principle",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       },
       {
@@ -606,22 +606,22 @@
      "id": "p-experiments",
      "subject": "physics",
      "chapter": "Experimental Skills",
-     "own": 60,
+     "own": 90,
      "pyq": 0,
      "topics": [
       {
        "topic": "Vernier callipers and screw gauge",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Mechanics and heat experiments",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Electricity and optics experiments",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -630,7 +630,7 @@
      "id": "c-basic",
      "subject": "chemistry",
      "chapter": "Some Basic Concepts in Chemistry",
-     "own": 56,
+     "own": 116,
      "pyq": 256,
      "topics": [
       {
@@ -645,12 +645,12 @@
       },
       {
        "topic": "Percentage composition, empirical and molecular formula",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       },
       {
        "topic": "Stoichiometry and limiting reagent",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       }
      ]
@@ -790,12 +790,12 @@
      "id": "c-equilibrium",
      "subject": "chemistry",
      "chapter": "Equilibrium",
-     "own": 100,
+     "own": 130,
      "pyq": 216,
      "topics": [
       {
        "topic": "Physical equilibria and Henry's law",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       },
       {
@@ -834,7 +834,7 @@
      "id": "c-electrochem",
      "subject": "chemistry",
      "chapter": "Redox Reactions and Electrochemistry",
-     "own": 55,
+     "own": 75,
      "pyq": 71,
      "topics": [
       {
@@ -864,7 +864,7 @@
       },
       {
        "topic": "Batteries, fuel cells and corrosion",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       }
      ]
@@ -980,7 +980,7 @@
      "id": "c-dfblock",
      "subject": "chemistry",
      "chapter": "d- and f-Block Elements",
-     "own": 43,
+     "own": 63,
      "pyq": 77,
      "topics": [
       {
@@ -1000,7 +1000,7 @@
       },
       {
        "topic": "Actinoids",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       }
      ]
@@ -1048,22 +1048,22 @@
      "id": "c-purification",
      "subject": "chemistry",
      "chapter": "Purification and Characterisation of Organic Compounds",
-     "own": 60,
+     "own": 90,
      "pyq": 0,
      "topics": [
       {
        "topic": "Methods of purification and chromatography",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Qualitative analysis of elements (Lassaigne's test)",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Quantitative analysis (Dumas, Kjeldahl, Carius)",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -1072,7 +1072,7 @@
      "id": "c-goc",
      "subject": "chemistry",
      "chapter": "Some Basic Principles of Organic Chemistry",
-     "own": 51,
+     "own": 61,
      "pyq": 74,
      "topics": [
       {
@@ -1082,7 +1082,7 @@
       },
       {
        "topic": "Structural isomerism",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
@@ -1116,7 +1116,7 @@
      "id": "c-hydrocarbons",
      "subject": "chemistry",
      "chapter": "Hydrocarbons",
-     "own": 43,
+     "own": 63,
      "pyq": 69,
      "topics": [
       {
@@ -1131,7 +1131,7 @@
       },
       {
        "topic": "Alkynes",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       },
       {
@@ -1145,7 +1145,7 @@
      "id": "c-halo",
      "subject": "chemistry",
      "chapter": "Organic Compounds Containing Halogens",
-     "own": 35,
+     "own": 45,
      "pyq": 0,
      "topics": [
       {
@@ -1160,7 +1160,7 @@
       },
       {
        "topic": "Haloarenes",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
@@ -1266,7 +1266,7 @@
      "id": "c-practical",
      "subject": "chemistry",
      "chapter": "Principles Related to Practical Chemistry",
-     "own": 50,
+     "own": 70,
      "pyq": 0,
      "topics": [
       {
@@ -1281,12 +1281,12 @@
       },
       {
        "topic": "Titrations and indicators",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Preparations and experiments",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -1401,7 +1401,7 @@
      "id": "m-binomial",
      "subject": "mathematics",
      "chapter": "Binomial Theorem",
-     "own": 62,
+     "own": 92,
      "pyq": 65,
      "topics": [
       {
@@ -1411,7 +1411,7 @@
       },
       {
        "topic": "Binomial coefficients and their properties",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       }
      ]
@@ -1756,7 +1756,7 @@
      "id": "p-wep",
      "subject": "physics",
      "chapter": "Work, Energy and Power",
-     "own": 68,
+     "own": 98,
      "pyq": 5,
      "topics": [
       {
@@ -1776,7 +1776,7 @@
       },
       {
        "topic": "Motion in a vertical circle",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       },
       {
@@ -1790,12 +1790,12 @@
      "id": "p-rotation",
      "subject": "physics",
      "chapter": "Rotational Motion",
-     "own": 96,
+     "own": 136,
      "pyq": 15,
      "topics": [
       {
        "topic": "Centre of mass",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       },
       {
@@ -1815,7 +1815,7 @@
       },
       {
        "topic": "Equilibrium of rigid bodies",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       }
      ]
@@ -1853,7 +1853,7 @@
      "id": "p-matter",
      "subject": "physics",
      "chapter": "Properties of Solids and Liquids",
-     "own": 84,
+     "own": 104,
      "pyq": 7,
      "topics": [
       {
@@ -1883,12 +1883,12 @@
       },
       {
        "topic": "Thermal expansion and calorimetry",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Heat transfer: conduction, convection, radiation",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -2096,7 +2096,7 @@
      "id": "p-emi-ac",
      "subject": "physics",
      "chapter": "Electromagnetic Induction and Alternating Currents",
-     "own": 77,
+     "own": 87,
      "pyq": 1,
      "topics": [
       {
@@ -2126,7 +2126,7 @@
       },
       {
        "topic": "LR, RC and LC transients",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -2154,7 +2154,7 @@
      "id": "p-optics",
      "subject": "physics",
      "chapter": "Optics",
-     "own": 111,
+     "own": 131,
      "pyq": 23,
      "topics": [
       {
@@ -2184,7 +2184,7 @@
       },
       {
        "topic": "Wavefronts and Huygens' principle",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       },
       {
@@ -2290,22 +2290,22 @@
      "id": "p-experiments",
      "subject": "physics",
      "chapter": "Experimental Skills",
-     "own": 60,
+     "own": 90,
      "pyq": 0,
      "topics": [
       {
        "topic": "Vernier callipers and screw gauge",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Mechanics and heat experiments",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Electricity and optics experiments",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -2314,7 +2314,7 @@
      "id": "c-basic",
      "subject": "chemistry",
      "chapter": "Some Basic Concepts in Chemistry",
-     "own": 56,
+     "own": 116,
      "pyq": 43,
      "topics": [
       {
@@ -2329,12 +2329,12 @@
       },
       {
        "topic": "Percentage composition, empirical and molecular formula",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       },
       {
        "topic": "Stoichiometry and limiting reagent",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       }
      ]
@@ -2474,12 +2474,12 @@
      "id": "c-equilibrium",
      "subject": "chemistry",
      "chapter": "Equilibrium",
-     "own": 100,
+     "own": 130,
      "pyq": 21,
      "topics": [
       {
        "topic": "Physical equilibria and Henry's law",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       },
       {
@@ -2518,7 +2518,7 @@
      "id": "c-electrochem",
      "subject": "chemistry",
      "chapter": "Redox Reactions and Electrochemistry",
-     "own": 55,
+     "own": 75,
      "pyq": 11,
      "topics": [
       {
@@ -2548,7 +2548,7 @@
       },
       {
        "topic": "Batteries, fuel cells and corrosion",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       }
      ]
@@ -2664,7 +2664,7 @@
      "id": "c-dfblock",
      "subject": "chemistry",
      "chapter": "d- and f-Block Elements",
-     "own": 43,
+     "own": 63,
      "pyq": 7,
      "topics": [
       {
@@ -2684,7 +2684,7 @@
       },
       {
        "topic": "Actinoids",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       }
      ]
@@ -2732,22 +2732,22 @@
      "id": "c-purification",
      "subject": "chemistry",
      "chapter": "Purification and Characterisation of Organic Compounds",
-     "own": 60,
+     "own": 90,
      "pyq": 0,
      "topics": [
       {
        "topic": "Methods of purification and chromatography",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Qualitative analysis of elements (Lassaigne's test)",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Quantitative analysis (Dumas, Kjeldahl, Carius)",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -2756,7 +2756,7 @@
      "id": "c-goc",
      "subject": "chemistry",
      "chapter": "Some Basic Principles of Organic Chemistry",
-     "own": 51,
+     "own": 61,
      "pyq": 8,
      "topics": [
       {
@@ -2766,7 +2766,7 @@
       },
       {
        "topic": "Structural isomerism",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
@@ -2800,7 +2800,7 @@
      "id": "c-hydrocarbons",
      "subject": "chemistry",
      "chapter": "Hydrocarbons",
-     "own": 43,
+     "own": 63,
      "pyq": 9,
      "topics": [
       {
@@ -2815,7 +2815,7 @@
       },
       {
        "topic": "Alkynes",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       },
       {
@@ -2829,7 +2829,7 @@
      "id": "c-halo",
      "subject": "chemistry",
      "chapter": "Organic Compounds Containing Halogens",
-     "own": 35,
+     "own": 45,
      "pyq": 0,
      "topics": [
       {
@@ -2844,7 +2844,7 @@
       },
       {
        "topic": "Haloarenes",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
@@ -2950,7 +2950,7 @@
      "id": "c-practical",
      "subject": "chemistry",
      "chapter": "Principles Related to Practical Chemistry",
-     "own": 50,
+     "own": 70,
      "pyq": 0,
      "topics": [
       {
@@ -2965,12 +2965,12 @@
       },
       {
        "topic": "Titrations and indicators",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Preparations and experiments",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -3061,12 +3061,12 @@
      "id": "c-hydrogen",
      "subject": "chemistry",
      "chapter": "Hydrogen",
-     "own": 20,
+     "own": 30,
      "pyq": 0,
      "topics": [
       {
        "topic": "Hydrogen, hydrides, water and hydrogen peroxide",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -3094,12 +3094,12 @@
      "id": "c-metallurgy",
      "subject": "chemistry",
      "chapter": "Isolation of Metals (Metallurgy)",
-     "own": 20,
+     "own": 30,
      "pyq": 0,
      "topics": [
       {
        "topic": "Ores, concentration and extraction of metals",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -3266,7 +3266,7 @@
      "id": "m-binomial",
      "subject": "mathematics",
      "chapter": "Binomial Theorem",
-     "own": 62,
+     "own": 92,
      "pyq": 1,
      "topics": [
       {
@@ -3276,7 +3276,7 @@
       },
       {
        "topic": "Binomial coefficients and their properties",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       }
      ]
@@ -3651,7 +3651,7 @@
      "id": "p-wep",
      "subject": "physics",
      "chapter": "Work, Energy and Power",
-     "own": 68,
+     "own": 98,
      "pyq": 7,
      "topics": [
       {
@@ -3671,7 +3671,7 @@
       },
       {
        "topic": "Motion in a vertical circle",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       },
       {
@@ -3685,12 +3685,12 @@
      "id": "p-rotation",
      "subject": "physics",
      "chapter": "Rotational Motion",
-     "own": 96,
+     "own": 136,
      "pyq": 10,
      "topics": [
       {
        "topic": "Centre of mass",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       },
       {
@@ -3710,7 +3710,7 @@
       },
       {
        "topic": "Equilibrium of rigid bodies",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       }
      ]
@@ -3748,7 +3748,7 @@
      "id": "p-matter",
      "subject": "physics",
      "chapter": "Properties of Solids and Liquids",
-     "own": 84,
+     "own": 104,
      "pyq": 6,
      "topics": [
       {
@@ -3778,12 +3778,12 @@
       },
       {
        "topic": "Thermal expansion and calorimetry",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Heat transfer: conduction, convection, radiation",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -3986,7 +3986,7 @@
      "id": "p-emi-ac",
      "subject": "physics",
      "chapter": "Electromagnetic Induction and Alternating Currents",
-     "own": 77,
+     "own": 87,
      "pyq": 0,
      "topics": [
       {
@@ -4039,7 +4039,7 @@
      "id": "p-optics",
      "subject": "physics",
      "chapter": "Optics",
-     "own": 111,
+     "own": 131,
      "pyq": 18,
      "topics": [
       {
@@ -4069,7 +4069,7 @@
       },
       {
        "topic": "Wavefronts and Huygens' principle",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       },
       {
@@ -4165,22 +4165,22 @@
      "id": "p-experiments",
      "subject": "physics",
      "chapter": "Experimental Skills",
-     "own": 60,
+     "own": 90,
      "pyq": 0,
      "topics": [
       {
        "topic": "Vernier callipers and screw gauge",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Mechanics and heat experiments",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Electricity and optics experiments",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -4189,7 +4189,7 @@
      "id": "c-basic",
      "subject": "chemistry",
      "chapter": "Some Basic Concepts in Chemistry",
-     "own": 56,
+     "own": 116,
      "pyq": 20,
      "topics": [
       {
@@ -4204,12 +4204,12 @@
       },
       {
        "topic": "Percentage composition, empirical and molecular formula",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       },
       {
        "topic": "Stoichiometry and limiting reagent",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       }
      ]
@@ -4349,12 +4349,12 @@
      "id": "c-equilibrium",
      "subject": "chemistry",
      "chapter": "Equilibrium",
-     "own": 100,
+     "own": 130,
      "pyq": 24,
      "topics": [
       {
        "topic": "Physical equilibria and Henry's law",
-       "own": 20,
+       "own": 50,
        "status": "covered"
       },
       {
@@ -4393,7 +4393,7 @@
      "id": "c-electrochem",
      "subject": "chemistry",
      "chapter": "Redox Reactions and Electrochemistry",
-     "own": 55,
+     "own": 75,
      "pyq": 5,
      "topics": [
       {
@@ -4423,7 +4423,7 @@
       },
       {
        "topic": "Batteries, fuel cells and corrosion",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       }
      ]
@@ -4539,7 +4539,7 @@
      "id": "c-dfblock",
      "subject": "chemistry",
      "chapter": "d- and f-Block Elements",
-     "own": 43,
+     "own": 63,
      "pyq": 8,
      "topics": [
       {
@@ -4559,7 +4559,7 @@
       },
       {
        "topic": "Actinoids",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       }
      ]
@@ -4607,22 +4607,22 @@
      "id": "c-purification",
      "subject": "chemistry",
      "chapter": "Purification and Characterisation of Organic Compounds",
-     "own": 60,
+     "own": 90,
      "pyq": 0,
      "topics": [
       {
        "topic": "Methods of purification and chromatography",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Qualitative analysis of elements (Lassaigne's test)",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Quantitative analysis (Dumas, Kjeldahl, Carius)",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -4631,7 +4631,7 @@
      "id": "c-goc",
      "subject": "chemistry",
      "chapter": "Some Basic Principles of Organic Chemistry",
-     "own": 51,
+     "own": 61,
      "pyq": 9,
      "topics": [
       {
@@ -4641,7 +4641,7 @@
       },
       {
        "topic": "Structural isomerism",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
@@ -4675,7 +4675,7 @@
      "id": "c-hydrocarbons",
      "subject": "chemistry",
      "chapter": "Hydrocarbons",
-     "own": 43,
+     "own": 63,
      "pyq": 8,
      "topics": [
       {
@@ -4690,7 +4690,7 @@
       },
       {
        "topic": "Alkynes",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       },
       {
@@ -4704,7 +4704,7 @@
      "id": "c-halo",
      "subject": "chemistry",
      "chapter": "Organic Compounds Containing Halogens",
-     "own": 35,
+     "own": 45,
      "pyq": 0,
      "topics": [
       {
@@ -4719,7 +4719,7 @@
       },
       {
        "topic": "Haloarenes",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
@@ -4825,7 +4825,7 @@
      "id": "c-practical",
      "subject": "chemistry",
      "chapter": "Principles Related to Practical Chemistry",
-     "own": 50,
+     "own": 70,
      "pyq": 0,
      "topics": [
       {
@@ -4840,12 +4840,12 @@
       },
       {
        "topic": "Titrations and indicators",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Preparations and experiments",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -4897,7 +4897,7 @@
      "id": "b-plant-kingdom",
      "subject": "biology",
      "chapter": "Plant Kingdom",
-     "own": 41,
+     "own": 51,
      "pyq": 0,
      "topics": [
       {
@@ -4917,7 +4917,7 @@
       },
       {
        "topic": "Plant life cycles and alternation of generations",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -5228,7 +5228,7 @@
      "id": "b-locomotion",
      "subject": "biology",
      "chapter": "Locomotion and Movement",
-     "own": 46,
+     "own": 66,
      "pyq": 0,
      "topics": [
       {
@@ -5238,12 +5238,12 @@
       },
       {
        "topic": "Skeletal system and joints",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       },
       {
        "topic": "Disorders of muscles and bones",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -5290,7 +5290,7 @@
      "id": "b-plant-repro",
      "subject": "biology",
      "chapter": "Sexual Reproduction in Flowering Plants",
-     "own": 41,
+     "own": 51,
      "pyq": 39,
      "topics": [
       {
@@ -5310,7 +5310,7 @@
       },
       {
        "topic": "Apomixis and polyembryony",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -5391,7 +5391,7 @@
      "id": "b-molecular",
      "subject": "biology",
      "chapter": "Molecular Basis of Inheritance",
-     "own": 57,
+     "own": 67,
      "pyq": 0,
      "topics": [
       {
@@ -5416,7 +5416,7 @@
       },
       {
        "topic": "Human Genome Project and DNA fingerprinting",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -5425,7 +5425,7 @@
      "id": "b-evolution",
      "subject": "biology",
      "chapter": "Evolution",
-     "own": 48,
+     "own": 68,
      "pyq": 93,
      "topics": [
       {
@@ -5440,7 +5440,7 @@
       },
       {
        "topic": "Human evolution",
-       "own": 20,
+       "own": 40,
        "status": "covered"
       }
      ]
@@ -5449,7 +5449,7 @@
      "id": "b-health",
      "subject": "biology",
      "chapter": "Human Health and Disease",
-     "own": 52,
+     "own": 62,
      "pyq": 0,
      "topics": [
       {
@@ -5469,7 +5469,7 @@
       },
       {
        "topic": "Drugs and alcohol abuse",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
@@ -5516,7 +5516,7 @@
      "id": "b-biotech-apps",
      "subject": "biology",
      "chapter": "Biotechnology and its Applications",
-     "own": 26,
+     "own": 36,
      "pyq": 0,
      "topics": [
       {
@@ -5526,7 +5526,7 @@
       },
       {
        "topic": "Applications in medicine, transgenic animals and ethics",
-       "own": 20,
+       "own": 30,
        "status": "covered"
       }
      ]
