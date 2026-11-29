@@ -20,7 +20,7 @@ class Auth {
 }
 async function server(env, db = new FakeDb()) {
   let t = T;
-  const app = createApp({ db, auth: new Auth(), rzp: new FakeRazorpay(), config, env: { TESTER_EMAILS: 'tester1@gmail.com, Tester2@Gmail.com', PLAY_SANDBOX: 'on', ...env }, now: () => t, log: quiet, fetchImpl: async () => { throw new Error('Google must not be called for sandbox tokens'); } });
+  const app = createApp({ db, auth: new Auth(), rzp: new FakeRazorpay(), config, env: { TESTER_EMAILS: 'tester1@gmail.com, Tester2@Gmail.com', TESTER_EMAILS_ONLY_ENV: '1', PLAY_SANDBOX: 'on', ...env }, now: () => t, log: quiet, fetchImpl: async () => { throw new Error('Google must not be called for sandbox tokens'); } });
   const srv = app.listen(0); const base = 'http://127.0.0.1:' + srv.address().port;
   const post = (p, tok, b) => fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok, 'X-Forwarded-For': '10.0.' + (tok.length % 250) + '.' + (p.length % 250) }, body: JSON.stringify(b || {}) });
   const get = (p, tok) => fetch(base + p, { headers: { Authorization: 'Bearer ' + tok } });
@@ -102,4 +102,11 @@ test('dummy Google Play refused for non-testers and when PLAY_SANDBOX is off', a
     const r = await off.post('/play/verify', 'tok_y|tester1@gmail.com|1', { productId: 'pro_pass', purchaseToken: sbx(5) });
     assert.equal(r.status, 403); assert.equal((await r.json()).error, 'Test purchases are switched off on this server');
   } finally { off.close(); }
+});
+
+test('tester emails from backend/testers.config.json count too (no password stored)', async () => {
+  const cfg = require('../testers.config.json');
+  assert.ok(Array.isArray(cfg.emails) && cfg.emails.length >= 1 && !JSON.stringify(cfg).match(/pass(word)?"?\s*:/i));
+  const s = await server({ TESTER_EMAILS: '', TESTER_EMAILS_ONLY_ENV: '' });
+  try { assert.equal((await (await s.post('/test/pro', 'tok_cf|' + cfg.emails[0] + '|1')).json()).tester, true); } finally { s.close(); }
 });

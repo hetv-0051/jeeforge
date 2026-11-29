@@ -8,7 +8,7 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
-  included_files = ["backend/plans.config.json"]
+  included_files = ["backend/plans.config.json", "backend/testers.config.json"]
 
 # v7.9 daily study reminders: every 15 minutes, sends the push to students whose time it is (backend/lib/remind.js).
 [functions."remind"]
