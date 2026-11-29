@@ -1614,6 +1614,8 @@ async function jfPullProgress() {
   let cloud = null;
   try { cloud = await Promise.race([_jfFbGet('users/' + uid + '/progress'), new Promise((r) => setTimeout(() => r(null), 5000))]); } catch (e) { return; }
   const data = (cloud && cloud.data) || {};
+  // v8.1 fast start: the app may already be open; keep what was done since then (flush, merge, reload, all in one go).
+  if (_jfBooted) { try { saveUserData(uid); } catch (e) {} }
   USER_DATA_KEYS.forEach((k) => {
     if (!data[k]) return;
     let remote; try { remote = JSON.parse(data[k]); } catch (e) { return; }
@@ -1621,6 +1623,7 @@ async function jfPullProgress() {
     const merged = _jfMergeVal(local, remote);
     try { localStorage.setItem(k + '_' + uid, JSON.stringify(merged)); } catch (e) {}
   });
+  if (_jfBooted) { try { _jfLoadLocalUserData(uid); } catch (e) {} }
 }
 async function jfPushProgress(useBeacon) {
   if (!_jfUser || !_jfSyncDirty) return;
@@ -1706,6 +1709,19 @@ function checkAuthAndBoot() {
   firebase.auth().getRedirectResult().catch((e) => { if (e && e.code && e.code !== 'auth/no-auth-event') { console.warn('[auth] redirect', e.code); try { showAuthError(_jfAuthMsg(e)); } catch (x) {} } });
   firebase.auth().onAuthStateChanged(async (user) => {
     if (user) {
+      // v8.1 fast start: a returning student on this phone opens at once with what the phone already has (profile,
+      // progress, the last known plan for display); plan, consent, cloud progress and exam lock load right after and
+      // the screen refreshes. The server still checks the plan for anything paid. Before: 5 network waits first.
+      const ses = getSession();
+      if (!_jfBooted && ses && ses.uid === user.uid && localStorage.getItem('jf_profile_' + user.uid)) {
+        _jfUser = user; _jfBooted = true;
+        const pc = LS.get('jf_plan_cache', null); if (pc && typeof pc === 'object' && pc.plan) _jfPlan = pc;
+        _jfEnterApp(user.uid, user.displayName);
+        window._jfFastStart = true;
+        try { await _jfOnSignedIn(user); } catch (e) { console.warn('[boot] background sign-in steps', e && e.message); }
+        try { if (typeof renderProfile === 'function' && navTab === 'profile') renderProfile(); switchTab(navTab || 'home'); } catch (e) {}
+        return;
+      }
       await _jfOnSignedIn(user);
       if (!_jfBooted) { _jfBooted = true; _jfEnterApp(user.uid, user.displayName); }
     } else {
@@ -4756,7 +4772,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     checkPlanExpiry();
     // AUTH CHECK
     checkAuthAndBoot();
-  },1800);
+  },120);   // v8.1: was 1800 ms of splash before anything happened (Play check: start < 2 s on a mid phone)
 });
 
 // ═══════════════════════════════════════════════════════════════

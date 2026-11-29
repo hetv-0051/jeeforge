@@ -1,5 +1,5 @@
 # JEEForge — road to launch
-Updated 25 Nov 2026 (v8.0, branch `v7.7-play-app`). Technical details: `HANDOFF_v8.0.md`.
+Updated 29 Nov 2026 (v8.1, branch `v7.7-play-app`). Technical details: `HANDOFF_v8.1.md` (and `HANDOFF_v8.0.md`).
 
 ## 1. Where we are
 | Area | Status |
@@ -14,12 +14,17 @@ Updated 25 Nov 2026 (v8.0, branch `v7.7-play-app`). Technical details: `HANDOFF_
 | Daily reminder | ✅ App: on the phone itself, no setup. Website: needs 3 Firebase values |
 | Home-screen widget, app shortcuts, Back button, Play rating card | ✅ Built (v8.0) |
 | Backend on Netlify (`/v1`) | ⚠️ Answers "Backend not configured yet" until you add the keys (step 3) |
-| Automated tests | ✅ All suites pass (see `HANDOFF_v8.0.md` §5) |
+| Google sign-in in the app (phone picker + Chrome fallback) | ✅ Built (v8.1), needs the SHA-1s in Firebase (step 4) |
+| Official syllabus: every question tagged chapter + topic, topic practice, 0 missing topics | ✅ Built (v8.1); thin topics listed in `audit/syllabus_coverage.md` |
+| Parent report on WhatsApp | ✅ "Send on WhatsApp" works now; automatic weekly message needs WhatsApp Business keys (optional) |
+| Admin dashboard (`/admin.html`) | ✅ Built (v8.1), needs your admin claim (`set-admin.js`) |
+| Opens fast (start time) | ✅ v8.1: main screen in ≈ 1–2 s on a slow CPU (was 3 s) |
+| Automated tests | ✅ All suites pass, 27 groups (see `HANDOFF_v8.1.md`) |
 
 ## 2. Left before launch — only you can do these (in this order)
 Every key and account, with where to get it: **`SETUP_KEYS.md`**.
 1. **Deploy.** Say "deploy" and I move `main` to this branch; Netlify puts it live in about 2 minutes.
-2. **Firebase → Realtime Database → Rules:** paste `database.rules.json` and publish.
+2. **Firebase → Realtime Database → Rules:** paste `database.rules.json` and publish (changed again in v8.1: new server-only paths).
 3. **Netlify → Site settings → Environment variables (Functions):** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
    `RAZORPAY_WEBHOOK_SECRET`, `GROQ_API_KEY`, `FIREBASE_SERVICE_ACCOUNT_JSON`, and new: `PLAY_RTDN_TOKEN` (any long random
    text you make up). Without these there are no payments, AI, server limits or purchase checks.
@@ -59,9 +64,17 @@ Every key and account, with where to get it: **`SETUP_KEYS.md`**.
    - buy with a Play licence-tester account (Play Console → Settings → License testing): the plan unlocks;
    - turn on the daily reminder for a time 2 minutes away;
    - add the home-screen widget; long-press the app icon for the shortcuts; press Back on every screen.
-9. **Sign and upload** the AAB (8.0.0, versionCode 6) to Internal testing with your upload key.
+9. **Sign and upload** the AAB **8.1.0 (versionCode 7)**: `android/release/JEEForge-8.1.0-unsigned.aab`, sign with your upload key
+   (`jarsigner -keystore android/signing/upload-keystore.jks -signedjar JEEForge-8.1.0.aab android/release/JEEForge-8.1.0-unsigned.aab upload`),
+   upload to Internal testing.
+   - Test accounts for every plan: `node backend/scripts/make-test-accounts.js <your email>` (after step 3); add the same
+     emails as Play licence testers.
+   - Admin dashboard: `node backend/scripts/set-admin.js <your email>`, then open `https://jeeforge.netlify.app/admin.html`.
+   - Before launch week: **Firebase Blaze** plan and a **paid Groq** tier (`audit/load_test.md`).
 10. **Closed test:** Google Play requires new personal developer accounts to run a closed test with at least 12 testers
-    for 14 days in a row before production. Start this as early as possible: it is the longest step.
+    for 14 days in a row before production. **For Gita Jayanti (20 Dec) it must start by about 30 Nov / 1 Dec**; every
+    day later moves launch towards Datta Jayanti (23 Dec) or beyond. Start it with this 8.1.0 build; fixes can follow
+    in the same track.
 11. **Store listing updates:** Data safety (add: purchase history through Google Play; app activity for reminders on the
     device), content rating questionnaire, target audience 13+ (students), privacy policy line about Google Play Billing.
 12. **Production release** after the closed test.
@@ -69,9 +82,13 @@ Every key and account, with where to get it: **`SETUP_KEYS.md`**.
 ## 3. Left — engineering (me), by priority
 | When | Item | Why |
 |---|---|---|
+| Before launch | Teacher spot-check of the 680 new conceptual questions (`audit/new_questions_v81.md`) | AI-drafted and self-checked; a subject teacher should look before launch |
 | Before launch | Fix whatever your phone test (step 8) finds | I cannot run Android here (no emulator), so the app has been compiled and contract-tested, not used on a phone |
 | Before launch | Crash reports for the app (Firebase Crashlytics) | Today a crash on a student's phone is invisible to us |
 | Before launch | "Update the app" prompt (Play in-app updates) | Needed when a web update needs newer Android code |
+| Before launch | Marketing pack (deferred task 3): store text with "no books in the bag", feature graphic, Instagram series | When you start marketing |
+| After launch | Native screens in Kotlin/Compose, step by step (bottom bar, Home, Today's 10, practice, Mistake Book, Profile) | Agreed: after 8.1 ships |
+| After launch | More questions for thin topics (< 20 own questions) | `audit/syllabus_coverage.md` lists them |
 | After launch | Weekly XP leagues (server leaderboard) | Daily return habit; the main growth lever of the top study apps |
 | After launch | Hindi | Large share of JEE/NEET aspirants study in Hindi |
 | After launch | PYQs as text from the official papers (no images) | Faster, searchable, works offline, copyright-safe (several sessions) |
