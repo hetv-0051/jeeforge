@@ -167,6 +167,7 @@
     const prof = document.getElementById('profile-content') || document.getElementById('tab-profile'); if (!prof || document.getElementById('jf-support')) return;
     const box = document.createElement('div'); box.id = 'jf-support';
     box.innerHTML = '<a class="card" href="mailto:jeeforge.support@gmail.com" style="display:block;padding:14px 16px;margin:12px 0;font-size:14px;font-weight:700;color:var(--text);text-decoration:none;">✉️ Help &amp; support · jeeforge.support@gmail.com</a>' +
+      '<a class="card jf-insta-row" href="https://www.instagram.com/jeeforge.app/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg><span>Instagram · @jeeforge.app<small>Updates, and tell us about any error you find</small></span></a>' +
       '<p style="font-size:11.5px;color:var(--text3);line-height:1.5;margin:6px 4px 16px;">JEEForge is an independent study app, not affiliated with the NTA, the IITs, the NMC or any government body. Previous-year questions are the real exam questions set by the NTA and the IITs; each paper shows where our copy and its answer key come from.</p>' +
       '<p class="jf-tagline jf-tagline-sm" style="margin:4px 0 20px;">CARRY YOUR SYLLABUS EVERYWHERE</p>';
     const about = prof.querySelector('#jf-about-row'); if (about && about.nextSibling) prof.insertBefore(box, about.nextSibling); else prof.appendChild(box);
@@ -184,4 +185,28 @@
   wrap('renderProgress', renderChapterCard);
   wrap('renderNotes', renderConceptsCard);
   wrap('updatePlanBadge', () => { renderChapterCard(); renderConceptsCard(); });
+})();
+
+/* v8.2 testers on the website: after sign-in ask the server for tester Pro (the Android app already does this in
+   jf-native.js). The server decides: tester list, accounts made by the owner, or open testing (OPEN_TESTING=on).
+   At most once every 12 hours per account. */
+(function () {
+  'use strict';
+  if (window.JFNativeBridge) return;
+  let tries = 0;
+  (function wait() {
+    if (!(window.firebase && firebase.apps && firebase.apps.length && firebase.auth)) { if (tries++ < 120) setTimeout(wait, 500); return; }
+    firebase.auth().onAuthStateChanged((u) => {
+      if (!u) return;
+      setTimeout(async () => {
+        const key = 'jf_tpro_' + u.uid; let last = 0; try { last = Number(localStorage.getItem(key)) || 0; } catch (e) {}
+        if (Date.now() - last < 12 * 3600000) return;
+        try {
+          const r = await jfApi('/test/pro', {});
+          try { localStorage.setItem(key, String(Date.now())); } catch (e) {}
+          if (r && r.granted) { if (typeof refreshPlanFromServer === 'function') await refreshPlanFromServer(); if (typeof showToast === 'function') showToast('Tester: Pro is on for 30 days. Thank you for testing!', 'success'); }
+        } catch (e) {}
+      }, 2500);
+    });
+  })();
 })();
