@@ -184,17 +184,3 @@ test('message to testers: popup data at sign-in, push to testers with notificati
   } finally { s.close(); }
 });
 
-test('open testing (OPEN_TESTING=on): any signed-in account, even a username one, gets tester Pro; off → nothing', async () => {
-  const on = await server({ OPEN_TESTING: 'on' });
-  try {
-    const r = await (await on.post('/test/pro', 'tok_u20|riya_12@users.jeeforge.app|0')).json();
-    assert.equal(r.tester, true); assert.equal(r.granted, true); assert.equal(r.plan, 'pro');
-    const plan = on.db._get(['users', 'u20', 'plan']);
-    assert.equal(plan.term, 'tester'); assert.equal(plan.grantedBy, 'open-testing'); assert.equal(plan.planExpiresAt, T + 30 * DAY);
-  } finally { on.close(); }
-  const off = await server({});
-  try {
-    assert.deepEqual(await (await off.post('/test/pro', 'tok_u21|riya_13@users.jeeforge.app|0')).json(), { tester: false });
-    assert.equal(off.db._get(['users', 'u21', 'plan']), null);
-  } finally { off.close(); }
-});

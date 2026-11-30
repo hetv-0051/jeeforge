@@ -22,7 +22,7 @@ const ABC = 'abcdefghjkmnpqrstuvwxyz', NUM = '23456789';   // no 0/o, 1/l/i: eas
 const pick = (set, n) => Array.from(crypto.randomBytes(n), (b) => set[b % set.length]).join('');
 const newPassword = () => pick(ABC, 6) + pick(NUM, 4);      // e.g. "hkqmzt4829": a letter and a number, 10 chars
 
-function createTesters({ db, config, now = () => Date.now(), envEmails = '', max = 200, audit = async () => {}, auth = null, push = null, open = false }) {
+function createTesters({ db, config, now = () => Date.now(), envEmails = '', max = 200, audit = async () => {}, auth = null, push = null }) {
   const val = async (p) => (await db.ref(p).get()).val();
   const fromEnv = new Set(String(envEmails || '').split(',').map(normEmail).filter((e) => EMAIL.test(e)));
   const rank = (pl) => (config.plans[pl] ? config.plans[pl].rank : 0);
@@ -37,8 +37,7 @@ function createTesters({ db, config, now = () => Date.now(), envEmails = '', max
     const uid = user && user.uid; if (!uid) return { status: 401, error: 'Sign in required' };
     const known = await val(`testers/${uid}`);
     const madeByOwner = !!(known && known.account);
-    // v8.2 open testing (env OPEN_TESTING=on): every signed-in account is a tester, still capped by max. Off after the test.
-    if (!madeByOwner && !open && (!user.email || user.email_verified !== true || !(await isTesterEmail(user.email)))) return { tester: false };
+    if (!madeByOwner && (!user.email || user.email_verified !== true || !(await isTesterEmail(user.email)))) return { tester: false };
     const t = now();
     if (!known && Object.keys((await val('testers')) || {}).length >= max) return { status: 429, error: 'The tester list is full. Ask the owner.' };
     const act = P.activePlan(config, await val(`users/${uid}/plan`), t);
@@ -47,7 +46,7 @@ function createTesters({ db, config, now = () => Date.now(), envEmails = '', max
     if (user.email) updates[`testers/${uid}/emailHash`] = sha(normEmail(user.email));
     // Grant (or renew) Pro unless the student already has something equal or better; a paid plan is never touched.
     const granted = !paid && (!act || (act.term === 'tester' ? act.planExpiresAt - t < 7 * DAY : rank(act.plan) < rank('pro')));
-    if (granted) updates[`users/${uid}/plan`] = { plan: 'pro', term: 'tester', planActivatedAt: t, planExpiresAt: t + 30 * DAY, amountPaid: 0, grantedBy: madeByOwner || !open ? 'tester-list' : 'open-testing' };
+    if (granted) updates[`users/${uid}/plan`] = { plan: 'pro', term: 'tester', planActivatedAt: t, planExpiresAt: t + 30 * DAY, amountPaid: 0, grantedBy: 'tester-list' };
     await db.ref().update(updates);
     if (granted) await audit('tester-list', 'tester.pro', uid, { days: 30 });
     const out = { tester: true, granted, plan: granted ? 'pro' : (act ? act.plan : 'free') };

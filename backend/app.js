@@ -255,11 +255,11 @@ function createApp(deps) {
   const adminOnly = (req, res) => { if (!isAdmin(req)) { res.status(403).json({ error: 'Admin only' }); return false; } res.set('Cache-Control', 'no-store'); return true; };
   const adminLimit = rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => 'a:' + ((req.user && req.user.uid) || req.ip) });
   // v8.1 testers (lib/testers.js): Pro for everyone on the owner's tester email list + test tools; real Play test purchases.
-  const testers = createTesters({ db, config, now, envEmails: [rawEnv.TESTER_EMAILS || ''].concat(rawEnv.TESTER_EMAILS_ONLY_ENV === '1' ? [] : (require('./testers.config.json').emails || [])).join(','), max: Number(rawEnv.TEST_MAX) || 200, open: rawEnv.OPEN_TESTING === 'on', auth, push: deps.push || null, audit: (by, a, tg, d) => adminSvc.audit(by, a, tg, d) });
+  const testers = createTesters({ db, config, now, envEmails: [rawEnv.TESTER_EMAILS || ''].concat(rawEnv.TESTER_EMAILS_ONLY_ENV === '1' ? [] : (require('./testers.config.json').emails || [])).join(','), max: Number(rawEnv.TEST_MAX) || 200, auth, push: deps.push || null, audit: (by, a, tg, d) => adminSvc.audit(by, a, tg, d) });
   const testLimit = rateLimit({ windowMs: 10 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
   app.post('/test/pro', testLimit, requireUser, wrap(async (req, res) => { res.set('Cache-Control', 'no-store'); send(res, await testers.claimPro(req.user)); }));
   app.post('/test/plan', testLimit, requireUser, wrap(async (req, res) => { const b = req.body || {}; send(res, await testers.setPlan(req.user.uid, String(b.plan || ''), b.clearAddons === true)); }));
-  app.get('/admin/testers', requireUser, adminLimit, wrap(async (req, res) => { if (!adminOnly(req, res)) return; res.json({ ...(await testers.list()), sandbox: rawEnv.PLAY_SANDBOX === 'on', openTesting: rawEnv.OPEN_TESTING === 'on' }); }));
+  app.get('/admin/testers', requireUser, adminLimit, wrap(async (req, res) => { if (!adminOnly(req, res)) return; res.json({ ...(await testers.list()), sandbox: rawEnv.PLAY_SANDBOX === 'on' }); }));
   app.post('/admin/testers/add', requireUser, adminLimit, wrap(async (req, res) => { if (!adminOnly(req, res)) return; send(res, await testers.addEmail(req.user.uid, (req.body || {}).email)); }));
   app.post('/admin/testers/accounts', requireUser, adminLimit, wrap(async (req, res) => { if (!adminOnly(req, res)) return; send(res, await testers.createAccounts(req.user.uid, (req.body || {}).names)); }));
   app.post('/admin/testers/message', requireUser, adminLimit, wrap(async (req, res) => { if (!adminOnly(req, res)) return; send(res, await testers.setMessage(req.user.uid, req.body)); }));
