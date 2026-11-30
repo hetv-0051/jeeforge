@@ -337,6 +337,7 @@
   /* ── Back button (Android calls this; true = handled here) ── */
   const shown = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
   window.jfNativeBack = function () {
+    if (typeof window.jfGoBack === 'function') return window.jfGoBack();   // v8.2 one shared Back (jf-motion.js)
     try {
       const dialogs = Array.from(document.querySelectorAll('body > [role="dialog"]')).filter(shown);
       if (dialogs.length) {

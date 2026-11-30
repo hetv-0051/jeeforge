@@ -148,3 +148,69 @@
   }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 })();
+
+/* ── v8.2 Back everywhere: one "go back one step" used by the Android Back button (jf-native.js), the browser /
+   phone Back button and Safari's edge swipe (through history), and a left-edge swipe in the installed iPhone app.
+   Order: dialogs → sheets / pages → full-screen tools → question screen → sign-in sub-pages → other tabs → Home. ── */
+(function () {
+  'use strict';
+  const shown = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
+  const say = (m) => { if (typeof showToast === 'function') showToast(m, 'info'); };
+  window.jfGoBack = function () {
+    try {
+      const ld = document.getElementById('jf-loading'); if (ld && ld.classList.contains('on')) return true;   // wait for it
+      const dialogs = Array.from(document.querySelectorAll('body > [role="dialog"]')).filter(shown);
+      if (dialogs.length) {
+        const d = dialogs[dialogs.length - 1];
+        if (d.id === 'jf-dob-sheet' && typeof _jfDobFinish === 'function') _jfDobFinish(false); else d.remove();
+        return true;
+      }
+      const up = document.getElementById('upgrade-sheet-overlay');
+      if (shown(up)) { up.style.display = 'none'; return true; }
+      const modals = Array.from(document.querySelectorAll('.modal-overlay, .plan-modal-overlay')).filter(shown);
+      if (modals.length) { const m = modals[modals.length - 1]; if (m.classList.contains('jf-page') || /^jf/.test(m.id || '')) m.remove(); else m.style.display = 'none'; return true; }
+      if (shown(document.getElementById('mock-result-screen')) && typeof closeMockResult === 'function') { closeMockResult(); return true; }
+      const mock = document.getElementById('mock-screen');
+      if (mock && mock.classList.contains('active')) { say('Tap "Submit Test" to finish the test.'); return true; }
+      const pages = [['admin-screen', 'closeAdminPanel'], ['pyq-screen', 'closePYQScreen'], ['fc-screen', 'closeFlashcards'], ['mistake-book-screen', 'closeMistakeBook'],
+        ['booster-screen', 'closeBooster'], ['doubt-screen', 'closeDoubtSolver']];
+      for (const [id, fn] of pages) if (shown(document.getElementById(id)) && typeof window[fn] === 'function') { window[fn](); return true; }
+      if (shown(document.getElementById('practice-quiz')) && typeof jfQuizBack === 'function') { jfQuizBack(); return true; }
+      const auth = document.getElementById('auth-screen');
+      if (shown(auth)) {
+        const on = (id) => shown(document.getElementById(id));
+        if ((on('signup-form') || on('forgot-form')) && typeof jfAuthPage === 'function') { jfAuthPage('signin'); return true; }
+        return false;
+      }
+      const main = document.getElementById('main-app');
+      if (!shown(main)) return false;
+      if (typeof navTab !== 'undefined' && navTab && navTab !== 'home' && typeof switchTab === 'function') { switchTab('home'); window.scrollTo(0, 0); return true; }
+    } catch (e) {}
+    return false;
+  };
+  // Leave the question screen: stop the timer and show what was done so far (same as the Android Back button did).
+  window.jfQuizBack = function () { try { stopTimer(); } catch (e) {} if (typeof jfFinishSet === 'function') jfFinishSet(); else if (typeof switchTab === 'function') switchTab('practice'); };
+
+  if (window.JFNativeBridge) return;   // the Android app has its own Back button (jf-native.js → jfGoBack)
+
+  // Browser / phone Back button and Safari's swipe-back: keep one extra history step; each Back closes one layer.
+  let leaving = false;
+  const guard = () => { try { history.pushState({ jfBack: 1 }, ''); } catch (e) {} };
+  window.addEventListener('load', () => setTimeout(guard, 300));
+  window.addEventListener('popstate', () => {
+    if (leaving) return;
+    if (window.jfGoBack()) { guard(); return; }
+    leaving = true; history.back();   // nothing left to close → really go back / leave
+  });
+
+  // Installed iPhone app (home-screen, no browser swipe): swipe right from the left edge = Back.
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (!standalone) return;
+  let sx = 0, sy = 0, st = 0, armed = false;
+  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; armed = e.touches.length === 1 && t.clientX < 28; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!armed) return; armed = false;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy);
+    if (dx > 70 && dy < 60 && Date.now() - st < 700) window.jfGoBack();
+  }, { passive: true });
+})();

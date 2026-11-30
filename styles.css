@@ -1709,3 +1709,17 @@ body.dark .bgfx-glow.g2{background:radial-gradient(circle,rgba(255,190,0,.07) 0%
 .jf-insta-row svg{width:22px;height:22px;color:#C13584;flex-shrink:0;}
 .jf-insta-row span{display:flex;flex-direction:column;}
 .jf-insta-row small{font-size:11.5px;font-weight:500;color:var(--text3);}
+
+/* v8.2 testing note: one small line, opens on tap */
+details.jf-testnote{padding:0;}
+details.jf-testnote>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;font-weight:800;color:#8A5A00;}
+details.jf-testnote>summary::-webkit-details-marker{display:none;}
+details.jf-testnote>summary::before{content:'';width:8px;height:8px;border-radius:50%;background:#E0A800;flex-shrink:0;}
+details.jf-testnote>summary span{margin-left:auto;font-weight:600;font-size:11.5px;color:var(--text3);}
+details.jf-testnote>summary::after{content:'▾';font-size:11px;color:var(--text3);}
+details.jf-testnote[open]>summary::after{content:'▴';}
+details.jf-testnote[open]>summary span{display:none;}
+details.jf-testnote>p{padding:0 12px;}
+details.jf-testnote>p:last-child{padding-bottom:12px;}
+/* v8.2 Back button on the question screen */
+.jf-quiz-back{width:36px;height:36px;flex-shrink:0;border-radius:11px;border:1px solid var(--paper-line);background:var(--card);color:var(--text);font-size:17px;cursor:pointer;}
