@@ -266,7 +266,7 @@ function jfRenderPracticeHub() {
 function jfOpenTestPicker() {
   const exam = jfExamNow();
   const row = (icon, t, sub, fn, id) => '<button class="jfx-next" id="' + id + '" data-onclick="' + fn + '"><span class="jfx-next-i">' + icon + '</span><span class="jfx-next-t"><b>' + t + '</b><span>' + sub + '</span></span><span class="jfx-next-go">›</span></button>';
-  jfSheet('jfx-testpick', '<div class="jfx-h1">📝 Take a test</div><div class="jfx-sub" style="margin-bottom:12px;">Timed, with the real marking. Results show what to do next.</div><div class="jfx-next3">' +
+  jfPage('jfx-testpick', 'Take a test', '<div class="jfx-h1">📝 Take a test</div><div class="jfx-sub" style="margin-bottom:12px;">Timed, with the real marking. Results show what to do next.</div><div class="jfx-next3">' +
     row('⚡', 'Mini mock', '15 questions · ' + (exam === 'JEE_ADV' && jfAdvUnlocked() ? '45' : '30') + ' minutes · real marking', 'jfStartMini()', 'tp-mini') +
     row('📘', 'Full mock test', 'Full length, real exam pattern', "document.getElementById('jfx-testpick').remove();openMockSetup(null,'" + exam + "')", 'tp-full') +
     row('🧩', 'Sectional test', 'One subject, exam pattern', "document.getElementById('jfx-testpick').remove();jfOpenSectional()", 'tp-sec') +

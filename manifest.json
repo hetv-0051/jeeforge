@@ -2,7 +2,7 @@
   "id": "/",
   "name": "JEEForge — JEE & NEET Prep",
   "short_name": "JEEForge",
-  "description": "JEE Main, JEE Advanced and NEET UG practice: 14,362 questions (4,323 practice + 10,039 real previous-year), mock test series, real previous-year papers with solutions, AI doubt solver, spaced repetition and daily planner.",
+  "description": "Carry your syllabus everywhere. JEE Main, JEE Advanced and NEET UG practice: 14,362 questions (4,323 practice + 10,039 real previous-year), mock test series, real previous-year papers with solutions, AI doubt solver, spaced repetition and daily planner.",
   "start_url": "/?src=pwa",
   "scope": "/",
   "display": "standalone",

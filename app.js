@@ -8900,6 +8900,18 @@ function jfSheet(id, html) {
   return o;
 }
 
+/* v8.2 a full page (slides in from the right) with the same content a sheet would have.
+   Still a .modal-overlay, so the Android Back button and remove() close it like before. */
+function jfPage(id, title, html) {
+  let o = document.getElementById(id);
+  if (o) o.remove();
+  o = document.createElement('div');
+  o.id = id; o.className = 'modal-overlay jf-page'; o.style.display = 'flex';
+  o.innerHTML = '<div class="jf-page-in"><div class="jf-page-head"><button type="button" class="jf-page-back" aria-label="Back" data-onclick="document.getElementById(\'' + id + '\').remove()">←</button><b>' + title + '</b></div><div class="jf-page-body">' + html + '</div></div>';
+  document.body.appendChild(o);
+  return o;
+}
+
 /* ── Student details (asked once before the first purchase; server validates) ── */
 const JF_STATES = ['Andaman and Nicobar Islands','Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chandigarh','Chhattisgarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jammu and Kashmir','Jharkhand','Karnataka','Kerala','Ladakh','Lakshadweep','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Puducherry','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Outside India'];
 let _jfDetails = null;          // cached { details, complete }

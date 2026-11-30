@@ -126,3 +126,25 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
+
+/* ── v8.2 App background motion: two soft colour glows and a few faint study symbols drifting behind everything.
+   Cheap on phones: transform/opacity only (GPU), no blur filters, ~8 elements, paused when the app is hidden
+   or a full-screen task (questions, mock, loader) is on top, and off with "reduce motion". ── */
+(function () {
+  'use strict';
+  if (document.getElementById('jf-bgfx')) return;
+  const SYM = ['∑', 'π', '∫', 'λ', 'Δ', '√'];
+  function mount() {
+    const d = document.createElement('div'); d.id = 'jf-bgfx'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<i class="bgfx-glow g1"></i><i class="bgfx-glow g2"></i>' +
+      SYM.map((s, k) => '<span class="bgfx-sym s' + (k + 1) + '">' + s + '</span>').join('');
+    document.body.insertBefore(d, document.body.firstChild);
+    const pause = () => {
+      const busy = document.hidden || !!document.querySelector('#jf-loading.on, #practice-screen.active, #mock-screen.active, .jfx-mock.active');
+      d.classList.toggle('paused', busy);
+    };
+    document.addEventListener('visibilitychange', pause);
+    setInterval(pause, 1500);
+  }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+})();

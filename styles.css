@@ -1660,3 +1660,40 @@ body{background:var(--bg);}
 .jfx-h2,.formula-section,.jfx-year-head{font-size:15px!important;color:var(--text)!important;display:inline-block;padding:0 3px;background:linear-gradient(transparent 62%,var(--hl) 62%,var(--hl) 92%,transparent 92%);}
 .jfx-daily-k,.streak-label{font-size:12.5px!important;}
 .jf-ico.jf-ico-diamond{width:.55em;height:.55em;vertical-align:.05em;opacity:.7;}
+
+/* v8.2 full pages (jfPage): same content as the old sheet, on its own screen */
+.modal-overlay.jf-page{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;align-items:stretch!important;justify-content:center!important;padding:0!important;animation:jfPageIn .26s cubic-bezier(.2,.8,.2,1);}
+@keyframes jfPageIn{from{transform:translateX(28px);opacity:0;}to{transform:none;opacity:1;}}
+.jf-page-in{width:100%;max-width:520px;height:100%;overflow-y:auto;padding:0 20px 32px;-webkit-overflow-scrolling:touch;position:relative;z-index:1;}
+.jf-page-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;margin:0 -20px 12px;padding:14px 20px 12px;padding-top:max(14px,env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--paper-line);}
+.jf-page-head b{font-size:17px;font-weight:800;color:var(--text);}
+.jf-page-back{width:38px;height:38px;border-radius:12px;border:1px solid var(--paper-line);background:var(--card);color:var(--text);font-size:18px;cursor:pointer;}
+.jf-page .jfx-h1{display:none;}
+@media (prefers-reduced-motion: reduce){.modal-overlay.jf-page{animation:none;}}
+
+/* v8.2 background motion (jf-motion.js #jf-bgfx) */
+#jf-bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;}
+#jf-bgfx.paused *{animation-play-state:paused!important;}
+.bgfx-glow{position:absolute;border-radius:50%;will-change:transform;backface-visibility:hidden;}
+.bgfx-glow.g1{width:420px;height:420px;left:-160px;top:-120px;background:radial-gradient(circle,rgba(31,79,216,.10) 0%,rgba(31,79,216,0) 65%);animation:bgfxA 26s ease-in-out infinite alternate;}
+.bgfx-glow.g2{width:380px;height:380px;right:-150px;bottom:-110px;background:radial-gradient(circle,rgba(255,190,0,.13) 0%,rgba(255,190,0,0) 65%);animation:bgfxB 31s ease-in-out infinite alternate;}
+@keyframes bgfxA{to{transform:translate(120px,180px) scale(1.15);}}
+@keyframes bgfxB{to{transform:translate(-140px,-160px) scale(1.1);}}
+.bgfx-sym{position:absolute;bottom:-40px;font-family:'Times New Roman',Georgia,serif;font-size:34px;color:var(--accent);opacity:0;will-change:transform,opacity;animation:bgfxUp 30s linear infinite;}
+.bgfx-sym.s1{left:8%;animation-delay:0s;}
+.bgfx-sym.s2{left:28%;font-size:26px;animation-delay:-5s;animation-duration:36s;}
+.bgfx-sym.s3{left:52%;font-size:40px;animation-delay:-11s;}
+.bgfx-sym.s4{left:72%;font-size:28px;animation-delay:-17s;animation-duration:34s;}
+.bgfx-sym.s5{left:88%;font-size:32px;animation-delay:-23s;}
+.bgfx-sym.s6{left:40%;font-size:24px;animation-delay:-27s;animation-duration:38s;}
+@keyframes bgfxUp{0%{transform:translateY(0) rotate(0);opacity:0;}10%{opacity:.09;}85%{opacity:.09;}100%{transform:translateY(-110vh) rotate(25deg);opacity:0;}}
+body.dark .bgfx-sym{color:#9DB5FF;}
+body.dark .bgfx-glow.g1{background:radial-gradient(circle,rgba(122,156,255,.10) 0%,rgba(122,156,255,0) 65%);}
+body.dark .bgfx-glow.g2{background:radial-gradient(circle,rgba(255,190,0,.07) 0%,rgba(255,190,0,0) 65%);}
+@media (prefers-reduced-motion: reduce){#jf-bgfx{display:none;}}
+
+/* v8.2 tagline — the one place that keeps capitals: it is the brand line */
+.jf-tagline{margin:6px 0 4px;font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--accent);text-align:center;position:relative;z-index:1;}
+.jf-tagline::after{content:'';display:block;width:46px;height:4px;margin:7px auto 0;border-radius:3px;background:var(--hl);}
+.jf-tagline-sm{font-size:11.5px;letter-spacing:.12em;margin:2px 0 6px;}
+.jf-tagline-sm::after{width:34px;height:3px;margin-top:5px;}
