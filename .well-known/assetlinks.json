@@ -7,7 +7,8 @@
       "namespace": "android_app",
       "package_name": "com.jeeforge.app",
       "sha256_cert_fingerprints": [
-        "7F:67:64:51:01:EB:6C:F6:05:BE:EC:CC:A3:07:98:AE:40:B6:F5:6A:30:0E:E9:B4:D2:19:FD:06:E9:C0:52:D4"
+        "7F:67:64:51:01:EB:6C:F6:05:BE:EC:CC:A3:07:98:AE:40:B6:F5:6A:30:0E:E9:B4:D2:19:FD:06:E9:C0:52:D4",
+        "4E:1D:4C:3B:32:83:A8:50:9D:43:B6:70:95:CD:E8:E4:00:39:0A:24:49:BA:59:E2:08:6C:A9:3B:11:40:65:2D"
       ]
     }
   }
