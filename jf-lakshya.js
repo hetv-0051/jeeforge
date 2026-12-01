@@ -25,10 +25,6 @@
     const list = $('doubt-msg-list'); if (!list) return null;
     const row = document.createElement('div');
     row.className = 'doubt-msg lk-row ' + role;
-    if (role === 'ai') {
-      const av = document.createElement('div'); av.className = 'lk-av'; av.textContent = 'L'; av.setAttribute('aria-hidden', 'true');
-      row.appendChild(av);
-    }
     const col = document.createElement('div'); col.className = 'lk-col';
     const b = document.createElement('div');
     b.className = 'doubt-bubble lk-bubble ' + role + (opts && opts.note ? ' note' : '');
@@ -67,7 +63,7 @@
   /* ── welcome + starter chips ── */
   function welcomeHTML() {
     const n = firstName();
-    return '<div class="lk-welcome" id="lk-welcome"><div class="lk-w-av">L</div>' +
+    return '<div class="lk-welcome" id="lk-welcome">' +
       '<div class="lk-w-t">' + (n ? 'Hi ' + esc(n) + ', I\'m Lakshya' : 'Hi, I\'m Lakshya') + '</div>' +
       '<div class="lk-w-s">Your ' + esc(examName()) + ' study buddy. Ask any Physics, Chemistry, Maths or Biology doubt and I\'ll explain it step by step.</div>' +
       '<div class="lk-chips">' + starters().map((q) => '<button type="button" class="lk-chip" data-onclick="jfLakshyaAsk(' + esc(JSON.stringify(q)) + ')">' + esc(q) + '</button>').join('') + '</div></div>';
