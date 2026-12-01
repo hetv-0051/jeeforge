@@ -37,3 +37,11 @@ Or build and sign it in one go on your computer: `cd android/project && ./gradle
   8.2.3 version number reach Play with the **new AAB** `android/release/JEEForge-8.2.3-unsigned.aab` (sign it on your
   computer: `jarsigner -keystore android/signing/upload-keystore.jks -signedjar JEEForge-8.2.3.aab android/release/JEEForge-8.2.3-unsigned.aab upload`).
 - Server changes (unlimited Pro AI, limits) go live with the same deploy (Netlify Function `/v1`).
+
+## To do next (owner decided)
+- **Remove the student-details form before payment.** Ask only what is needed: name (+ state, for GST later). Parent's
+  mobile only for "Ask a parent to pay". Everything else (board, medium, city, PIN, school, coaching, category, PwD)
+  becomes optional in Profile, or is asked when a feature needs it (category / PwD only for the college list).
+  Server: relax the `details_required` (428) check to the same fields; update Privacy "What we collect"; update tests.
+- WhatsApp automatic parent report stays OFF and out of the policy (no `WA_*` keys).
+- Policy pages waiting for owner answers: consent method, support hours, backup period, publish date.
