@@ -284,7 +284,7 @@
     if (buying) return;
     buying = true;
     try {
-      if (typeof jfEnsureDetails === 'function' && !(await jfEnsureDetails())) return;
+      // v8.2.3: Google Play takes the payment and gives the receipt, so the app asks no student details before buying.
       // Same rules as the website (a lower plan while a higher one is active, a pass that would not add time, …)
       try { await jfApi('/quote', { planId: pid, term }); }
       catch (e) { if (e.status === 409 || e.status === 400) { toast(e.message, 'warn'); return; } }

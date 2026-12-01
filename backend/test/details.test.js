@@ -21,7 +21,7 @@ test('details: valid form saves; +91 / leading 0 stripped from mobiles', async (
 
 test('details: bad fields are reported per field; extra keys dropped', async () => {
   const r = validate({ ...GOOD_DETAILS, mobile: '12345', state: 'Narnia', targetYear: 2020, gender: 'x', confirm: false, isAdmin: true }, T);
-  assert.deepEqual(Object.keys(r.errors).sort(), ['confirm', 'gender', 'mobile', 'state', 'targetYear']);
+  assert.deepEqual(Object.keys(r.errors).sort(), ['gender', 'mobile', 'state', 'targetYear']);
   const ok = validate({ ...GOOD_DETAILS, isAdmin: true, plan: 'max' }, T);
   assert.equal(ok.value.isAdmin, undefined); assert.equal(ok.value.plan, undefined);
 });
@@ -30,6 +30,17 @@ test('details: optional fields may be empty; bad optional email is rejected', ()
   assert.ok(validate({ ...GOOD_DETAILS, school: '', coaching: '', parentEmail: '', category: '' }, T).value);
   assert.ok(validate({ ...GOOD_DETAILS, parentEmail: 'nope' }, T).errors.parentEmail);
   assert.ok(validate({ ...GOOD_DETAILS, state: 'Outside India', pincode: '' }, T).value, 'no PIN outside India');
+});
+
+test('v8.2.3: only name + state are required; parent name + mobile only for "Ask a parent to pay"', async () => {
+  assert.ok(validate({ fullName: 'Riya Sharma', state: 'Gujarat' }, T).value, 'name + state is enough');
+  assert.deepEqual(Object.keys(validate({}, T).errors).sort(), ['fullName', 'state']);
+  assert.deepEqual(Object.keys(validate({ fullName: 'Riya Sharma', state: 'Gujarat', needParent: true }, T).errors).sort(), ['parentMobile', 'parentName']);
+  const db = new FakeDb(); const d = createDetails({ db, now: () => T });
+  assert.equal((await d.save('m', { fullName: 'Riya Sharma', state: 'Gujarat' })).success, true);
+  assert.equal(await d.isComplete('m'), true);
+  assert.equal(await d.parentReady('m'), false);
+  assert.equal(db._get(['users', 'm', 'details', 'needParent']), null, 'flag not stored');
 });
 
 test('HTTP: checkout and parent pay-link need details first (428); parent gets SMS', async () => {
@@ -44,6 +55,10 @@ test('HTTP: checkout and parent pay-link need details first (428); parent gets S
     assert.equal(blocked.status, 428);
     assert.equal((await blocked.json()).code, 'details_required');
     assert.equal((await post('/parent-link', { planId: 'pro', term: 'monthly' })).status, 428);
+    assert.equal((await post('/profile/details', { fullName: 'Riya Sharma', state: 'Rajasthan' })).status, 200);
+    assert.equal((await post('/create-order', { planId: 'pro', term: 'monthly' })).status, 200, 'name + state is enough to pay');
+    const np = await post('/parent-link', { planId: 'pro', term: 'monthly' });
+    assert.equal(np.status, 428); assert.equal((await np.json()).code, 'parent_required');
     const bad = await post('/profile/details', { ...GOOD_DETAILS, mobile: '1' });
     assert.equal(bad.status, 400); assert.ok((await bad.json()).fields.mobile);
     assert.equal((await post('/profile/details', GOOD_DETAILS)).status, 200);

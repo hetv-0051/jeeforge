@@ -212,7 +212,7 @@ async function jfStartTrial() {
 }
 async function jfAskParent(planId, term) {
   if (!_jfUser) { showToast('Sign in first.', 'warn'); return; }
-  if (!(await jfEnsureDetails())) return;
+  if (!(await jfEnsureDetails(true))) return;
   try {
     const r = await jfApi('/parent-link', { planId, term });
     const pd = _jfDetails && _jfDetails.details;
@@ -8995,17 +8995,22 @@ async function jfLoadDetails(force) {
   try { _jfDetails = await jfApiGet('/profile/details'); } catch (e) { _jfDetails = null; }
   return _jfDetails;
 }
-async function jfEnsureDetails() {
+async function jfEnsureDetails(needParent) {
   // v7.8: date of birth is no longer asked at sign-in, so a first purchase asks for it here (Later still continues).
   if (_jfConsent && _jfConsent.checked && !_jfConsent.dobSet && !_jfConsent.allowed) {
     const saved = await new Promise((resolve) => jfShowDobSheet(resolve));
     if (saved) _jfDetails = null;
   }
   const d = await jfLoadDetails();
-  if (d && d.complete) return true;
-  return new Promise((resolve) => jfOpenDetailsForm(resolve, true));
+  const pd = (d && d.details) || {};
+  const parentOk = /^[6-9]\d{9}$/.test(pd.parentMobile || '') && String(pd.parentName || '').trim().length >= 2;
+  if (d && d.complete && (!needParent || parentOk)) return true;
+  return new Promise((resolve) => jfOpenDetailsForm(resolve, needParent ? 'parent' : true));
 }
+/* v8.2.3: before paying only name + state are asked (receipt, GST place of supply); "Ask a parent to pay" also asks
+   the parent's name + mobile. Everything else is optional and lives in Profile → Student details. */
 function jfOpenDetailsForm(done, beforePurchase) {
+  const short = !!beforePurchase, needParent = beforePurchase === 'parent';
   const d = (_jfDetails && _jfDetails.details) || {};
   const yr = new Date(Date.now() + 330 * 60000).getUTCFullYear();
   const inp = (k, label, attrs, val) => `<label class="jfd-l">${label}<input class="inp jfd-i" name="${k}" value="${_e(val != null ? val : d[k])}" ${attrs || ''}/></label><div class="jfd-err" data-for="${k}"></div>`;
@@ -9014,39 +9019,33 @@ function jfOpenDetailsForm(done, beforePurchase) {
   const prof = (typeof profile === 'object' && profile) || {};
   const html = `
     <div class="modal-handle"></div>
-    <h2 style="font-size:20px;font-weight:800;color:var(--text);margin-bottom:4px;">Student details</h2>
-    <p style="font-size:13px;color:var(--text3);margin-bottom:14px;">${beforePurchase ? 'Needed once before your first purchase, for your invoice, support and plan.' : 'Used for your invoice, support and your study plan.'} Fields marked * are required.</p>
+    <h2 style="font-size:20px;font-weight:800;color:var(--text);margin-bottom:4px;">${short ? 'Before you pay' : 'Student details'}</h2>
+    <p style="font-size:13px;color:var(--text3);margin-bottom:14px;">${short ? (needParent ? 'Your name and state for the receipt, and who should get the payment link.' : 'Just your name and state, for the receipt.') : 'Only name and state are needed. Everything else is optional and helps your study plan and college list.'}</p>
     <form id="jfd-form" novalidate>
-      <div class="sec-head" style="margin-top:4px;">Student</div>
       ${inp('fullName', 'Full name *', 'maxlength="60" autocomplete="name"', d.fullName || (getSession() || {}).name || '')}
-      ${inp('mobile', 'Your personal mobile (student) *', 'inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="Your own 10-digit number"')}
-      ${inp('whatsapp', 'WhatsApp number (optional, if different)', 'inputmode="numeric" maxlength="14"')}
-      <label class="jfd-l">Email (from your login)<input class="inp" value="${_e((_jfUser && _jfUser.email) || ((_jfDetails && _jfDetails.known) || {}).email || '')}" disabled/></label>
-      <label class="jfd-l">Date of birth<input class="inp" value="${_e(((_jfDetails && _jfDetails.known) || {}).dob || 'Not given yet')}" disabled/></label>
-      ${sel('gender', 'Gender *', pick.concat([['female', 'Female'], ['male', 'Male'], ['other', 'Other'], ['prefer_not', 'Prefer not to say']]))}
-      <div class="sec-head">Study</div>
-      ${sel('studentClass', 'Class *', pick.concat([['11', 'Class 11'], ['12', 'Class 12'], ['dropper', 'Dropper / repeater']]))}
-      ${sel('targetExam', 'Target exam *', pick.concat([['JEE_MAIN', 'JEE Main'], ['JEE_ADV', 'JEE Main + Advanced'], ['NEET', 'NEET UG']]), d.targetExam || (prof.exam === 'NEET' ? 'NEET' : ''))}
-      ${sel('targetYear', 'Exam year *', pick.concat([0, 1, 2, 3].map((i) => [String(yr + i), String(yr + i)])))}
-      ${sel('board', 'School board *', pick.concat([['CBSE', 'CBSE'], ['ICSE', 'ICSE / ISC'], ['STATE', 'State board'], ['OTHER', 'Other']]))}
-      ${sel('medium', 'Study medium *', pick.concat([['english', 'English'], ['hindi', 'Hindi'], ['other', 'Other']]))}
-      ${inp('school', 'School (optional)', 'maxlength="100"')}
-      ${inp('coaching', 'Coaching institute (optional)', 'maxlength="100"')}
-      ${sel('category', 'Category (optional, for college list)', [['', 'Skip'], ['GEN', 'General'], ['EWS', 'GEN-EWS'], ['OBC_NCL', 'OBC-NCL'], ['SC', 'SC'], ['ST', 'ST'], ['prefer_not', 'Prefer not to say']])}
-      <label class="jfd-l" style="display:flex;gap:8px;align-items:center;"><input type="checkbox" name="pwd" ${d.pwd ? 'checked' : ''}/> Person with disability (PwD) — optional</label>
-      <div class="sec-head">Address</div>
       ${sel('state', 'State *', pick.concat(JF_STATES.map((s) => [s, s])))}
-      ${inp('city', 'City / town *', 'maxlength="60" autocomplete="address-level2"')}
-      ${inp('pincode', 'PIN code *', 'inputmode="numeric" maxlength="6" autocomplete="postal-code"')}
-      <div class="sec-head">Parent / guardian</div>
-      ${inp('parentName', 'Parent or guardian name *', 'maxlength="60"')}
-      ${sel('relation', 'Relation *', pick.concat([['mother', 'Mother'], ['father', 'Father'], ['guardian', 'Guardian']]))}
-      ${inp('parentMobile', 'Parent mobile *', 'inputmode="numeric" maxlength="14" placeholder="10-digit mobile"')}
-      ${inp('parentEmail', 'Parent email (optional)', 'type="email" maxlength="120"')}
-      <label class="jfd-l" style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;"><input type="checkbox" name="confirm"/> <span>These details are correct. I agree to the <a href="/terms.html" target="_blank" style="color:var(--accent);">Terms</a> and <a href="/privacy.html" target="_blank" style="color:var(--accent);">Privacy Policy</a>.</span></label>
-      <div class="jfd-err" data-for="confirm"></div>
+      ${needParent || (!short) ? `<div class="sec-head">Parent / guardian${needParent ? '' : ' (optional)'}</div>
+      ${inp('parentName', 'Parent or guardian name' + (needParent ? ' *' : ''), 'maxlength="60"')}
+      ${inp('parentMobile', 'Parent mobile' + (needParent ? ' *' : ''), 'inputmode="numeric" maxlength="14" placeholder="10-digit mobile"')}
+      ${short ? '' : sel('relation', 'Relation', [['', 'Skip'], ['mother', 'Mother'], ['father', 'Father'], ['guardian', 'Guardian']])}
+      ${short ? '' : inp('parentEmail', 'Parent email', 'type="email" maxlength="120"')}` : ''}
+      ${short ? '' : `<div class="sec-head">More (optional)</div>
+      ${inp('mobile', 'Your mobile', 'inputmode="numeric" maxlength="14" autocomplete="tel"')}
+      ${sel('gender', 'Gender', [['', 'Skip'], ['female', 'Female'], ['male', 'Male'], ['other', 'Other'], ['prefer_not', 'Prefer not to say']])}
+      ${sel('studentClass', 'Class', [['', 'Skip'], ['11', 'Class 11'], ['12', 'Class 12'], ['dropper', 'Dropper / repeater']])}
+      ${sel('targetExam', 'Target exam', [['', 'Skip'], ['JEE_MAIN', 'JEE Main'], ['JEE_ADV', 'JEE Main + Advanced'], ['NEET', 'NEET UG']])}
+      ${sel('targetYear', 'Exam year', [['', 'Skip']].concat([0, 1, 2, 3].map((i) => [String(yr + i), String(yr + i)])))}
+      ${sel('board', 'School board', [['', 'Skip'], ['CBSE', 'CBSE'], ['ICSE', 'ICSE / ISC'], ['STATE', 'State board'], ['OTHER', 'Other']])}
+      ${sel('medium', 'Study medium', [['', 'Skip'], ['english', 'English'], ['hindi', 'Hindi'], ['other', 'Other']])}
+      ${inp('city', 'City / town', 'maxlength="60" autocomplete="address-level2"')}
+      ${inp('pincode', 'PIN code', 'inputmode="numeric" maxlength="6" autocomplete="postal-code"')}
+      ${inp('school', 'School', 'maxlength="100"')}
+      ${inp('coaching', 'Coaching institute', 'maxlength="100"')}
+      ${sel('category', 'Category (only for the college list)', [['', 'Skip'], ['GEN', 'General'], ['EWS', 'GEN-EWS'], ['OBC_NCL', 'OBC-NCL'], ['SC', 'SC'], ['ST', 'ST'], ['prefer_not', 'Prefer not to say']])}
+      <label class="jfd-l" style="display:flex;gap:8px;align-items:center;"><input type="checkbox" name="pwd" ${d.pwd ? 'checked' : ''}/> Person with disability (PwD), only for the college list</label>`}
+      ${short ? '<p style="font-size:12px;color:var(--text3);margin:10px 0 0;">By continuing you agree to the <a href="/terms.html" target="_blank" style="color:var(--accent);">Terms</a> and <a href="/privacy.html" target="_blank" style="color:var(--accent);">Privacy Policy</a>.</p>' : ''}
       <div id="jfd-msg" style="font-size:13px;font-weight:700;color:var(--danger);margin:8px 0;"></div>
-      <button type="submit" class="btn-primary">${beforePurchase ? 'Save and continue to payment' : 'Save details'}</button>
+      <button type="submit" class="btn-primary">${short ? 'Continue to payment' : 'Save details'}</button>
       <button type="button" class="btn-secondary" style="margin-top:8px;" id="jfd-cancel">Cancel</button>
     </form>`;
   const o = jfSheet('jfd-sheet', html);
@@ -9058,7 +9057,12 @@ function jfOpenDetailsForm(done, beforePurchase) {
     ev.preventDefault();
     const f = ev.target, body = {};
     f.querySelectorAll('.jfd-i').forEach((el) => { body[el.name] = el.value; });
-    body.pwd = f.pwd.checked; body.confirm = f.confirm.checked;
+    // keep optional fields the student filled in earlier (the short form shows only a few)
+    const prev = (_jfDetails && _jfDetails.details) || {};
+    ['mobile', 'gender', 'studentClass', 'targetExam', 'targetYear', 'board', 'medium', 'city', 'pincode', 'school', 'coaching', 'category', 'relation', 'parentName', 'parentMobile', 'parentEmail', 'whatsapp']
+      .forEach((k) => { if (!(k in body) && prev[k] != null) body[k] = prev[k]; });
+    body.pwd = f.pwd ? f.pwd.checked : !!prev.pwd;
+    if (needParent) body.needParent = true;
     f.querySelectorAll('.jfd-err').forEach((el) => { el.textContent = ''; });
     const msg = o.querySelector('#jfd-msg'); msg.textContent = 'Saving…';
     try {
@@ -9094,7 +9098,7 @@ async function jfRenderParentCorner() {
     ${report}
     ${JF_IS_PLAY_BUILD ? '' : row('💳', 'Ask a parent to pay', 'Sends a secure Razorpay link' + (d ? ' straight to ' + _e(d.parentName) + '\'s phone' : '') + '.', b('Choose plan', 'openPlanSheet()'))}
     ${minor ? row('✅', 'Parent approval (under 18)', _jfConsent.consent === 'granted' ? 'Approved. Cloud backup and AI doubts are on.' : 'Needed for cloud backup and AI doubts.', _jfConsent.consent === 'granted' ? '' : b('Ask', 'jfShowParentConsentSheet()')) : ''}
-    ${JF_IS_PLAY_BUILD ? '' : row('🧾', 'Student details', d ? _e(d.fullName) + ' · ' + _e(d.city) + ' · parent ' + _e(d.parentName) : 'Not filled yet. Needed before buying a plan.', b(d ? 'Edit' : 'Fill', 'jfOpenDetailsForm(null,false)'))}
+    ${JF_IS_PLAY_BUILD ? '' : row('🧾', 'Student details', d ? [d.fullName, d.state, d.parentName ? 'parent ' + d.parentName : ''].filter(Boolean).map(_e).join(' · ') : 'Name and state are asked before buying. The rest is optional.', b(d ? 'Edit' : 'Fill', 'jfOpenDetailsForm(null,false)'))}
   </div>`;
 }
 async function jfCreateParentLink() {

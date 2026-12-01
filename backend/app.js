@@ -192,6 +192,7 @@ function createApp(deps) {
     const { planId, term } = body(req);
     const d = await details.get(req.user.uid);
     if (!(await details.isComplete(req.user.uid))) return res.status(428).json(DETAILS_NEEDED);
+    if (!(await details.parentReady(req.user.uid))) return res.status(428).json({ status: 428, error: "Add your parent's name and mobile first", code: 'parent_required' });
     res.json(await billing.createParentLink(req.user.uid, planId, term, { name: d.parentName, mobile: d.parentMobile, email: d.parentEmail }));
   }));
 
