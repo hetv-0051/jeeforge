@@ -882,9 +882,22 @@ function submitMockTest(autoSubmit) {
   _showMockResult(R, pct, air, timeTaken, R.max);
 }
 
+/* v8.3 In-app rank: rank among JEEForge students who took this same mock (first attempt counts). Not a national rank. */
+async function jfInAppRank(key, score, max) {
+  const box = document.getElementById('jf-inapp-rank'); if (!box) return;
+  if (!_jfUser || !_jfBackendConfigured()) { box.innerHTML = '<div class="jfx-sub">Sign in and go online to see your in-app rank.</div>'; return; }
+  try {
+    const r = await jfApi('/mock/rank', { key: String(key), score, max });
+    const n = (x) => Number(x || 0).toLocaleString('en-IN');
+    box.innerHTML = '<div class="jfx-rank-n">#' + n(r.rank) + '<small> of ' + n(r.takers) + '</small></div>' +
+      '<div class="jfx-rank-t">In-app rank among JEEForge students who took this mock' + (r.firstAttempt ? '' : ' (your first attempt counts)') + '</div>' +
+      '<div class="jfx-rank-s">' + n(r.enrolled) + ' students on JEEForge · this is not your national (NTA) rank</div>';
+  } catch (e) { box.innerHTML = '<div class="jfx-sub">In-app rank not available right now.</div>'; }
+}
 function _showMockResult(R, pct, air, timeTaken, maxScore) {
   const screen = document.getElementById('mock-result-screen'), content = document.getElementById('mock-result-content');
   if (!screen || !content) return;
+  setTimeout(() => jfInAppRank(_mock.configKey, R.total, maxScore), 0);
   screen.style.display = 'block'; screen.scrollTop = 0;
   const sp = maxScore > 0 ? Math.round(Math.max(0, R.total) / maxScore * 100) : 0;
   const col = sp >= 70 ? 'var(--success)' : sp >= 45 ? 'var(--warn)' : 'var(--danger)';
@@ -894,6 +907,7 @@ function _showMockResult(R, pct, air, timeTaken, maxScore) {
     '<div class="jfx-res-top"><div class="jfx-sub" style="text-transform:uppercase;letter-spacing:1px;">' + jfEsc(_mock.config.label) + '</div>' +
     '<div class="jfx-res-score" style="color:' + col + '">' + R.total + '</div><div class="jfx-sub">out of ' + maxScore + ' (' + sp + '%)</div>' +
     '<div class="jfx-bar"><i style="width:' + sp + '%;background:' + col + '"></i></div>' +
+    '<div class="jfx-rank" id="jf-inapp-rank"><div class="jfx-sub">Working out your in-app rank…</div></div>' +
     '<div class="jfx-res-stats"><div><b style="color:var(--success)">' + R.correct + '</b><span>Correct</span></div>' +
     (R.partial ? '<div><b style="color:var(--warn)">' + R.partial + '</b><span>Partial</span></div>' : '') +
     '<div><b style="color:var(--danger)">' + R.incorrect + '</b><span>Wrong</span></div><div><b>' + R.unattempted + '</b><span>Skipped</span></div><div><b>' + timeTaken + 'm</b><span>Time</span></div></div></div>' +

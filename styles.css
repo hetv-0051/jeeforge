@@ -1630,3 +1630,8 @@ body.dark .streak-card{--streakText:var(--text2);}
 .lk-input{max-height:140px;line-height:1.45;}
 .lk-ask-btn{width:100%;padding:12px;min-height:44px;background:var(--card);border:1.5px solid #7C3AED;border-radius:12px;color:#7C3AED;font-size:13px;font-weight:700;cursor:pointer;margin-top:6px;font-family:inherit;}
 body.dark .lk-ask-btn{color:#C4B5FD;border-color:#8B5CF6;}
+.jfx-rank{margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--border);text-align:center;}
+.jfx-rank-n{font-size:26px;font-weight:900;color:var(--accent);}
+.jfx-rank-n small{font-size:14px;font-weight:700;color:var(--text3);}
+.jfx-rank-t{font-size:13px;font-weight:700;color:var(--text);margin-top:2px;}
+.jfx-rank-s{font-size:11.5px;color:var(--text3);margin-top:4px;}

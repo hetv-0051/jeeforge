@@ -16,6 +16,7 @@ const { createReminders } = require('./lib/remind');
 const { createPlay } = require('./lib/play');
 const { createAppAuth } = require('./lib/appauth');
 const { createStudentClass } = require('./lib/studentclass');
+const { createMockRank } = require('./lib/mockrank');
 const { createTesters } = require('./lib/testers');
 
 function safeEqual(a, b) {
@@ -300,6 +301,11 @@ function createApp(deps) {
   const studentClass = createStudentClass({ db, config, now });
   app.get('/profile/class', requireUser, wrap(async (req, res) => { res.set('Cache-Control', 'no-store'); res.json(await studentClass.status(req.user.uid)); }));
   app.post('/profile/class', requireUser, wrap(async (req, res) => send(res, await studentClass.set(req.user.uid, (req.body || {}).cls))));
+
+  // v8.3 in-app rank after a mock (among JEEForge students who took the same mock)
+  const mockRank = createMockRank({ db, now });
+  const rankLimit = rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => 'r:' + req.user.uid });
+  app.post('/mock/rank', requireUser, rankLimit, wrap(async (req, res) => { const b = req.body || {}; send(res, await mockRank.submit(req.user.uid, b.key, b.score, b.max)); }));
 
   app.get('/consent/status', requireUser, wrap(async (req, res) => res.json(await consent.status(req.user.uid))));
   app.post('/profile/dob', requireUser, wrap(async (req, res) => send(res, await consent.setDob(req.user.uid, (req.body || {}).dob))));

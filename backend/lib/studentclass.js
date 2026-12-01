@@ -19,9 +19,10 @@ function createStudentClass({ db, config, now = () => Date.now() }) {
   async function set(uid, cls) {
     const c = P.normCls(cls);
     if (!c) return { status: 400, error: 'Choose Class 11, Class 12 or Dropper' };
-    let refused = null;
+    let refused = null, first = false;
     const tx = await db.ref(`users/${uid}/cls`).transaction((cur) => {
-      if (!cur || !P.normCls(cur.cls)) return { cls: c, setAt: now(), changes: 0 };
+      if (!cur || !P.normCls(cur.cls)) { first = true; return { cls: c, setAt: now(), changes: 0 }; }
+      first = false;
       if (cur.cls === c) { refused = null; return undefined; }
       if (cur.cls === '11' && c === '12') return { cls: c, setAt: now(), changes: cur.changes || 0, movedUpAt: now() };
       if ((cur.changes || 0) < 1) return { cls: c, setAt: now(), changes: (cur.changes || 0) + 1 };
@@ -29,6 +30,7 @@ function createStudentClass({ db, config, now = () => Date.now() }) {
       return undefined;
     });
     if (refused) return { status: 409, error: refused };
+    if (first && tx.committed) await db.ref('stats/enrolled').transaction((n) => (n || 0) + 1);   // v8.3 in-app rank base
     const rec = tx.committed ? tx.snapshot.val() : await get(uid);
     return { success: true, ...(await status(uid, rec)) };
   }
