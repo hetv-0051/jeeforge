@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29",
+ "generated": "2026-12-01",
  "bank": {
   "total": 5513,
   "physics": 1465,
@@ -256,14 +256,14 @@
     "questionsPerDay": null,
     "pyqPerDay": null,
     "mocksPerMonth": null,
-    "aiDoubtsPerDay": 50,
+    "aiDoubtsPerDay": null,
     "mistakeBookMax": null
    },
    "max": {
     "questionsPerDay": null,
     "pyqPerDay": null,
     "mocksPerMonth": null,
-    "aiDoubtsPerDay": 100,
+    "aiDoubtsPerDay": null,
     "mistakeBookMax": null
    }
   },

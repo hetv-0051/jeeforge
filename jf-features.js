@@ -138,7 +138,7 @@
       if (r.sol) { showSol(q, r.sol); return; }
       showToast('Could not write a solution that matches the official answer yet. Try again later.', 'info');
     } catch (e) {
-      const m = e.status === 429 ? 'Daily AI limit reached. Try again tomorrow.' : e.status === 451 ? (e.message || 'AI needs your date of birth first.') :
+      const m = e.status === 429 ? ((e.data && e.data.code === 'rate_limited') ? 'Too many requests at once. Wait a minute, then try again.' : 'Daily AI limit reached. Try again tomorrow, or get Pro for unlimited AI.') : e.status === 451 ? (e.message || 'AI needs your date of birth first.') :
         e.status === 422 ? 'Solutions for this question type are coming later.' : 'Solutions are not available right now.';
       showToast(m, 'warn');
     }

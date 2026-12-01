@@ -103,7 +103,12 @@ function createApp(deps) {
   }));
 
   app.use(express.json({ limit: '32kb' }));
-  app.use(rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false }));
+  // v8.2.3: the per-IP limit is keyed on the address Netlify saw (x-nf-client-connection-ip, set by Netlify, not the
+  // client) and is wider: many students share one IP (school Wi-Fi, mobile-network NAT), and 60 a minute for all of
+  // them made the app show "today's free questions are done" to everyone. Signed-in routes add per-account limits.
+  const clientIp = (req) => String(req.get('x-nf-client-connection-ip') || req.ip || '');
+  app.use(rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false, keyGenerator: clientIp,
+    message: { error: 'Too many requests. Wait a minute.', code: 'rate_limited' } }));
 
   const requireUser = wrap(async (req, res, next) => {
     const m = /^Bearer (.+)$/.exec(req.get('authorization') || '');
@@ -330,7 +335,9 @@ function createApp(deps) {
     res.json(await usage.today(req.user.uid));
   }));
 
-  app.post('/usage/question', requireUser, wrap(async (req, res) => {
+  const usageBurst = rateLimit({ windowMs: 60 * 1000, limit: 90, standardHeaders: true, legacyHeaders: false,
+    keyGenerator: (req) => 'q:' + req.user.uid, message: { error: 'Too many requests. Wait a minute.', code: 'rate_limited' } });
+  app.post('/usage/question', requireUser, usageBurst, wrap(async (req, res) => {
     const { mode, questionId } = req.body || {};
     const r = await usage.question(req.user.uid, String(mode || 'practice'), questionId);
     if (r.status) return res.status(r.status).json({ error: r.error });
@@ -345,7 +352,7 @@ function createApp(deps) {
   // ── AI doubt solver: system prompt is set here; client roles limited to user/assistant ──
   // v7.6: per-account burst limit on top of the daily quota (the global limiter is per IP; many students share school/mobile IPs).
   const aiBurst = rateLimit({ windowMs: 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false,
-    keyGenerator: (req) => 'u:' + req.user.uid, message: { error: 'Too many doubts at once. Wait a minute.' } });
+    keyGenerator: (req) => 'u:' + req.user.uid, message: { error: 'Too many doubts at once. Wait a minute.', code: 'rate_limited' } });
   app.post('/ai/chat', requireUser, aiBurst, wrap(async (req, res) => {
     if (!GROQ_API_KEY) return res.status(503).json({ error: 'AI not configured' });
     const cs = await consent.status(req.user.uid);

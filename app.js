@@ -1,4 +1,4 @@
-/* JEEForge v6.4 — question quality */
+/* JEEForge v8.2.3 (file history: v6.4 question quality) */
 
 /* ═══════════════════════════════════════════════════
    BACKEND REQUIRED — DO NOT SKIP
@@ -79,8 +79,8 @@ const JF_CONFIG = {
   // v7.6.1: the API runs on this same site as a Netlify Function at /v1 (tools' local test host keeps its mock API).
   backendUrl:       (location.hostname === 'jeeforge.test' ? 'https://api.jeeforge.example' : location.origin + '/v1'),
   // Admins are granted via Firebase custom claim (backend/scripts/set-admin.js), not by username.
-  appVersion:       '7.5.2',
-  buildDate:        '2026-11-21'
+  appVersion:       '8.2.3',
+  buildDate:        '2026-12-01'
 };
 /* ══════════════════════════════ */
 
@@ -243,7 +243,7 @@ function _jfPlanCardsHTML(currentPlan) {
     const perks = [];
     perks.push(lim.questionsPerDay == null ? 'Unlimited questions' : lim.questionsPerDay + ' questions a day');
     perks.push(lim.mocksPerMonth == null ? 'All full mock tests' : lim.mocksPerMonth + ' full mock tests a month');
-    perks.push(lim.aiDoubtsPerDay + ' AI doubts a day');
+    perks.push(lim.aiDoubtsPerDay == null ? 'Unlimited AI doubts' : lim.aiDoubtsPerDay + ' AI doubts a day');
     Object.keys(cfg.features).forEach(f => {
       if (cfg.features[f] === pid && !JF_FEATURE_NOT_BUILT.has(f) && JF_FEATURE_LABEL[f]) perks.push(JF_FEATURE_LABEL[f]);
     });
@@ -979,45 +979,110 @@ function injectCustomQuestionsToPool() {
    AI RESPONSE RENDERING — XSS-safe (no innerHTML with raw AI text)
    ═══════════════════════════════════════════════════ */
 function renderAIResponseSafe(container, text) {
+  /* v8.2.3: tidy, XSS-safe formatting of AI answers. The model writes a little Markdown (**bold**, "1." steps,
+     "-" bullets, # headings, `code`) and LaTeX ($…$, $$…$$, \(…\), \[…\]). Everything is built with DOM nodes and
+     textContent — never innerHTML with AI text — so stray stars and hashes no longer show and nothing can inject HTML. */
   container.innerHTML = '';
+  container.classList.add('ai-md');
   if (!text) return;
-  const paragraphs = text.split(/\n\n+/);
-  paragraphs.forEach(para => {
-    para = para.trim();
-    if (!para) return;
-    const p = document.createElement('p');
-    p.style.cssText = 'margin-bottom:10px;font-size:14px;line-height:1.7;color:var(--text);';
-    // Render inline code between backticks
-    const parts = para.split(/`([^`]+)`/);
-    parts.forEach((part, i) => {
-      if (i % 2 === 1) {
-        const code = document.createElement('code');
-        code.textContent = part;
-        code.style.cssText = 'font-family:JetBrains Mono,monospace;font-size:12px;background:var(--card2);padding:2px 5px;border-radius:4px;color:var(--accent);';
-        p.appendChild(code);
-      } else {
-        // Try to render math between $ signs
-        const mathParts = part.split(/\$([^$]+)\$/);
-        mathParts.forEach((mp, j) => {
-          if (j % 2 === 1) {
-            // Math expression
-            const span = document.createElement('span');
-            try {
-              if (typeof katex !== 'undefined') {
-                katex.render(mp, span, { throwOnError: false, displayMode: false });
-              } else {
-                span.textContent = mp;
-              }
-            } catch(e) { span.textContent = mp; }
-            p.appendChild(span);
-          } else if (mp) {
-            p.appendChild(document.createTextNode(mp));
-          }
-        });
-      }
+  const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+  const math = (tex, display) => {
+    const span = el('span', display ? 'ai-math-block' : 'ai-math');
+    try {
+      if (typeof katex !== 'undefined') katex.render(tex, span, { throwOnError: false, displayMode: !!display });
+      else span.textContent = tex;
+    } catch (e) { span.textContent = tex; }
+    return span;
+  };
+  const RE = /(`[^`\n]+`)|(\$\$[^$]+\$\$)|(\$[^$\n]+?\$)|(\*\*[^*\n]+?\*\*)|(__[^_\n]+?__)|(\*[^*\s\n][^*\n]*?\*)|(\b_[^_\s\n][^_\n]*?_\b)/g;
+  const plain = (parent, str) => {
+    // leftovers that are not formatting: lone ** / * pairs that did not match, trailing # marks
+    const t = str.replace(/\*\*/g, '').replace(/(^|\s)\*(?=\s|$)/g, '$1');
+    if (t) parent.appendChild(document.createTextNode(t));
+  };
+  function inline(parent, str) {
+    let last = 0, m;
+    RE.lastIndex = 0;
+    const s = String(str);
+    const parts = [];
+    while ((m = RE.exec(s))) { parts.push([m.index, m[0], m]); if (m[0] === '') RE.lastIndex++; }
+    parts.forEach(([i, tok, mm]) => {
+      if (i < last) return;
+      plain(parent, s.slice(last, i));
+      if (mm[1]) { const c = el('code'); c.textContent = tok.slice(1, -1); parent.appendChild(c); }
+      else if (mm[2]) parent.appendChild(math(tok.slice(2, -2), true));
+      else if (mm[3]) parent.appendChild(math(tok.slice(1, -1), false));
+      else if (mm[4] || mm[5]) { const b = el('strong'); inline(b, tok.slice(2, -2)); parent.appendChild(b); }
+      else if (mm[6] || mm[7]) { const em = el('em'); inline(em, tok.slice(1, -1)); parent.appendChild(em); }
+      last = i + tok.length;
     });
-    container.appendChild(p);
-  });
+    plain(parent, s.slice(last));
+  }
+
+  let t = String(text).replace(/\r\n?/g, '\n')
+    .replace(/\\\[([\s\S]+?)\\\]/g, (x, m) => '$$' + m.trim() + '$$')
+    .replace(/\\\(([\s\S]+?)\\\)/g, (x, m) => '$' + m.trim() + '$');
+  const lines = t.split('\n');
+  let list = null, para = null;
+  const close = () => { list = null; para = null; };
+  // "Answer:", "Exam tip:", "Chapter:" lines get their own look
+  const KIND = [
+    [/^(?:\*\*|__)?\s*(?:final\s+)?answer\s*[:：]/i, 'ai-answer'],
+    [/^(?:\*\*|__)?\s*(?:exam\s+)?tip\s*[:：]/i, 'ai-tip'],
+    [/^(?:\*\*|__)?\s*chapter\s*[:：]/i, 'ai-chapter']
+  ];
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i], line = raw.trim();
+    if (!line) { close(); continue; }
+    if (/^```/.test(line)) {                                   // code block
+      close();
+      const pre = el('pre', 'ai-code'), code = el('code'), buf = [];
+      while (++i < lines.length && !/^```/.test(lines[i].trim())) buf.push(lines[i]);
+      code.textContent = buf.join('\n'); pre.appendChild(code); container.appendChild(pre); continue;
+    }
+    if (/^\$\$/.test(line) && !/^\$\$[\s\S]+\$\$$/.test(line)) { // display math over several lines
+      close();
+      const buf = [line.replace(/^\$\$/, '')];
+      while (++i < lines.length && !/\$\$\s*$/.test(lines[i])) buf.push(lines[i]);
+      if (i < lines.length) buf.push(lines[i].replace(/\$\$\s*$/, ''));
+      container.appendChild(math(buf.join('\n').trim(), true)); continue;
+    }
+    if (/^(-{3,}|\*{3,}|_{3,}|={3,})$/.test(line)) { close(); continue; }    // horizontal rules: just spacing
+    if (/^\|.*\|$/.test(line)) {                                // simple table
+      close();
+      const rows = [];
+      for (; i < lines.length && /^\|.*\|$/.test(lines[i].trim()); i++) rows.push(lines[i].trim());
+      i--;
+      const wrap = el('div', 'ai-table'), table = el('table');
+      rows.filter((r) => !/^\|[\s:|-]+\|$/.test(r)).forEach((r, ri) => {
+        const tr = el('tr');
+        r.slice(1, -1).split('|').forEach((c) => { const td = el(ri === 0 ? 'th' : 'td'); inline(td, c.trim()); tr.appendChild(td); });
+        table.appendChild(tr);
+      });
+      wrap.appendChild(table); container.appendChild(wrap); continue;
+    }
+    let m = /^#{1,6}\s+(.+?)\s*#*$/.exec(line);
+    if (m) { close(); const h = el('div', 'ai-h'); inline(h, m[1].replace(/^\*\*(.*)\*\*$/, '$1')); container.appendChild(h); continue; }
+    m = /^(?:[-*•+])\s+(.+)$/.exec(line);
+    if (m) {
+      if (!list || list.tagName !== 'UL') { list = el('ul'); container.appendChild(list); para = null; }
+      const li = el('li'); inline(li, m[1]); list.appendChild(li); continue;
+    }
+    m = /^(\d{1,3})[.)]\s+(.+)$/.exec(line);
+    if (m) {
+      if (!list || list.tagName !== 'OL') { list = el('ol'); list.start = parseInt(m[1], 10) || 1; container.appendChild(list); para = null; }
+      const li = el('li'); inline(li, m[2]); list.appendChild(li); continue;
+    }
+    if (list && /^\s{2,}\S/.test(raw) && list.lastChild) {     // continuation of a list item
+      list.lastChild.appendChild(document.createTextNode(' ')); inline(list.lastChild, line); continue;
+    }
+    const kind = (KIND.find((k) => k[0].test(line)) || [])[1];
+    if (kind) { close(); const d = el('div', 'ai-box ' + kind); inline(d, line); container.appendChild(d); continue; }
+    list = null;
+    if (!para) { para = el('p'); container.appendChild(para); }
+    else para.appendChild(el('br'));
+    inline(para, line);
+  }
 }
 
 window.addEventListener('error', function(e){
@@ -1896,7 +1961,11 @@ async function sendDoubt() {
   } catch (e) {
     _removeTypingIndicator(typingId);
     let t = '⚠️ Could not reach AI. Check your internet and try again.';
-    if (e.status === 429) { t = 'You have used today\'s AI doubts. They reset at midnight.'; if (!isPlanAtLeast('max')) showUpgradeSheet(); }
+    if (e.status === 429) {
+      // v8.2.3: two kinds of 429 — the per-minute burst limit (any plan) and the daily limit (Free / Plus; Pro is unlimited).
+      if ((e.data && e.data.code === 'rate_limited') || /at once|minute/i.test(e.message || '')) t = 'Too many doubts at once. Wait a minute, then ask again.';
+      else { t = 'You have used today\'s AI doubts. They reset at midnight. Pro has unlimited AI doubts.'; if (!isPlanAtLeast('pro')) showUpgradeSheet(); }
+    }
     if (e.status === 503) t = 'The doubt solver is not available right now. Please try again later.';
     if (e.status === 451) { t = e.message; setTimeout(() => (_jfConsent.dobSet ? jfShowParentConsentSheet() : jfShowDobSheet()), 400); }
     _appendDoubtMsg(t, 'ai');
@@ -1923,7 +1992,26 @@ function authSwitchTab(tab) { jfAuthPage(tab === 'signup' ? 'signup' : 'signin')
 
 /* v8.1 sign-in pages: welcome · google · signin · signup · forgot. Only one shows at a time. */
 const _JF_AUTH_TITLES = { signin: 'Sign in', signup: 'Create your free account', forgot: 'Reset your password' };
+/* v8.2.3: show / hide the typed password (sign in + create account). */
+function jfTogglePw(btn) {
+  const inp = btn && btn.parentNode && btn.parentNode.querySelector('input');
+  if (!inp) return;
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.setAttribute('aria-pressed', String(show));
+  btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  btn.classList.toggle('on', show);
+  try { inp.focus({ preventScroll: true }); const n = inp.value.length; inp.setSelectionRange(n, n); } catch (e) {}
+}
+function _jfHidePasswords() {
+  document.querySelectorAll('#auth-screen .auth-pw-wrap').forEach((w) => {
+    const i = w.querySelector('input'), b = w.querySelector('.auth-pw-eye');
+    if (i) i.type = 'password';
+    if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Show password'); }
+  });
+}
 function jfAuthPage(name) {
+  _jfHidePasswords();
   const $ = (id) => document.getElementById(id);
   const inMore = name === 'signin' || name === 'signup' || name === 'forgot';
   const show = (el, on) => { if (el) el.style.display = on ? 'block' : 'none'; };
@@ -2127,7 +2215,6 @@ function startOnboardingWithName(name, username) {
 
 // ═══════════════════════════════════════════════════════════════
 // ENHANCED NOTES DATA — Formulas, Equations, Reactions, Topics
-// Made by V.het 🐻‍❄️
 // ═══════════════════════════════════════════════════════════════
 const ENHANCED_NOTES = {
   physics: [
@@ -5473,7 +5560,13 @@ async function jfCountQuestion(mode, questionId) {
     _jfCountedToday.add(key);
     return r;
   } catch (e) {
-    if (e.status === 429) { _jfUsageBlocked = { date: _jfIstDate(), limit: mode === 'pyq' ? 'pyq' : 'questions' }; return { allowed: false }; }
+    // v8.2.3: only the server's real daily limit blocks practice ({allowed:false, limit:'questionsPerDay'|'pyqPerDay'}).
+    // A "too many requests" 429 (shared Wi-Fi / mobile IP, quick taps) used to block the whole day for everyone.
+    if (e.status === 429 && e.data && e.data.allowed === false && /PerDay$/.test(e.data.limit || '')) {
+      _jfUsageBlocked = { date: _jfIstDate(), limit: e.data.limit === 'pyqPerDay' ? 'pyq' : 'questions' };
+      return { allowed: false };
+    }
+    return { allowed: true, offline: true };   // rate limit / network error: don't block studying (not marked counted)
     return { allowed: true, offline: true };   // network error: don't block studying
   }
 }
@@ -6070,10 +6163,10 @@ function renderNotes(){
     }
   });
   
-  // Made by V.het footer in notes
+  // Version footer in notes
   const footer=document.createElement('div');
   footer.style.cssText='text-align:center;padding:20px;font-size:12px;color:var(--text3);font-weight:600;';
-  footer.innerHTML='made by <span style="color:#1D6AE5;">V.het</span> with <span style="color:#1D6AE5;">AI</span> · JEEForge v4.2';
+  footer.textContent='JEEForge v8.2.3';
   nc.appendChild(footer);
   nc.appendChild(Object.assign(document.createElement('div'),{className:'spacer'}));
 }

@@ -59,7 +59,7 @@ function jfPlanPerks(cfg, pid) {
   out.push(lim.questionsPerDay == null ? 'Unlimited practice questions' : lim.questionsPerDay + ' practice questions a day');
   out.push(lim.pyqPerDay == null ? 'Unlimited previous-year questions' : lim.pyqPerDay + ' previous-year questions a day');
   out.push(lim.mocksPerMonth == null ? 'Every mock test in every series' : lim.mocksPerMonth + ' full mock test' + (lim.mocksPerMonth > 1 ? 's' : '') + ' a month');
-  out.push(lim.aiDoubtsPerDay + ' AI doubts a day');
+  out.push(lim.aiDoubtsPerDay == null ? 'Unlimited AI doubts' : lim.aiDoubtsPerDay + ' AI doubts a day');
   if (lim.mistakeBookMax != null) out.push('Mistake book: last ' + lim.mistakeBookMax + ' mistakes');
   return out;
 }
@@ -573,7 +573,7 @@ function jfTourArt(k, f) {
   window.jfPlansHTML = function (cur) {
     const f = jfFacts();
     const hero = '<div class="jfx-up-hero"><div class="jfx-up-h">Everything you need, nothing you don\'t</div>' +
-      '<div class="jfx-up-row"><div><b>' + jfFmt(f.pyq) + '</b><span>real PYQs</span></div><div><b>∞</b><span>practice (Plus)</span></div><div><b>All</b><span>mock series (Pro)</span></div><div><b>' + (((JF_PLAN_CONFIG || {}).limits || {}).pro || {}).aiDoubtsPerDay + '</b><span>AI doubts/day (Pro)</span></div></div>' +
+      '<div class="jfx-up-row"><div><b>' + jfFmt(f.pyq) + '</b><span>real PYQs</span></div><div><b>∞</b><span>practice (Plus)</span></div><div><b>All</b><span>mock series (Pro)</span></div><div><b>' + (function () { const n = (((JF_PLAN_CONFIG || {}).limits || {}).pro || {}).aiDoubtsPerDay; return n == null ? '∞' : n; })() + '</b><span>AI doubts (Pro)</span></div></div>' +
       '<div class="jfx-up-s">One-time payment · no auto-renewal · start free</div>' +
       '<button class="jfx-chip" data-onclick="closeUpgradeSheet();jfOpenTour(0)">Why JEEForge? Take the 30-second tour</button></div>';
     return hero + orig.apply(this, arguments);

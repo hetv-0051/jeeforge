@@ -30,5 +30,6 @@ run "e2e admin v8.1"       node tools/e2e_admin.js
 run "e2e testers + test Play" node tools/e2e_testbuild.js
 run "e2e sign-in pages" node tools/e2e_authpages.js
 run "e2e owner home (app)" node tools/e2e_owner.js
+run "e2e v8.2.3 (password eye, AI format, limits)" node tools/e2e_v823.js
 run "e2e full sweep"        bash -c 'cd tools && node e2e_full_test.js > /tmp/jf_full.log 2>&1; s=$?; tail -5 /tmp/jf_full.log; exit $s'
 [[ $fail == 0 ]] && echo "ALL TESTS PASSED" || { echo "SOME TESTS FAILED"; exit 1; }

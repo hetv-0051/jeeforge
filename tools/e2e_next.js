@@ -17,8 +17,8 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
     api.push(u.pathname + ' ' + (r.request().postData() || ''));
     if (u.pathname === '/plans') return r.fulfill({ headers: H, contentType: 'application/json', body: fs.readFileSync(ROOT + '/backend/plans.config.json') });
-    if (u.pathname === '/usage/question') return r.fulfill({ status: usageBlocked ? 429 : 200, headers: H, contentType: 'application/json', body: usageBlocked ? '{"allowed":false}' : '{"allowed":true}' });
-    if (u.pathname === '/usage/mock') return r.fulfill({ status: 429, headers: H, contentType: 'application/json', body: '{"allowed":false}' });
+    if (u.pathname === '/usage/question') return r.fulfill({ status: usageBlocked ? 429 : 200, headers: H, contentType: 'application/json', body: usageBlocked ? '{"allowed":false,"limit":"questionsPerDay"}' : '{"allowed":true}' });
+    if (u.pathname === '/usage/mock') return r.fulfill({ status: 429, headers: H, contentType: 'application/json', body: '{"allowed":false,"limit":"mocksPerMonth"}' });
     if (u.pathname === '/reminder') { const j = JSON.parse(r.request().postData() || '{}'); return r.fulfill({ headers: H, contentType: 'application/json', body: JSON.stringify({ on: true, time: j.time }) }); }
     r.fulfill({ headers: H, contentType: 'application/json', body: '{"allowed":true,"on":false,"ok":true}' }); });
   await ctx.route(/^https:\/\/jeeforge\.test\//, r => { const u = new URL(r.request().url()); const f = u.pathname === '/' ? '/index.html' : decodeURIComponent(u.pathname);

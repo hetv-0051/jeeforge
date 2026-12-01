@@ -705,7 +705,7 @@ async function startMockTest(key, resume) {
   const _mini = !!(key && (jfSeries(String(key).split('#')[0]) || {}).mini);
   if (!resume && !_mini && _jfBackendConfigured() && _jfUser && !isPlanAtLeast('pro')) {
     try { await jfApi('/usage/mock', {}); }
-    catch (e) { if (e.status === 429) { showToast('You have used this month\'s full mock tests.', 'warn'); showUpgradeSheet('all_mocks'); return; } }
+    catch (e) { if (e.status === 429 && e.data && e.data.limit === 'mocksPerMonth') { showToast('You have used this month\'s full mock tests.', 'warn'); showUpgradeSheet('all_mocks'); return; } }
   }
   if (!key || key.indexOf('#') < 0) { openMockSetup(); return; }
   let t;

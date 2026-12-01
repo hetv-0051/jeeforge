@@ -14,7 +14,7 @@ const loadBank = (files) => new Function('window', files.map((f) => fs.readFileS
   check('bank: c is an official chapter of the same subject; t is one of its topics (or "Mixed")', Q.every((q) => SYL.chapters[q.c] && SYL.chapters[q.c].s === q.s && (q.t === 'Mixed' || q.t in SYL.chapters[q.c].t)));
   check('bank: ids unique', new Set(Q.map((q) => q.id)).size === Q.length);
   try {
-    const old = loadBank(['questions.js', 'questions-jee.js', 'questions-neet.js'].map((f) => { const p = '/tmp/jf_head_' + f; fs.writeFileSync(p, execSync('git show v7.7-play-app~0:' + f, { cwd: ROOT, maxBuffer: 1 << 26 })); return p; }));
+    const old = loadBank(['questions.js', 'questions-jee.js', 'questions-neet.js'].map((f) => { const p = '/tmp/jf_head_' + f; fs.writeFileSync(p, execSync('git show HEAD:' + f, { cwd: ROOT, maxBuffer: 1 << 26 })); return p; }));
     const oldIds = new Set(old.map((q) => q.id));
     check('bank: no question removed or renumbered (all ids of the committed bank still there, same text)', old.every((o) => { const n = Q.find((q) => q.id === o.id); return n && n.q === o.q && n.a === o.a && n.ch === o.ch; }), old.length + ' → ' + Q.length);
     void oldIds;

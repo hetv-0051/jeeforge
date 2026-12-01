@@ -12,8 +12,8 @@ const cfg=JSON.parse(fs.readFileSync(require('path').join(__dirname,'../backend/
    if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:H});
    if(u.pathname==='/plans')return r.fulfill({headers:H,contentType:'application/json',body:JSON.stringify(cfg)});
    if(u.pathname==='/create-order'){const j=JSON.parse(body);return r.fulfill({headers:H,contentType:'application/json',body:JSON.stringify({orderId:'order_T',amount:cfg.plans[j.planId].prices[j.term],listAmount:cfg.plans[j.planId].prices[j.term],credit:0,currency:'INR',keyId:'rzp_test'})});}
-   if(u.pathname==='/usage/question'){global.qn=(global.qn||0)+1;return r.fulfill({status:global.qn>3?429:200,headers:H,contentType:'application/json',body:JSON.stringify({allowed:global.qn<=3,remaining:Math.max(0,3-global.qn)})});}
-   if(u.pathname==='/usage/mock'){return r.fulfill({status:429,headers:H,contentType:'application/json',body:'{"allowed":false}'});}
+   if(u.pathname==='/usage/question'){global.qn=(global.qn||0)+1;return r.fulfill({status:global.qn>3?429:200,headers:H,contentType:'application/json',body:JSON.stringify(global.qn<=3?{allowed:true,remaining:Math.max(0,3-global.qn)}:{allowed:false,remaining:0,plan:'free',limit:'questionsPerDay'})});}
+   if(u.pathname==='/usage/mock'){return r.fulfill({status:429,headers:H,contentType:'application/json',body:'{"allowed":false,"limit":"mocksPerMonth"}'});}
    if(u.pathname==='/ai/chat'){global.ai=JSON.parse(body);return r.fulfill({headers:H,contentType:'application/json',body:JSON.stringify({answer:'Chapter: Rotational Motion\nTorque = r x F.'})});}
    if(u.pathname==='/trial'){planRec={plan:'pro',term:'trial',planActivatedAt:Date.now(),planExpiresAt:Date.now()+2*864e5,amountPaid:0};return r.fulfill({headers:H,contentType:'application/json',body:JSON.stringify({plan:planRec})});}
    if(u.pathname==='/parent-link'){global.pl=JSON.parse(body);return r.fulfill({headers:H,contentType:'application/json',body:JSON.stringify({url:'https://rzp.io/i/abc',amount:69900})});}

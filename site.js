@@ -42,7 +42,7 @@
     out.push(L.questionsPerDay == null ? 'Unlimited practice questions' : L.questionsPerDay + ' practice questions a day');
     out.push(L.pyqPerDay == null ? 'Unlimited previous-year questions' : L.pyqPerDay + ' previous-year questions a day');
     out.push(L.mocksPerMonth == null ? 'Every mock test in every series' : L.mocksPerMonth + ' full mock test' + (L.mocksPerMonth > 1 ? 's' : '') + ' a month');
-    if (L.aiDoubtsPerDay != null) out.push(L.aiDoubtsPerDay + ' AI doubts a day');
+    out.push(L.aiDoubtsPerDay == null ? 'Unlimited AI doubts' : L.aiDoubtsPerDay + ' AI doubts a day');
     if (pid === 'free') out.push('Syllabus, notes and practice work offline');
     Object.keys(c.features || {}).filter((f) => c.features[f] === pid && LABEL[f]).forEach((f) => out.push(LABEL[f]));
     return out;

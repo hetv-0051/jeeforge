@@ -22,7 +22,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
       if (u.pathname === '/plans') return r.fulfill({ headers: H, contentType: 'application/json', body: fs.readFileSync(ROOT + '/backend/plans.config.json') });
       if (u.pathname === '/consent/status') return r.fulfill({ headers: H, contentType: 'application/json', body: JSON.stringify(consent) });
       if (u.pathname === '/profile/details') return r.fulfill({ headers: H, contentType: 'application/json', body: JSON.stringify({ details: null, complete: false, known: { email: '', dob: '' } }) });
-      if (u.pathname === '/usage/question') { usage.push(JSON.parse(r.request().postData() || '{}')); return r.fulfill({ status: blocked ? 429 : 200, headers: H, contentType: 'application/json', body: blocked ? '{"allowed":false,"remaining":0}' : '{"allowed":true,"remaining":20}' }); }
+      if (u.pathname === '/usage/question') { usage.push(JSON.parse(r.request().postData() || '{}')); return r.fulfill({ status: blocked ? 429 : 200, headers: H, contentType: 'application/json', body: blocked ? '{"allowed":false,"remaining":0,"limit":"questionsPerDay"}' : '{"allowed":true,"remaining":20}' }); }
       r.fulfill({ headers: H, contentType: 'application/json', body: '{"allowed":true}' }); });
     await ctx.route(/^https:\/\/jeeforge\.test\//, r => { const u = new URL(r.request().url()); const f = u.pathname === '/' ? '/index.html' : decodeURIComponent(u.pathname);
       if (/vendor\/firebase\/firebase-app-compat/.test(f)) return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(ROOT + '/tools/fbmock.js', 'utf8') });
