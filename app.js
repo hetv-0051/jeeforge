@@ -1687,9 +1687,9 @@ function jfShowParentConsentSheet() {
   _jfSheet('jf-consent-sheet', `
     <div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:6px;">Ask a parent to approve</div>
     <div style="font-size:13px;color:var(--text3);line-height:1.6;margin-bottom:14px;">Because you are under 18, Indian law (DPDP Act) needs a parent's OK before we back up your progress to the cloud or use the AI doubt solver. Practice works without it.</div>
-    <input id="jf-parent-contact" placeholder="Parent's email or mobile number" aria-label="Parent's email or mobile" style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;background:var(--card2);color:var(--text);"/>
+    <input id="jf-parent-contact" type="email" inputmode="email" autocomplete="off" placeholder="Parent's email address" aria-label="Parent's email address" style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;background:var(--card2);color:var(--text);"/>
     <div id="jf-consent-err" style="color:var(--danger);font-size:12px;margin-top:6px;"></div>
-    <button data-onclick="jfSendConsentLink()" style="width:100%;margin-top:12px;padding:13px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;cursor:pointer;">Send approval link</button>
+    <button data-onclick="jfSendConsentLink()" style="width:100%;margin-top:12px;padding:13px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;cursor:pointer;">Email my parent</button>
     <button data-onclick="document.getElementById('jf-consent-sheet').remove()" style="width:100%;margin-top:8px;padding:10px;border:none;background:none;color:var(--text3);font-weight:700;cursor:pointer;">Later</button>`);
 }
 async function jfSendConsentLink() {
@@ -1697,6 +1697,11 @@ async function jfSendConsentLink() {
   const err = document.getElementById('jf-consent-err');
   try {
     const r = await jfApi('/consent/request', { parentContact: c });
+    if (r.sent) {   // v8.2.3: we emailed the parent; the link never passes through the student
+      document.getElementById('jf-consent-sheet').remove();
+      showToast('Approval email sent to your parent. Ask them to check their inbox (and spam).', 'success');
+      return;
+    }
     const text = 'Hi! I am using JEEForge for JEE/NEET practice. Please approve my account here (takes 1 minute): ' + r.link;
     document.getElementById('jf-consent-sheet').remove();
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) {} }

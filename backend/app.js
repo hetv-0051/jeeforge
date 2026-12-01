@@ -48,7 +48,8 @@ function createApp(deps) {
   } = deps;
   const billing = createBilling({ db, rzp, config, now, log });
   const usage = createUsage({ db, config, now });
-  const consent = createConsent({ db, now, publicSiteUrl: PUBLIC_SITE_URL });
+  const mailer = deps.mailer || require('./lib/mail').createMailer(rawEnv);   // v8.2.3 parent consent by email
+  const consent = createConsent({ db, now, publicSiteUrl: PUBLIC_SITE_URL, mailer });
   const details = createDetails({ db, now });
   const parentReport = createParentReport({ db, config, now, publicSiteUrl: PUBLIC_SITE_URL });
   const reminders = createReminders({ db, now, siteUrl: PUBLIC_SITE_URL });   // v7.9 daily reminder (sending: netlify/functions/remind.js)
@@ -319,7 +320,9 @@ function createApp(deps) {
   // ── Age gate + parental consent (DPDP) ──
   app.get('/consent/status', requireUser, wrap(async (req, res) => res.json(await consent.status(req.user.uid))));
   app.post('/profile/dob', requireUser, wrap(async (req, res) => send(res, await consent.setDob(req.user.uid, (req.body || {}).dob))));
-  app.post('/consent/request', requireUser, wrap(async (req, res) => send(res, await consent.request(req.user.uid, (req.body || {}).parentContact))));
+  const consentLimit = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => 'c:' + req.user.uid,
+    message: { error: 'Too many approval emails. Try again in an hour.', code: 'rate_limited' } });
+  app.post('/consent/request', requireUser, consentLimit, wrap(async (req, res) => send(res, await consent.request(req.user.uid, (req.body || {}).parentContact))));
   app.post('/consent/confirm', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 }), wrap(async (req, res) => {
     const b = req.body || {};
     send(res, await consent.confirm(b.token, b.parentName, b.relation));

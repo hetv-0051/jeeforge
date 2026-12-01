@@ -44,4 +44,6 @@ Or build and sign it in one go on your computer: `cd android/project && ./gradle
   becomes optional in Profile, or is asked when a feature needs it (category / PwD only for the college list).
   Server: relax the `details_required` (428) check to the same fields; update Privacy "What we collect"; update tests.
 - WhatsApp automatic parent report stays OFF and out of the policy (no `WA_*` keys).
-- Policy pages waiting for owner answers: consent method, support hours, backup period, publish date.
+- Done 2 Dec: consent by **email** (server emails the parent; set `SMTP_USER` + `SMTP_PASS`, see SETUP_KEYS.md),
+  support Mon–Sat "as soon as we can", no separate backups (stated), policies dated 2 December 2026.
+- Done: details form before paying = name + state (website); none before Google Play purchases.
