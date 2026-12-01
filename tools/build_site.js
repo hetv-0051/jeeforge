@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'dist');
 const PAGES = ['index', 'plans', 'refund', 'contact', 'consent', 'delete-account', 'privacy', 'terms', 'offline', 'app-signin', 'admin'];
 const FILES = [...PAGES.map((p) => p + '.html'), 'styles.css', 'site.css', 'site.js', 'manifest.json', 'plans.json', 'sw.js',
-  'jf-actions.js', 'bank-loader.js', 'app.js', 'jf-exam.js', 'jf-ui.js', 'jf-store.js', 'jf-access.js', 'jf-xp.js', 'jf-features.js', 'jf-lakshya.js', 'jf-start.js', 'jf-remind.js', 'jf-motion.js', 'jf-native.js', 'jf-syllabus.js', 'jf-class.js', 'consent.js', 'app-signin.js', 'admin.js',
+  'jf-actions.js', 'bank-loader.js', 'app.js', 'jf-exam.js', 'jf-ui.js', 'jf-store.js', 'jf-access.js', 'jf-xp.js', 'jf-features.js', 'jf-lakshya.js', 'jf-docnotes.js', 'jf-notes-physics.js', 'jf-start.js', 'jf-remind.js', 'jf-motion.js', 'jf-native.js', 'jf-syllabus.js', 'jf-class.js', 'consent.js', 'app-signin.js', 'admin.js',
   'questions.js', 'questions-jee.js', 'questions-neet.js'];
 const DIRS = ['data', 'img', 'icons', 'vendor', '.well-known'];
 const NEVER = /(^|\/)(backend|tools|android|audit|store-listing|netlify|node_modules|\.git)(\/|$)|\.(md|py|jks|keystore|env|pem|aab|apk)$|(^|\/)(firebase\.json|database\.rules\.json|PATCH_FILES.*)$/i;
