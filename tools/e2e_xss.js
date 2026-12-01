@@ -47,7 +47,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   await p.waitForTimeout(1500);
   check('AI answer with HTML', (await leaked()).length === 0, await leaked()); console.log('AI shown:', await R(() => document.body.innerText.includes('Chapter: Test')));
   // Imported question (admin bulk import / cloud) shown in practice
-  await R((pl) => { LS.set('jf_custom_questions', [{ id: 'cx1', s: 'physics', ch: 'Kinematics', d: 'easy', q: pl + ' x<2', o: [pl, 'b', 'c', 'd'], a: 0, sol: pl, img: 'https://evil.example/x.png' }]);
+  await R((pl) => { LS.set('jf_custom_questions', [{ id: 'cx1', s: 'physics', ch: 'Electrostatics', d: 'easy', q: pl + ' x<2', o: [pl, 'b', 'c', 'd'], a: 0, sol: pl, img: 'https://evil.example/x.png' }]);
     injectCustomQuestionsToPool(); const q = Q.find((x) => x.id === 'cx1');
     const box = document.createElement('div'); box.id = 'xss-box'; document.body.appendChild(box);
     box.innerHTML = jfQBody(q) + q.o.map((o) => jfT(q, o)).join('') + jfT(q, q.sol); }, P);

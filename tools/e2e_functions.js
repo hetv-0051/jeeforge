@@ -1,4 +1,4 @@
-/* v8.1 Function test: every main feature, for every plan state (Free, Plus, Pro, Plus + Parent add-on, Pro trial).
+/* v8.1 Function test: every main feature, for every plan state (Free, Plus, Pro, Plus + other-class add-on, Pro trial).
    For each state: the feature switches (can()) match backend/plans.config.json, and each feature either works or
    shows the plan sheet, never an error. Writes audit/function_test.md (this run + which other suites cover the rest).
    Run: NODE_PATH=$(npm root -g) node tools/e2e_functions.js */
@@ -38,14 +38,14 @@ const RANK = { free: 0, basic: 1, pro: 2, max: 3 };
   await p.goto('https://jeeforge.test/'); await p.waitForTimeout(2000);
   await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', 'Func'); await p.fill('#su-username', 'functest1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
   await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
-  await p.evaluate(() => { profile.exam = 'JEE_MAIN'; selectLevel('class12'); }); if (await p.$('#ob-look-around')) await p.click('#ob-look-around'); await p.waitForTimeout(2500);
+  await p.evaluate(() => { profile.exam = 'JEE_MAIN'; selectLevel('dropper'); }); if (await p.$('#ob-look-around')) await p.click('#ob-look-around'); await p.waitForTimeout(2500);
 
   const future = Date.now() + 100 * 86400000;
   const STATES = [
     ['Free', 'null', 'null', 'free', false],
     ['Plus', JSON.stringify({ plan: 'basic', term: 'exam_pass', planActivatedAt: Date.now(), planExpiresAt: future, amountPaid: 69900 }), 'null', 'basic', false],
     ['Pro', JSON.stringify({ plan: 'pro', term: 'exam_pass', planActivatedAt: Date.now(), planExpiresAt: future, amountPaid: 119900 }), 'null', 'pro', false],
-    ['Plus + Parent add-on', JSON.stringify({ plan: 'basic', term: 'exam_pass', planActivatedAt: Date.now(), planExpiresAt: future, amountPaid: 69900 }), JSON.stringify({ parent: { term: 'exam_pass', expiresAt: future, activatedAt: Date.now(), amountPaid: 29900 } }), 'basic', true],
+    ['Plus + other-class add-on', JSON.stringify({ plan: 'basic', cls: '12', term: 'exam_pass', planActivatedAt: Date.now(), planExpiresAt: future, amountPaid: 69900 }), JSON.stringify({ otherclass: { term: 'exam_pass', expiresAt: future, activatedAt: Date.now(), amountPaid: 29900 } }), 'basic', true],
     ['Pro trial', JSON.stringify({ plan: 'pro', term: 'trial', planActivatedAt: Date.now(), planExpiresAt: Date.now() + 2 * 86400000, amountPaid: 0 }), 'null', 'pro', false]
   ];
   const reset = () => p.evaluate(() => {
@@ -61,7 +61,7 @@ const RANK = { free: 0, basic: 1, pro: 2, max: 3 };
     await p.evaluate(() => refreshPlanFromServer()); await p.waitForTimeout(500); await reset();
     // 1. feature switches
     const got = await p.evaluate((ks) => Object.fromEntries(ks.map((k) => [k, can(k)])), Object.keys(CFG.features));
-    const want = Object.fromEntries(Object.entries(CFG.features).map(([k, tier]) => [k, tier === 'parent' ? parent : RANK[rank] >= RANK[tier]]));
+    const want = Object.fromEntries(Object.entries(CFG.features).map(([k, tier]) => [k, tier === 'otherclass' ? parent : RANK[rank] >= RANK[tier]]));
     const bad = Object.keys(want).filter((k) => got[k] !== want[k]);
     check(name, 'feature switches match plans.config.json (' + Object.keys(want).length + ' features)', bad.length === 0, bad.length ? bad : undefined);
     check(name, 'plan badge', (await p.textContent('#plan-tier-badge')).trim().length > 0, (await p.textContent('#plan-tier-badge')).trim());
@@ -140,7 +140,8 @@ const RANK = { free: 0, basic: 1, pro: 2, max: 3 };
     ['Exam engine (marking, NEET 720, Advanced partial marks), exam lock', '`e2e_v7_exam.js`, `e2e_exam_lock.js`'],
     ['Store mode (no prices in the app)', '`e2e_store.js`'],
     ['Free daily limits, mini mocks, "next 3 things" after a test', '`e2e_next.js`, `e2e_full_test.js`, backend `usage.test.js`'],
-    ['Parent report link + parent consent (under 18)', 'backend `parentreport.test.js`, `consent.test.js`, `e2e_full_test.js`'],
+    ['Parent consent by email (under 18)', 'backend `consent.test.js`, `e2e_full_test.js`'],
+    ['Class access (11 / 12 / Dropper), other-class add-on, solutions for subscribers', 'backend `classes.test.js`, `e2e_classes.js`'],
     ['Syllabus, chapter → topic practice, exam filter', '`e2e_syllabus.js`'],
     ['XSS / CSP (no inline scripts)', '`e2e_xss.js`, `e2e_csp.js`'],
     ['Database rules (every path)', 'backend `test-rules/rules.test.js` (emulator)']

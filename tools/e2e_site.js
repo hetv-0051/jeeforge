@@ -33,7 +33,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
     await p.goto(url); await p.waitForTimeout(2000);
     await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', name); await p.fill('#su-username', name.toLowerCase() + 'x1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
     await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
-    await p.evaluate(() => { profile.exam = 'JEE_MAIN'; profile.level = 'class12'; profile.name = 'Test'; finishOnboarding(); });
+    await p.evaluate(() => { profile.exam = 'JEE_MAIN'; profile.level = 'dropper'; profile.name = 'Test'; finishOnboarding(); });
     await p.waitForTimeout(9000);
     await p.evaluate(() => document.querySelectorAll('.modal-overlay,[role=dialog]').forEach(o => o.remove()));
     return p;
@@ -51,11 +51,20 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   await sp.goto('https://jeeforge.test/plans'); await sp.waitForTimeout(2500);
   const cards = await sp.$$eval('#cards .card', (cs) => cs.map((c) => ({ name: c.querySelector('h3').textContent, price: c.querySelector('.price').textContent, href: (c.querySelector('a') || {}).getAttribute && c.querySelector('a').getAttribute('href') })));
   const pj = JSON.parse(fs.readFileSync(ROOT + '/plans.json'));
-  // v7.9: Free · Plus · Pro + Parent add-on; the exam pass is the default option; Max is not sold.
+  // v8.3: Class 12 tab by default: Free · Plus · Pro + other-class add-on; exam pass is the default option; Max is not sold.
   const want = '₹' + Math.round(pj.plans.pro.prices.exam_pass / 100).toLocaleString('en-IN');
-  check('plans: Free, Plus, Pro + Parent add-on with real prices from the server config', cards.length === 4 && cards.find((c) => c.name === 'Pro').price.startsWith(want) &&
-    cards.find((c) => c.name === 'Plus') && cards.some((c) => /Parent add-on/.test(c.name) && c.price.startsWith('+₹299')) && !cards.some((c) => c.name === 'Max'), cards);
-  check('plans: buttons hand off to the web app checkout', cards.filter((c) => c.name !== 'Free').every((c) => /^\/\?buy=(basic|pro|parent)&term=exam_pass$/.test(c.href)), cards.map((c) => c.href));
+  const nm = (c) => c.name.replace(/\s*Class.*$|\s*Dropper.*$/, '');
+  check('plans: Free, Plus, Pro + other-class add-on with real prices from the server config', cards.length === 4 && cards.find((c) => nm(c) === 'Pro').price.startsWith(want) &&
+    cards.find((c) => nm(c) === 'Plus') && cards.some((c) => /Other class add-on/.test(c.name) && c.price.startsWith('+₹299')) && !cards.some((c) => nm(c) === 'Max') && !cards.some((c) => /Parent/.test(c.name)), cards);
+  check('plans: buttons hand off to the web app checkout', cards.filter((c) => c.name !== 'Free').every((c) => /^\/\?buy=(basic|pro|otherclass)&term=exam_pass(&class=12)?$/.test(c.href)), cards.map((c) => c.href));
+  // class tabs: Class 11 is cheaper, Dropper dearer, Dropper has no add-on card
+  const proPrice = async (cls) => { await sp.click('.terms.classes button[data-cls="' + cls + '"]'); await sp.waitForTimeout(300);
+    return sp.$$eval('#cards .card', (cs) => cs.map((c) => ({ n: c.querySelector('h3').textContent, p: c.querySelector('.price').textContent }))); };
+  const c11 = await proPrice('11'), cd = await proPrice('drop');
+  const rup = (n) => '₹' + Math.round(n / 100).toLocaleString('en-IN');
+  check('plans: Class 11 tab shows Class 11 prices', c11.some((c) => /^Pro/.test(c.n) && c.p.startsWith(rup(pj.plans.pro.classPrices['11'].exam_pass))), c11);
+  check('plans: Dropper tab shows Dropper prices and no add-on', cd.some((c) => /^Pro/.test(c.n) && c.p.startsWith(rup(pj.plans.pro.classPrices.drop.exam_pass))) && !cd.some((c) => /add-on/.test(c.n)), cd);
+  await sp.click('.terms.classes button[data-cls="12"]'); await sp.waitForTimeout(300);
   check('plans: counts come from the paper index', await sp.evaluate(async () => { await new Promise((r) => setTimeout(r, 1800)); const idx = await (await fetch('/data/pyq/index.json')).json(); const n = idx.papers.reduce((a, p) => a + p.count, 0);
     return document.querySelector('[data-count="pyq"]').textContent === n.toLocaleString('en-IN'); }));
   check('plans: no inline-script CSP errors, no page errors', cspErr.length === 0, cspErr);

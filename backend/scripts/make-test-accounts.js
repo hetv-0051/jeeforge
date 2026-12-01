@@ -20,7 +20,7 @@ initializeApp({ credential: cert(sa), databaseURL: process.env.FIREBASE_DB_URL |
   const list = await makeTestAccounts({ auth: getAuth(), db: getDatabase(), base, resetPasswords: flag === '--reset-passwords' });
   console.log('\nJEEForge test accounts (save the passwords now; they are not shown again):\n');
   for (const a of list) console.log(`  ${a.kind.padEnd(7)} ${a.email.padEnd(40)} ${a.password ? 'password: ' + a.password : '(existing account, password unchanged; use --reset-passwords)'}`);
-  console.log('\nPlans: free · plus (1 year) · pro (1 year) · parent = plus + Parent add-on (1 year) · trial = Pro for 2 days.');
+  console.log('\nPlans: free · plus (1 year) · pro (1 year) · dropper = Pro for Class 11 + 12 (1 year) · trial = Pro for 2 days.');
   console.log('Add these emails as Play licence testers to test Google Play purchases.');
   process.exit(0);
 })().catch((e) => { console.error(e.message); process.exit(1); });

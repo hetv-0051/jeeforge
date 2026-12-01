@@ -460,9 +460,13 @@ function jfPyqMix(exam) {
   const s = (typeof LS !== 'undefined' && LS.get('jf_pyq_mix', {})) || {};
   if (exam === 'NEET') return { NEET: true, JEE_MAIN: !!s.neetJee, JEE_ADV: !!s.neetJee };
   if (exam === 'JEE_ADV') return { JEE_MAIN: true, JEE_ADV: true, NEET: false };
-  return { JEE_MAIN: true, JEE_ADV: !!s.mainAdv, NEET: false };
+  return { JEE_MAIN: true, JEE_ADV: false, NEET: false };   // v8.3: Advanced is only for students who chose JEE Advanced
 }
-function jfAdvUnlocked() { try { return JF_PLAN_CONFIG ? can('pyq_jee_advanced') : isPlanAtLeast('pro'); } catch (e) { return false; } }
+/* v8.3: plan side (Plus or Pro). NEET students use it for the optional JEE Physics + Chemistry PYQs. */
+function jfAdvPlanOk() { try { return JF_PLAN_CONFIG ? can('pyq_jee_advanced') : isPlanAtLeast('basic'); } catch (e) { return false; } }
+/* The JEE Advanced section: students who chose JEE Advanced, on Plus or Pro. */
+function jfIsAdvStudent() { try { return (typeof profile !== 'undefined' && profile && profile.exam) === 'JEE_ADV'; } catch (e) { return false; } }
+function jfAdvUnlocked() { const ex = (typeof profile !== 'undefined' && profile && profile.exam) || 'JEE_MAIN'; return ex === 'NEET' ? jfAdvPlanOk() : jfIsAdvStudent() && jfAdvPlanOk(); }
 function jfPyqAllowed(q, exam) {
   if (!q.pyq) return true;
   const ex = q.pyq.exam, mix = jfPyqMix(exam);
@@ -602,9 +606,11 @@ async function openMockSetup(seriesId, exam) {
   _jfMockExam = exam;
   if (seriesId) _jfOpenSeries = seriesId;
   const own = (typeof profile !== 'undefined' && profile && profile.exam) || 'JEE_MAIN';
-  const allowed = own === 'NEET' ? ['NEET'] : ['JEE_MAIN', 'JEE_ADV'];
-  if (!allowed.includes(exam)) exam = _jfMockExam = own;
-  const advLocked = own === 'JEE_MAIN' && !jfAdvUnlocked();
+  // v8.3: JEE Main students see JEE Main mocks only; JEE Advanced students see both (Advanced needs Plus or Pro).
+  const allowed = own === 'NEET' ? ['NEET'] : own === 'JEE_ADV' ? ['JEE_MAIN', 'JEE_ADV'] : ['JEE_MAIN'];
+  if (!allowed.includes(exam)) exam = _jfMockExam = own === 'JEE_ADV' ? exam === 'JEE_MAIN' ? 'JEE_MAIN' : 'JEE_ADV' : own;
+  if (!allowed.includes(exam)) exam = _jfMockExam = allowed[0];
+  const advLocked = own === 'JEE_ADV' && !jfAdvUnlocked();
   if (exam === 'JEE_ADV' && advLocked) { exam = _jfMockExam = 'JEE_MAIN'; }
   const tabs = allowed.length < 2 ? '' : '<div class="jfx-seg" role="tablist">' + allowed.map((ex) => {
     const lock = ex === 'JEE_ADV' && advLocked;
@@ -971,7 +977,7 @@ function jfOpenReview(filter) {
         '<div class="jfx-qtext">' + jfQBody(q) + '</div>' +
         (q.o ? '<ol class="jfx-rv-o" type="A">' + q.o.map((o) => '<li>' + jfT(q, o) + '</li>').join('') + '</ol>' : '') +
         '<div class="jfx-rv-a">Your answer: <b>' + jfEsc(jfUserAnsText(q, x.ans)) + '</b> · Correct: <b>' + jfEsc(jfAnsText(q)) + '</b></div>' +
-        '<div class="jfx-sol">' + jfT(q, q.sol) + '</div>' + jfSimilarHTML(q) + '</details>';
+        (typeof jfSolLocked === 'function' && jfSolLocked() ? jfSolLockHTML() : '<div class="jfx-sol">' + jfT(q, q.sol) + '</div>') + jfSimilarHTML(q) + '</details>';
     }).join('') : '<div class="jfx-sub" style="padding:20px 0;text-align:center;">Nothing here.</div>') +
     '<button class="jfx-btn2" data-onclick="document.getElementById(\'mock-review\').remove()">Close</button>';
   jfSheet('mock-review', html).style.zIndex = 8200;

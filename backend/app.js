@@ -10,13 +10,11 @@ const { createBilling, HttpError } = require('./lib/billing');
 const { createUsage, cleanChat } = require('./lib/usage');
 const { createConsent } = require('./lib/consent');
 const { createDetails } = require('./lib/details');
-const { createParentReport } = require('./lib/parentreport');
 const { createPyqSol } = require('./lib/pyqsol');
 const { createAdmin } = require('./lib/admin');
 const { createReminders } = require('./lib/remind');
 const { createPlay } = require('./lib/play');
 const { createAppAuth } = require('./lib/appauth');
-const { createWhatsApp } = require('./lib/whatsapp');
 const { createStudentClass } = require('./lib/studentclass');
 const { createTesters } = require('./lib/testers');
 
@@ -52,7 +50,6 @@ function createApp(deps) {
   const mailer = deps.mailer || require('./lib/mail').createMailer(rawEnv);   // v8.2.3 parent consent by email
   const consent = createConsent({ db, now, publicSiteUrl: PUBLIC_SITE_URL, mailer });
   const details = createDetails({ db, now });
-  const parentReport = createParentReport({ db, config, now, publicSiteUrl: PUBLIC_SITE_URL });
   const reminders = createReminders({ db, now, siteUrl: PUBLIC_SITE_URL });   // v7.9 daily reminder (sending: netlify/functions/remind.js)
   const adminSvc = createAdmin({ db, config, now });
   // v8.0 Google Play Billing (Android app). Its own service account if given, else the Firebase one (add it in Play Console).
@@ -60,7 +57,7 @@ function createApp(deps) {
   try { if (PLAY_SERVICE_ACCOUNT_JSON) playSa = JSON.parse(PLAY_SERVICE_ACCOUNT_JSON); } catch (e) { log.error('PLAY_SERVICE_ACCOUNT_JSON is not valid JSON'); }
   const play = createPlay({ db, config, now, fetchImpl, serviceAccount: playSa, log, sandbox: rawEnv.PLAY_SANDBOX === 'on' });   // v8.1 test-APK purchases
   const appAuth = createAppAuth({ db, auth, now });
-  const wa = createWhatsApp({ db, config, now, env: rawEnv, fetchImpl, publicSiteUrl: PUBLIC_SITE_URL, log });   // v8.1 weekly parent report on WhatsApp   // v8.1 app Google sign-in fallback (Chrome Custom Tab)
+  // v8.1 app Google sign-in fallback (Chrome Custom Tab)
   const pyqSol = createPyqSol({ db, now, fetchImpl, siteUrl: PUBLIC_SITE_URL, apiKey: GROQ_API_KEY, model: AI_VISION_MODEL || undefined });
   const DETAILS_NEEDED = { status: 428, error: 'Fill in student details before buying', code: 'details_required' };
   const send = (res, r) => (r && r.status ? res.status(r.status).json({ error: r.error }) : res.json(r));
@@ -79,13 +76,6 @@ function createApp(deps) {
 
   // v8.1 webhooks get their own limiter (they come before the general one): 300 per minute per sender IP.
   const hookLimit = rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false });
-  // v8.1 WhatsApp Cloud API webhook (Meta): GET = verification, POST = inbound messages (STOP). Raw body for the signature.
-  app.get('/whatsapp/webhook', hookLimit, (req, res) => { const r = wa.verify(req.query || {}); if (r.status) return res.status(r.status).end(); res.type('text/plain').send(r.challenge); });
-  app.post('/whatsapp/webhook', hookLimit, express.raw({ type: 'application/json', limit: '200kb' }), wrap(async (req, res) => {
-    if (!wa.signatureOk(req.body, req.get('x-hub-signature-256'))) return res.status(403).end();
-    let body = {}; try { body = JSON.parse(req.body.toString('utf8')); } catch (e) { return res.status(400).end(); }
-    res.json(await wa.inbound(body));
-  }));
 
   // Webhook needs the raw body for its signature – register BEFORE express.json().
   app.post('/razorpay-webhook', hookLimit, express.raw({ type: 'application/json', limit: '100kb' }), wrap(async (req, res) => {
@@ -209,21 +199,6 @@ function createApp(deps) {
     res.json(r);
   }));
 
-  // ── Parent progress link (read-only, no parent login) ──
-  app.get('/parent-report/status', requireUser, wrap(async (req, res) => res.json(await parentReport.status(req.user.uid))));
-  app.post('/parent-report/link', requireUser, wrap(async (req, res) => send(res, await parentReport.createLink(req.user.uid))));
-  app.post('/parent-report/revoke', requireUser, wrap(async (req, res) => res.json(await parentReport.revoke(req.user.uid))));
-  app.post('/parent-report/view', rateLimit({ windowMs: 15 * 60 * 1000, limit: 60 }), wrap(async (req, res) => {
-    res.set('Cache-Control', 'no-store');
-    send(res, await parentReport.view((req.body || {}).token));
-  }));
-
-  // v8.1 WhatsApp weekly report: the PARENT opts in on the report page (token from their link). See lib/whatsapp.js.
-  const waLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false });
-  app.post('/parent-report/wa-status', waLimit, wrap(async (req, res) => { res.set('Cache-Control', 'no-store'); send(res, await wa.status((req.body || {}).token)); }));
-  app.post('/parent-report/wa-optin', waLimit, wrap(async (req, res) => { const b = req.body || {}; send(res, await wa.optIn(b.token, b.phone, b.agree)); }));
-  app.post('/parent-report/wa-optout', waLimit, wrap(async (req, res) => { send(res, await wa.optOut((req.body || {}).token)); }));
-
   // ── Owner admin (claim admin) = everything; partner (claim role:'partner') = counts only ──
   const isAdmin = (req) => req.user && req.user.admin === true;
   const isTeam = (req) => isAdmin(req) || (req.user && req.user.role === 'partner');
@@ -313,7 +288,9 @@ function createApp(deps) {
   app.post('/delete-account', requireUser, wrap(async (req, res) => {
     const uid = req.user.uid;
     await db.ref().update({ [`users/${uid}`]: null, [`new_users/${uid}`]: null, [`usage/${uid}`]: null, [`ai_usage/${uid}`]: null, [`consents/${uid}`]: null });
-    await parentReport.revoke(uid);
+    // v8.3: the parent report was removed; links made before that are deleted with the account.
+    const pl = (await db.ref(`parent_links/${uid}`).get()).val();
+    if (pl && pl.tokenHash) await db.ref().update({ [`parent_links/${uid}`]: null, [`parent_tokens/${pl.tokenHash}`]: null });
     await auth.deleteUser(uid);
     res.json({ success: true });
   }));

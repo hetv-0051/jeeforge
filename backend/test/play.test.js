@@ -89,14 +89,15 @@ test('verify: Plus → Pro upgrade turns the unused Plus value into extra Pro da
   assert.equal(p.planExpiresAt - T0, base + Math.floor(base * credit / 19900), 'about 10 extra days');
 });
 
-test('verify: Parent add-on needs a paid plan; granted on top of Plus', async () => {
+test('verify: other-class add-on needs a paid plan; granted on top of Plus', async () => {
   const db = new FakeDb();
-  const G = fakeGoogle({ [tok(8)]: bought('u1', 'parent_month'), [tok(9)]: bought('u2', 'parent_pass') });
+  const G = fakeGoogle({ [tok(8)]: bought('u1', 'otherclass_month'), [tok(9)]: bought('u2', 'otherclass_pass') });
   const play = createPlay({ db, config, now: () => T0, fetchImpl: G.fetchImpl, serviceAccount: SA });
-  await assert.rejects(play.verify('u1', { productId: 'parent_month', purchaseToken: tok(8) }), (e) => e.code === 'refused', 'free plan cannot add the parent add-on');
-  db._set(['users', 'u2', 'plan'], { plan: 'basic', term: 'exam_pass', planActivatedAt: T0, planExpiresAt: T0 + 100 * DAY, amountPaid: 69900 });
-  assert.deepEqual(await play.verify('u2', { productId: 'parent_pass', purchaseToken: tok(9) }), { success: true, addon: 'parent' });
-  const a = db._get(['users', 'u2', 'addons', 'parent']);
+  await assert.rejects(play.verify('u1', { productId: 'otherclass_month', purchaseToken: tok(8) }), (e) => e.code === 'refused', 'free plan cannot add the add-on');
+  db._set(['users', 'u2', 'plan'], { plan: 'basic', cls: '11', term: 'exam_pass', planActivatedAt: T0, planExpiresAt: T0 + 100 * DAY, amountPaid: 49900 });
+  db._set(['users', 'u2', 'cls'], { cls: '11', changes: 0 });
+  assert.deepEqual(await play.verify('u2', { productId: 'otherclass_pass', purchaseToken: tok(9) }), { success: true, addon: 'otherclass' });
+  const a = db._get(['users', 'u2', 'addons', 'otherclass']);
   assert.equal(a.expiresAt, Date.parse(config.examPassEndsAt)); assert.equal(a.source, 'play');
 });
 
@@ -121,7 +122,7 @@ test('without a service account the server says Play is not set up (503)', async
 
 test('every Play product maps to a priced plan or add-on term', () => {
   const ids = Object.keys(config.play.products);
-  assert.equal(ids.length, 24, '3 classes × Plus/Pro × 3 terms, parent and other-class add-ons × 3 terms');
+  assert.equal(ids.length, 21, '3 classes × Plus/Pro × 3 terms + other-class add-on × 3 terms (parent add-on removed)');
   const P = require('../lib/plans');
   for (const id of ids) {
     const p = config.play.products[id];

@@ -32,7 +32,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   await p.goto('https://jeeforge.test/'); await p.waitForTimeout(2000);
   await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', 'Next'); await p.fill('#su-username', 'nexttest1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
   await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
-  await p.evaluate(() => { profile.exam = 'JEE_MAIN'; selectLevel('class12'); }); await p.click('#ob-look-around'); await p.waitForTimeout(2500);
+  await p.evaluate(() => { profile.exam = 'JEE_MAIN'; selectLevel('dropper'); }); await p.click('#ob-look-around'); await p.waitForTimeout(2500);
 
   // ── Practice tab ──
   await p.evaluate(() => switchTab('practice')); await p.waitForTimeout(600);

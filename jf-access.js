@@ -194,8 +194,9 @@
   function pendingBuy() {
     const play = typeof JF_IS_PLAY_BUILD !== 'undefined' && JF_IS_PLAY_BUILD;
     const p = new URLSearchParams(location.search);
-    if (!play && /^(basic|pro|parent)$/.test(p.get('buy') || '') && /^(monthly|exam_pass|exam_pass_next)$/.test(p.get('term') || '')) {
-      try { sessionStorage.setItem('jf_pending_buy', JSON.stringify({ plan: p.get('buy'), term: p.get('term'), at: Date.now() })); } catch (e) {}
+    if (!play && /^(basic|pro|otherclass)$/.test(p.get('buy') || '') && /^(monthly|exam_pass|exam_pass_next)$/.test(p.get('term') || '')) {
+      const wc = /^(11|12|drop)$/.test(p.get('class') || '') ? p.get('class') : null;
+      try { sessionStorage.setItem('jf_pending_buy', JSON.stringify({ plan: p.get('buy'), term: p.get('term'), cls: wc, at: Date.now() })); } catch (e) {}
       history.replaceState(null, '', location.pathname);
     }
     if (play) { try { sessionStorage.removeItem('jf_pending_buy'); } catch (e) {} return; }
@@ -209,7 +210,13 @@
       if (!ready) return;
       clearInterval(timer);
       try { sessionStorage.removeItem('jf_pending_buy'); } catch (e) {}
-      if (curPlan() === want.plan) { showToast('Your ' + planName(want.plan) + ' plan is already active.', 'success'); return; }
+      // v8.3: the price is the account's class price. If the website tab was another class, ask first.
+      const mine = typeof jfMyClass === 'function' ? jfMyClass() : null;
+      if (want.cls && mine && want.cls !== mine && want.plan !== 'otherclass') {
+        const nm = (c) => (typeof jfClassName === 'function' ? jfClassName(c) : c);
+        if (!confirm('Your account is set to ' + nm(mine) + ', so you will get ' + nm(mine) + ' chapters at the ' + nm(mine) + ' price. To buy for ' + nm(want.cls) + ', tap Cancel and change your class in Profile first.')) return;
+      }
+      if (curPlan() === want.plan && want.plan !== 'otherclass') { showToast('Your ' + planName(want.plan) + ' plan is already active.', 'success'); return; }
       if (typeof initiateRazorpayPayment === 'function') initiateRazorpayPayment(want.plan, want.term);
     }, 1000);
     setTimeout(() => clearInterval(timer), 30 * 60000);

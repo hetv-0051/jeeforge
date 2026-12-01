@@ -64,7 +64,7 @@ const loadBank = (files) => new Function('window', files.map((f) => fs.readFileS
   await p.goto('https://jeeforge.test/'); await p.waitForTimeout(2000);
   await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', 'Syl'); await p.fill('#su-username', 'syltest1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
   await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
-  await p.evaluate(() => { profile.exam = 'JEE_MAIN'; selectLevel('class12'); }); if (await p.$('#ob-look-around')) await p.click('#ob-look-around'); await p.waitForTimeout(2500);
+  await p.evaluate(() => { profile.exam = 'JEE_MAIN'; selectLevel('dropper'); }); if (await p.$('#ob-look-around')) await p.click('#ob-look-around'); await p.waitForTimeout(2500);
   check('app: syllabus map loaded', await p.evaluate(() => !!(window.JF_SYL && JF_SYL.chapters['p-kinematics'])));
   // exam filter
   const f = await p.evaluate(() => {
@@ -85,10 +85,10 @@ const loadBank = (files) => new Function('window', files.map((f) => fs.readFileS
   await p.evaluate(() => jfOpenTopicPicker('physics')); await p.waitForTimeout(1200);
   const names = await p.$$eval('#jfx-topic .jfx-ch-t b', (bs) => bs.map((x) => x.textContent));
   check('picker: official chapter names in syllabus order', names[0] === 'Units and Measurements' && names[1] === 'Kinematics' && names.includes('Electromagnetic Induction and Alternating Currents'), names.slice(0, 5));
-  const kin = await p.$('#jfx-topic .jfx-ch:nth-child(2) details.jfx-topics');
+  const kin = await p.$('#jfx-topic .jfx-ch:has(b:text-is("Kinematics")) details.jfx-topics');
   check('picker: a chapter lists its topics with counts', !!kin && /Projectile motion/.test(await kin.textContent()));
   await kin.click(); await p.waitForTimeout(200);
-  const row = await p.$('#jfx-topic .jfx-ch:nth-child(2) .jfx-topic-row:has-text("Projectile motion")');
+  const row = await p.$('#jfx-topic .jfx-ch:has(b:text-is("Kinematics")) .jfx-topic-row:has-text("Projectile motion")');
   await row.click(); await p.waitForTimeout(900);
   check('picker: a topic starts practice with only that topic', await p.evaluate(() => currentDiff === 'topicp' && quizPool.length > 0 && quizPool.every((q) => q.t === 'Projectile motion')));
   // topic test still builds with the official chapter key

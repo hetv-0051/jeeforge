@@ -244,7 +244,10 @@
   const products = () => { try { return (JF_PLAN_CONFIG && JF_PLAN_CONFIG.play && JF_PLAN_CONFIG.play.products) || {}; } catch (e) { return {}; } };
   function productFor(pid, term) {
     const P = products();
-    return Object.keys(P).find((id) => (P[id].plan === pid || P[id].addon === pid) && P[id].term === term) || null;
+    // v8.3: a plan product is for one class (plus11_* = 11, plus_* = 12, plusdrop_* = Dropper); add-ons have no class.
+    const cls = (typeof jfMyClass === 'function' && jfMyClass()) || '12';
+    return Object.keys(P).find((id) => P[id].addon === pid && P[id].term === term) ||
+      Object.keys(P).find((id) => P[id].plan === pid && P[id].term === term && (P[id].cls || '12') === cls) || null;
   }
   const fmtFor = (cur) => (v) => { try { return new Intl.NumberFormat('en-IN', { style: 'currency', currency: cur || 'INR', maximumFractionDigits: 0 }).format(v); } catch (e) { return String(Math.round(v)); } };
   async function loadPrices() {

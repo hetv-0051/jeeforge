@@ -48,14 +48,14 @@ async function session(b, { pro, exam, user }) {
   await p.waitForTimeout(9000);   // the 7-second setup animation loads the track's packs
   return { st, ctx, p, errs, R: (x, a) => p.evaluate(x, a) };
 }
-const advInQ = (R) => R(() => Q.filter((q) => q.pyq && q.pyq.exam === 'JEE_ADV').length);
+const advInQ = (R) => R(() => (typeof jfAllQuestions === 'function' ? jfAllQuestions() : Q).filter((q) => q.pyq && q.pyq.exam === 'JEE_ADV').length);
 
 (async () => {
   const b = await chromium.launch();
   { // Free, JEE Main
     const s = await session(b, { pro: false, exam: 'JEE_MAIN', user: 'gatefree1' });
     check('free JEE: no gated requests at all', s.st.hits.length === 0, s.st.hits);
-    check('free JEE: Main PYQs loaded', await s.R(() => Q.filter((q) => q.pyq && q.pyq.exam === 'JEE_MAIN').length) === 8078);
+    check('free JEE: Main PYQs loaded', await s.R(() => (typeof jfAllQuestions === 'function' ? jfAllQuestions() : Q).filter((q) => q.pyq && q.pyq.exam === 'JEE_MAIN').length) === 8078);
     check('free JEE: no Advanced PYQs in memory', await advInQ(s.R) === 0);
     const msg = await s.R(async () => { try { await jfLoadPaper('JEE_ADV_2023_P1'); return 'loaded'; } catch (e) { return e.message; } });
     check('free JEE: Advanced paper refused by the server', msg === 'This paper is included in Pro', msg);
@@ -86,7 +86,7 @@ const advInQ = (R) => R(() => Q.filter((q) => q.pyq && q.pyq.exam === 'JEE_ADV')
     const pc = s.st.hits.find((h) => h.f === '/data/pyq/practice_JEE_PC.json');
     check('pro NEET: JEE Phy/Chem pack requested with the ID token', pc && pc.bearer, s.st.hits);
     check('pro NEET: no Advanced-paper / practice_ADV request', !s.st.hits.some((h) => /practice_ADV|JEE_ADV\//.test(h.f)));
-    { const c = await s.R(() => { const a = Q.filter((q) => q.pyq && q.pyq.exam === 'JEE_ADV'); return { phyChem: a.filter((q) => q.s === 'physics' || q.s === 'chemistry').length, maths: a.filter((q) => q.s === 'mathematics').length }; });
+    { const c = await s.R(() => { const a = (typeof jfAllQuestions === 'function' ? jfAllQuestions() : Q).filter((q) => q.pyq && q.pyq.exam === 'JEE_ADV'); return { phyChem: a.filter((q) => q.s === 'physics' || q.s === 'chemistry').length, maths: a.filter((q) => q.s === 'mathematics').length }; });
     check('pro NEET: JEE Advanced Phy/Chem PYQs loaded, no Advanced maths', c.phyChem === 549 && c.maths === 0, c); }
     check('neet: no page errors', s.errs.length === 0, s.errs);
     await s.ctx.close();

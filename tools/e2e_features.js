@@ -1,4 +1,4 @@
-/* v7.7 plan features test (v7.9 pricing): chapter accuracy (free), weak-chapter drills (Plus), concept notes (Pro), college list (Parent add-on; legacy Max keeps it).
+/* v7.7 plan features test (v7.9 pricing): chapter accuracy (free), weak-chapter drills (Plus), concept notes (Pro), college list (Pro since v8.3; the Parent add-on was removed).
    Run: NODE_PATH=$(npm root -g) node tools/e2e_features.js */
 const { chromium } = require('playwright'); const fs = require('fs');
 const ROOT = require('path').join(__dirname, '..');
@@ -32,7 +32,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
     await p.goto(url); await p.waitForTimeout(2000);
     await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', name); await p.fill('#su-username', name.toLowerCase() + 'x1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
     await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
-    await p.evaluate(() => { profile.exam = 'JEE_MAIN'; profile.level = 'class12'; profile.name = 'Test'; finishOnboarding(); });
+    await p.evaluate(() => { profile.exam = 'JEE_MAIN'; profile.level = 'dropper'; profile.name = 'Test'; finishOnboarding(); });
     await p.waitForTimeout(9000);
     await p.evaluate(() => document.querySelectorAll('.modal-overlay,[role=dialog]').forEach(o => o.remove()));
     return p;
@@ -80,7 +80,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   const cn = await txt(pg, 'jf-concepts');
   check('pro: concept notes open for every physics chapter', (cn.match(/\n/g) || []).length > 15 && /Kinematics/.test(cn) && /Experimental Skills/.test(cn), cn.slice(0, 200));
   const colPro = await pg.evaluate(() => _rePredictCollege(3000, false).join(' | '));
-  check('pro: college list locked (Parent add-on)', /College list · Part of the Parent add-on/.test(colPro), colPro);
+  check('pro: college list included (v8.3)', /NIT/.test(colPro) && !/🔒 College list/.test(colPro), colPro);
   check('pro (store): no price text in features', !BAD.test(cn + colPro + await txt(pg, 'jf-chapter-acc')));
 
   // Max

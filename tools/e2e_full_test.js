@@ -31,7 +31,7 @@ const cfg=JSON.parse(fs.readFileSync(require('path').join(__dirname,'../backend/
  await p.goto('https://jeeforge.test/'); await p.waitForTimeout(2600);
  await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name','Test');await p.fill('#su-username','tester1');await p.fill('#su-password','goodpass123');await p.fill('#su-confirm','goodpass123');
  await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
- await p.evaluate(()=>{profile.exam='JEE_MAIN';profile.level='class12';profile.name='Test';finishOnboarding();}); await p.waitForTimeout(800);
+ await p.evaluate(()=>{profile.exam='JEE_MAIN';profile.level='dropper';profile.name='Test';finishOnboarding();}); await p.waitForTimeout(800);
  console.log('cur:',await p.evaluate(()=>firebase.auth().currentUser&&firebase.auth().currentUser.uid), 'win._jfUser:', await p.evaluate(()=>String(window._jfUser)));
  console.log('jfUser:',await p.evaluate(()=>typeof _jfUser!=='undefined'&&_jfUser?_jfUser.uid:String(_jfUser)),' fbReady:',await p.evaluate(()=>_jfFbReady));
  console.log('free limit:',await p.evaluate(()=>FREE_DAILY_LIMIT),' plan:',await p.evaluate(()=>getUserPlan()),' canPractice:',await p.evaluate(()=>canPractice()),' atLeastBasic:',await p.evaluate(()=>isPlanAtLeast('basic')));

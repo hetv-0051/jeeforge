@@ -1,4 +1,4 @@
-/* v7.9 pricing window: Free · Plus · Pro, monthly / exam pass this season / exam pass next season, + Parent add-on.
+/* v7.9 pricing window: Free · Plus · Pro, monthly / exam pass this season / exam pass next season, + other-class add-on (v8.3).
    Max is legacy (not sold, still honoured). Play app (store mode) shows none of it.
    Run: NODE_PATH=$(npm root -g) node tools/e2e_pricing.js */
 const { chromium } = require('playwright'); const fs = require('fs');
@@ -45,47 +45,47 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   check('default term is the exam pass', await p.evaluate(() => document.querySelector('.jfx-term-seg .on').textContent) === 'Exam pass 2027');
   check('exam pass 2027: Plus ₹699, Pro ₹1,199, no Max card', /Plus/.test(txt) && /₹699/.test(txt) && /₹1,199/.test(txt) && !/👑 Max/.test(txt), txt.slice(0, 400));
   check('Pro card tag is factual ("Most complete")', /Most complete/i.test(txt) && !/Most popular/i.test(txt));
-  check('add-on card: Parent add-on +₹299, needs Plus or Pro first', /Parent add-on/.test(txt) && /\+₹299/.test(txt) && /Needs Plus or Pro first/.test(txt) && await p.evaluate(() => !document.getElementById('jfx-addon-buy')));
-  check('add-on lists the parent link + college list', /Parent progress link/.test(txt) && /College list/.test(txt));
+  check('add-on card: Other class add-on +₹299, needs Plus or Pro first', /Other class add-on/.test(txt) && /\+₹299/.test(txt) && /Needs Plus or Pro first/.test(txt) && await p.evaluate(() => !document.getElementById('jfx-addon-buy')));
+  check('add-on opens Class 11 for a Class 12 student; no Parent add-on any more', /Open Class 11 chapters too/.test(txt) && !/Parent add-on|Parent progress link/.test(txt));
   txt = await setTerm(p, 'monthly');
   check('monthly: Plus ₹99, Pro ₹199, add-on +₹49', /₹99 \/ month/.test(txt) && /₹199 \/ month/.test(txt) && /\+₹49/.test(txt), txt.slice(0, 500));
   txt = await setTerm(p, 'exam_pass_next');
   check('exam pass 2028: Plus ₹1,199, Pro ₹1,999, add-on +₹499, till 31 May 2028', /₹1,999/.test(txt) && /\+₹499/.test(txt) && /31 May 2028/.test(txt));
-  check('compare table marks parent features as add-on', /add-on/.test(await p.evaluate(() => document.querySelector('.jfx-compare').textContent)));
-  check('free: formulas + chapter accuracy free; drills, concept notes, parent report locked',
-    JSON.stringify(await p.evaluate(() => ['formula_all', 'chapter_analytics', 'weak_chapter_drills', 'concept_notes', 'parent_weekly_report'].map(can))) === '[true,true,false,false,false]');
+  check('compare table marks the other-class feature as add-on', /add-on/.test(await p.evaluate(() => document.querySelector('.jfx-compare').textContent)));
+  check('free: formulas + chapter accuracy free; drills, concept notes, solutions, other class locked',
+    JSON.stringify(await p.evaluate(() => ['formula_all', 'chapter_analytics', 'weak_chapter_drills', 'concept_notes', 'all_solutions', 'other_class'].map(can))) === '[true,true,false,false,false,false]');
   check('header badge says FREE', (await p.textContent('#plan-tier-badge')).trim() === 'FREE');
 
   // ── Plus user: add-on can be bought ──
-  db.plan = JSON.stringify({ plan: 'basic', term: 'exam_pass', planActivatedAt: Date.now(), planExpiresAt: future, amountPaid: 69900 });
+  db.plan = JSON.stringify({ plan: 'basic', cls: '12', term: 'exam_pass', planActivatedAt: Date.now(), planExpiresAt: future, amountPaid: 69900 });
   await p.evaluate(() => { window.__buy = null; window.initiateRazorpayPayment = (a, b) => { window.__buy = [a, b]; }; });
   txt = await sheet(p);
   await p.evaluate(() => jfSetPlanTerm('exam_pass'));
-  check('Plus: badge PLUS, drills unlocked, concept notes still Pro', (await p.textContent('#plan-tier-badge')).includes('PLUS') && JSON.stringify(await p.evaluate(() => [can('weak_chapter_drills'), can('concept_notes'), can('pyq_jee_advanced')])) === '[true,false,false]');
+  check('Plus: badge PLUS, drills + Advanced section unlocked (v8.3), concept notes still Pro', (await p.textContent('#plan-tier-badge')).includes('PLUS') && JSON.stringify(await p.evaluate(() => [can('weak_chapter_drills'), can('concept_notes'), can('pyq_jee_advanced')])) === '[true,false,true]');
   check('Plus: add-on card offers "Add for ₹299"', await p.evaluate(() => /Add for ₹299/.test((document.getElementById('jfx-addon-buy') || {}).textContent || '')));
   await p.evaluate(() => jfRunAction(document.getElementById('jfx-addon-buy').getAttribute('data-onclick')));
-  check('Plus: add-on button starts checkout for parent + exam_pass', JSON.stringify(await p.evaluate(() => window.__buy)) === '["parent","exam_pass"]');
-  db.addons = JSON.stringify({ parent: { term: 'exam_pass', expiresAt: future, activatedAt: Date.now(), amountPaid: 29900 } });
+  check('Plus: add-on button starts checkout for otherclass + exam_pass', JSON.stringify(await p.evaluate(() => window.__buy)) === '["otherclass","exam_pass"]');
+  db.addons = JSON.stringify({ otherclass: { term: 'exam_pass', expiresAt: future, activatedAt: Date.now(), amountPaid: 29900 } });
   txt = await sheet(p);
-  check('Plus + add-on: parent report + college list unlocked, card says active', JSON.stringify(await p.evaluate(() => [can('parent_weekly_report'), can('college_list')])) === '[true,true]' && /Active until/.test(txt));
+  check('Plus + add-on: both classes open, card says active', JSON.stringify(await p.evaluate(() => [can('other_class'), jfClassAccess().join()])) === '[true,"11,12"]' && /Active until/.test(txt));
   check('Plus: Pro card is an upgrade, Plus card is current', /Your current plan/.test(txt) && /Get Pro/.test(txt));
 
   // ── Add-on without a plan does nothing; legacy Max keeps everything ──
   db.plan = 'null';
   await p.evaluate(() => refreshPlanFromServer());
-  check('add-on alone (plan ended): parent report locked again', await p.evaluate(() => !can('parent_weekly_report')));
+  check('add-on alone (plan ended): other class locked again', await p.evaluate(() => !can('other_class') && jfClassAccess().join() === '12'));
   db.plan = JSON.stringify({ plan: 'max', term: 'yearly', planActivatedAt: Date.now(), planExpiresAt: future, amountPaid: 219900 }); db.addons = 'null';
   txt = await sheet(p);
-  check('legacy Max: everything incl. parent report + college list', JSON.stringify(await p.evaluate(() => ['concept_notes', 'parent_weekly_report', 'college_list', 'pyq_jee_advanced'].map(can))) === '[true,true,true,true]');
-  check('legacy Max: shown as current plan; add-on says included', /Max/.test(txt) && /Included in your Max plan/.test(txt), txt.slice(0, 300));
+  check('legacy Max: everything incl. college list + solutions', JSON.stringify(await p.evaluate(() => ['concept_notes', 'all_solutions', 'college_list', 'pyq_jee_advanced'].map(can))) === '[true,true,true,true]');
+  check('legacy Max: badge says MAX; Plus and Pro cards say included', (await p.textContent('#plan-tier-badge')).includes('MAX') && /Included in your plan/.test(txt), txt.slice(0, 300));
   await p.evaluate(() => closeUpgradeSheet());
 
   // ── Play app: no pricing at all ──
   db.plan = 'null'; db.addons = 'null';
   const a = await page('https://jeeforge.test/?src=twa');
-  await a.evaluate(() => showUpgradeSheet('parent_weekly_report')); await a.waitForTimeout(300);
+  await a.evaluate(() => showUpgradeSheet('concept_notes')); await a.waitForTimeout(300);
   const lock = await a.evaluate(() => (document.getElementById('jf-store-lock') || {}).innerText || '');
-  check('app: parent feature → neutral lock "Included in Parent add-on"', /Included in Parent add-on/.test(lock) && !/₹/.test(lock), lock);
+  check('app (old TWA store mode): Pro feature → neutral lock "Included in Pro"', /Included in Pro/.test(lock) && !/₹/.test(lock), lock);
   check('app: pricing window renders nothing', await a.evaluate(() => jfPlansHTML('free') === ''));
 
   check('no page errors', errs.length === 0, errs);

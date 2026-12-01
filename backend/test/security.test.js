@@ -34,7 +34,7 @@ test('razorpay webhook: old signed events ignored, same event id processed once,
 test('every signed-in route refuses no token and a forged token; errors never leak internals', async () => {
   const s = await server();
   const routes = [['POST', '/quote'], ['POST', '/create-order'], ['POST', '/verify-payment'], ['POST', '/play/verify'], ['POST', '/trial'], ['POST', '/parent-link'],
-    ['GET', '/profile/details'], ['POST', '/profile/details'], ['GET', '/parent-report/status'], ['POST', '/parent-report/link'], ['POST', '/parent-report/revoke'],
+    ['GET', '/profile/details'], ['POST', '/profile/details'],
     ['GET', '/admin/users'], ['GET', '/admin/users.csv'], ['GET', '/admin/summary'], ['POST', '/admin/grant-plan'], ['GET', '/admin/dashboard'], ['GET', '/admin/reports'],
     ['POST', '/admin/reports/resolve'], ['GET', '/admin/search'], ['GET', '/admin/log'], ['POST', '/delete-account'], ['GET', '/consent/status'], ['POST', '/profile/dob'],
     ['POST', '/consent/request'], ['GET', '/profile/class'], ['POST', '/profile/class'], ['GET', '/reminder'], ['POST', '/reminder'], ['POST', '/reminder/off'], ['POST', '/reminder/active'], ['GET', '/usage/today'],

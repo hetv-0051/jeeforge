@@ -58,22 +58,6 @@
     }
   },
   "addons": {
-    "parent": {
-      "name": "Parent add-on",
-      "requires": "basic",
-      "includedWith": [
-        "max"
-      ],
-      "prices": {
-        "monthly": 4900,
-        "exam_pass": 29900,
-        "exam_pass_next": 49900
-      },
-      "features": [
-        "parent_weekly_report",
-        "college_list"
-      ]
-    },
     "otherclass": {
       "name": "Other class add-on",
       "requires": "basic",
@@ -127,7 +111,7 @@
   },
   "features": {
     "full_syllabus": "free",
-    "all_solutions": "free",
+    "all_solutions": "basic",
     "formula_physics": "free",
     "daily_practice": "free",
     "topic_tests": "free",
@@ -140,13 +124,12 @@
     "exam_booster": "basic",
     "full_analytics": "basic",
     "weekly_adaptive_plan": "basic",
-    "pyq_jee_advanced": "pro",
+    "pyq_jee_advanced": "basic",
     "concept_notes": "pro",
     "percentile_estimate": "pro",
     "mock_review_report": "pro",
     "replan_after_mock": "pro",
-    "parent_weekly_report": "parent",
-    "college_list": "parent",
+    "college_list": "pro",
     "other_class": "otherclass"
   },
   "trial": {
@@ -188,18 +171,6 @@
         "plan": "pro",
         "term": "exam_pass_next",
         "cls": "12"
-      },
-      "parent_month": {
-        "addon": "parent",
-        "term": "monthly"
-      },
-      "parent_pass": {
-        "addon": "parent",
-        "term": "exam_pass"
-      },
-      "parent_pass_next": {
-        "addon": "parent",
-        "term": "exam_pass_next"
       },
       "plus11_month": {
         "plan": "basic",

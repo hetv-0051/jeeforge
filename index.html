@@ -36,7 +36,7 @@
   <meta property="og:url" content="https://jeeforge.app"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="JEEForge — Smart JEE &amp; NEET Preparation"/>
-  <meta name="twitter:description" content="JEE &amp; NEET prep: 14,362 questions (10,039 previous-year), NTA-pattern mock series, previous-year papers, AI doubts."/>
+  <meta name="twitter:description" content="JEE &amp; NEET prep: 14,362 questions (10,039 previous-year), NTA-pattern mock series, previous-year papers, Lakshya AI study chat."/>
 </head>
 <body>
 <div id="fatal-error-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#ef4444;color:#fff;font-size:12px;padding:8px 12px;font-family:monospace;word-break:break-all;"></div>
@@ -544,19 +544,12 @@
           </div>
         </button>
 
-        <!-- AI Doubt Solver -->
-        <button data-onclick="openDoubtSolver()" aria-label="Open AI Doubt Solver" style="
-          background:linear-gradient(135deg,#7C3AED,#A78BFA);
-          border:none;border-radius:16px;padding:16px 14px;
-          display:flex;flex-direction:column;align-items:flex-start;gap:10px;
-          cursor:pointer;text-align:left;
-          box-shadow:0 6px 24px rgba(0,0,0,0.15);
-          position:relative;overflow:hidden;transition:all 0.22s;">
-          <div style="font-size:24px;background:rgba(255,255,255,0.18);width:42px;height:42px;
-            border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">🤖</div>
+        <!-- Lakshya (AI study chat) -->
+        <button data-onclick="openDoubtSolver()" aria-label="Open Lakshya, the AI study chat" class="lk-tile">
+          <div class="lk-tile-ic">L</div>
           <div>
-            <div style="font-size:14px;font-weight:800;color:#fff;line-height:1.2;">AI Doubt Solver</div>
-            <div style="font-size:11px;color:rgba(255,255,255,0.8);margin-top:3px;font-weight:600;line-height:1.4;">Step-by-step answers</div>
+            <div class="lk-tile-t">Lakshya</div>
+            <div class="lk-tile-s">Chat with your AI study buddy</div>
           </div>
         </button>
       </div>
@@ -711,8 +704,8 @@
             <div style="font-size:22px;" id="prof-exam-icon">📘</div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);">
-            <div><div style="font-size:12px;color:var(--text3);font-weight:600;">LEVEL</div><div style="font-size:15px;font-weight:700;color:var(--text);margin-top:2px;" id="prof-detail-level">—</div></div>
-            <div style="font-size:22px;">📚</div>
+            <div><div style="font-size:12px;color:var(--text3);font-weight:600;">CLASS</div><div style="font-size:15px;font-weight:700;color:var(--text);margin-top:2px;" id="prof-detail-level">—</div></div>
+            <button type="button" id="prof-change-class" data-onclick="jfOpenClassSheet()" style="padding:8px 12px;min-height:36px;border-radius:10px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-weight:800;font-size:12px;cursor:pointer;">Change</button>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <div><div style="font-size:12px;color:var(--text3);font-weight:600;">TARGET</div><div style="font-size:15px;font-weight:700;color:var(--text);margin-top:2px;" id="prof-detail-target">—</div></div>
@@ -923,12 +916,14 @@
 <script src="/bank-loader.js"></script>
 <script src="/app.js"></script>
 <script src="/jf-syllabus.js"></script>
+<script src="/jf-class.js"></script>
 <script src="/jf-exam.js"></script>
 <script src="/jf-ui.js"></script>
 <script src="/jf-store.js"></script>
 <script src="/jf-access.js"></script>
 <script src="/jf-xp.js"></script>
 <script src="/jf-features.js"></script>
+<script src="/jf-lakshya.js"></script>
 <script src="/jf-start.js"></script>
 <script src="/jf-remind.js"></script>
 <script src="/jf-motion.js"></script>
@@ -997,24 +992,23 @@
   <div id="booster-content" style="flex:1;padding:20px;overflow-y:auto;"></div>
 </div>
 
-<!-- ══ AI DOUBT SOLVER SCREEN ══ -->
-<div class="doubt-screen" id="doubt-screen">
-  <div style="padding:14px 20px;background:var(--hdrBg);border-bottom:1px solid var(--hdrBdr);
-    display:flex;align-items:center;gap:12px;flex-shrink:0;">
-    <button aria-label="Close" data-onclick="closeDoubtSolver()" style="background:none;border:none;color:var(--text3);
-      font-size:22px;cursor:pointer;padding:0;line-height:1;">←</button>
-    <div>
-      <div style="font-size:17px;font-weight:800;color:var(--text);">🤖 AI Doubt Solver</div>
-      <div style="font-size:12px;color:var(--accent);font-weight:600;">Powered by Groq · Pro Feature</div>
-    </div>
+<!-- ══ LAKSHYA — AI study chat (v8.3, replaces the AI Doubt Solver; logic in app.js sendDoubt + jf-lakshya.js) ══ -->
+<div class="doubt-screen lk-screen" id="doubt-screen" role="dialog" aria-label="Lakshya chat">
+  <div class="lk-head">
+    <button class="lk-back" aria-label="Close" data-onclick="closeDoubtSolver()">←</button>
+    <div class="lk-avatar" aria-hidden="true">L</div>
+    <div class="lk-title"><b>Lakshya</b><span id="lk-status">Your JEE &amp; NEET study buddy</span></div>
+    <button class="lk-new" data-onclick="jfLakshyaNew()" aria-label="Start a new chat">New chat</button>
   </div>
-  <div class="doubt-msg-list" id="doubt-msg-list"></div>
-  <div class="doubt-input-row">
-    <textarea class="doubt-input" id="doubt-input"
-      placeholder="Type your doubt… (e.g. Explain Raoult's law)"
+  <div class="doubt-msg-list lk-list" id="doubt-msg-list" aria-live="polite"></div>
+  <div class="lk-quota" id="lk-quota"></div>
+  <div class="doubt-input-row lk-input-row">
+    <textarea class="doubt-input lk-input" id="doubt-input" aria-label="Ask Lakshya"
+      placeholder="Ask Lakshya a Physics, Chemistry, Maths or Biology doubt…"
       data-onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendDoubt();}"
-      rows="1"></textarea>
-    <button aria-label="Send doubt" class="doubt-send-btn" data-onclick="sendDoubt()">↑</button>
+      data-oninput="jfLakshyaGrow(this)"
+      rows="1" maxlength="2000"></textarea>
+    <button aria-label="Send" class="doubt-send-btn lk-send" data-onclick="sendDoubt()">↑</button>
   </div>
 </div>
 

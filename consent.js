@@ -8,6 +8,6 @@ document.getElementById('f').addEventListener('submit', function (e) {
   fetch(API + '/consent/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ token: token, parentName: document.getElementById('n').value, relation: document.getElementById('r').value }) })
     .then(function (r) { return r.json().then(function (j) { return [r.ok, j]; }); })
-    .then(function (x) { m.textContent = x[0] ? 'Thank you. Consent recorded. Your child can now use cloud backup and the AI doubt solver.' : (x[1].error || 'Something went wrong.'); if (x[0]) document.querySelector('button[type=submit]').disabled = true; })
+    .then(function (x) { m.textContent = x[0] ? 'Thank you. Consent recorded. Your child can now use cloud backup and Lakshya, the AI study chat.' : (x[1].error || 'Something went wrong.'); if (x[0]) document.querySelector('button[type=submit]').disabled = true; })
     .catch(function () { m.textContent = 'No connection. Please try again.'; });
 });

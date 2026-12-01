@@ -87,20 +87,4 @@ async function remindHandler() {
   return { statusCode: 200, body: JSON.stringify(r) };
 }
 
-/** v8.1 scheduled: weekly parent report on WhatsApp (Sunday 19:00 IST = 13:30 UTC, netlify.toml). Off without WA_* keys. */
-async function parentWaHandler() {
-  const env = envWithDefaults(process.env);
-  if (!env.FIREBASE_SERVICE_ACCOUNT_JSON && !(env.FIREBASE_CLIENT_EMAIL && env.FIREBASE_PRIVATE_KEY)) { console.error('[wa] not configured: FIREBASE_SERVICE_ACCOUNT_JSON'); return { statusCode: 503, body: 'not configured' }; }
-  const { initializeApp, cert, getApps } = require('firebase-admin/app');
-  const { getDatabase } = require('firebase-admin/database');
-  const { createWhatsApp } = require('./lib/whatsapp');
-  const config = require('./plans.config.json');
-  const sa = env.FIREBASE_SERVICE_ACCOUNT_JSON ? JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON)
-    : { projectId: 'jeeforge-v-8bf02', clientEmail: env.FIREBASE_CLIENT_EMAIL, privateKey: env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n') };
-  const app = getApps()[0] || initializeApp({ credential: cert(sa), databaseURL: env.FIREBASE_DB_URL });
-  const r = await createWhatsApp({ db: getDatabase(app), config, env, publicSiteUrl: env.PUBLIC_SITE_URL }).weekly({ max: Number(env.WA_MAX_PER_RUN || 1000) });
-  console.log('[wa]', JSON.stringify(r));
-  return { statusCode: 200, body: JSON.stringify(r) };
-}
-
-module.exports = { handler, makeHandler, envWithDefaults, remindHandler, parentWaHandler };
+module.exports = { handler, makeHandler, envWithDefaults, remindHandler };

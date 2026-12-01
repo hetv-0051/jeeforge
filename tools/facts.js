@@ -90,7 +90,7 @@ async function perExam() {
     'Official **JEE Main 2027 / JEE Advanced / NEET** chapters and topics; practise a whole chapter or one topic.',
     'Mini mocks (15 Q · 30 min), full mocks with real NTA / JEE Advanced marking, sectional, class 11 / 12 part tests, speed drills, topic tests.',
     'Real previous-year papers, as exact papers or mixed.',
-    '**AI doubt solver** (ask in your own words).',
+    '**Lakshya**, the AI study chat (ask in your own words).',
     'Mistake book with spaced revision; weak-chapter drill; analytics; rank estimate (Pro).',
     'Daily study reminder on the phone; home-screen widget; app shortcuts.',
     '**Parent report** link (no login for the parent) and a weekly WhatsApp summary (Parent add-on).',

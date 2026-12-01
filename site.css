@@ -108,3 +108,4 @@ section h2{font-size:clamp(30px,4.4vw,50px);letter-spacing:-.03em;text-align:cen
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.kinetic span,.reveal,.card{opacity:1;transform:none;filter:none}}
 .card.addon{border-color:rgba(45,212,191,.55)}
 .card.addon h3{color:#5EEAD4}
+.terms.classes{margin-bottom:12px}.card h3 small.cls{font-size:13px;font-weight:600;color:var(--muted);margin-left:6px}
