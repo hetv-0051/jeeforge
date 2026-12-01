@@ -1013,6 +1013,25 @@ function openPYQScreen() {
   _pyqExam = null; _pyqPaper = null; _pyqSubject = null;
   renderPYQScreen();
 }
+/* v8.3 PYQ section: JEEForge practice in the JEE Main pattern (our own questions, written with AI and checked against
+   their answers). Always labelled as NOT previous-year questions (Google Play: no misleading claims). */
+function jfPyqStylePool(track) {
+  const subs = JF_TRACKS[track].subjects;
+  return Q.filter((q) => q.src === 'jf' && !q.pyq && subs.includes(q.s) && (typeof jfInExam !== 'function' || jfInExam(q)) && jfIsChoice(getQType(q)));
+}
+function jfPyqStyleCardHTML(track) {
+  if (track !== 'JEE') return '';
+  const n = jfPyqStylePool(track).length;
+  if (!n) return '';
+  return '<button class="jfx-card jfx-pyqstyle" data-onclick="jfStartPyqStyle()"><span class="jfx-ico">✍️</span><span class="jfx-sh-txt"><b>JEE Main-style practice</b>' +
+    '<span>' + n.toLocaleString('en-IN') + ' JEEForge questions in the JEE Main pattern · written with AI, answers checked · not previous-year questions</span></span><span>›</span></button>';
+}
+function jfStartPyqStyle() {
+  const pool = jfPyqStylePool(jfTrack());
+  if (!pool.length) { showToast('No questions for your class yet.', 'info'); return; }
+  if (typeof closePYQScreen === 'function') closePYQScreen();
+  jfStartQuizSet(fisherShuffle(pool).slice(0, 20).map(shuffleQuestion), 'pyqstyle');
+}
 async function renderPYQScreen() {
   const content = document.getElementById('pyq-content');
   if (!content) return;
@@ -1023,12 +1042,12 @@ async function renderPYQScreen() {
   if (!_pyqExam) {
     content.innerHTML = '<div class="jfx-h1">Previous Year Questions</div><div class="jfx-sub" style="margin-bottom:16px;">' + JF_TRACKS[track].label +
       ' · real exam questions set by the NTA and the IITs · each paper shows where its copy and answer key come from · solutions written by JEEForge</div>' +
-      JF_TRACKS[track].exams.map((ex) => {
+      JF_TRACKS[track].exams.filter((ex) => ex !== 'JEE_ADV' || (typeof jfIsAdvStudent === 'function' && jfIsAdvStudent())).map((ex) => {
         const ps = papers.filter((p) => p.exam === ex), nq = ps.reduce((a, p) => a + p.count, 0);
         const years = [...new Set(ps.map((p) => p.year))].sort((a, b) => a - b), lock = ex === 'JEE_ADV' && !can('pyq_jee_advanced');
         return '<button class="jfx-card" data-onclick="_selectPYQExam(\'' + ex + '\')"><span class="jfx-ico">' + (ex === 'JEE_ADV' ? '🏆' : ex === 'NEET' ? '🩺' : '📘') + '</span><span class="jfx-sh-txt"><b>' + JF_EXAM_LABEL[ex] + '</b><span>' +
-          (ps.length ? ps.length + ' paper' + (ps.length > 1 ? 's' : '') + ' · ' + nq + ' questions · ' + years.join(', ') : 'Papers being added') + '</span></span><span>' + (lock ? '🔒 Pro' : '›') + '</span></button>';
-      }).join('') +
+          (ps.length ? ps.length + ' paper' + (ps.length > 1 ? 's' : '') + ' · ' + nq + ' questions · ' + years.join(', ') : 'Papers being added') + '</span></span><span>' + (lock ? '🔒 Plus' : '›') + '</span></button>';
+      }).join('') + jfPyqStyleCardHTML(track) +
       '<div class="jfx-note">We add papers only after the answer key is checked. Counts above are exact.</div>';
     return;
   }

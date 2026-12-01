@@ -162,6 +162,12 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   check('Lakshya: chat opens with name, welcome and starter questions; no "AI Doubt Solver" left', lk.open && lk.title === 'Lakshya' && lk.welcome && lk.chips === 4 && !lk.oldName, lk);
   check('Lakshya: messages saved on the phone; New chat clears them', lk.saved === 2 && lk.welcomeGone && lk.cleared, lk);
 
+  // v8.3 PYQ section: JEE Main-style JEEForge questions, clearly labelled as not previous-year questions
+  const ps = await p.evaluate(() => { const h = jfPyqStyleCardHTML('JEE'); const n = jfPyqStylePool('JEE').length; jfStartPyqStyle();
+    return { h, n, mode: currentDiff, pool: quizPool.length, allJf: quizPool.every((q) => q.src === 'jf' && !q.pyq) }; });
+  check('PYQ section: JEE Main-style practice card says "not previous-year questions"', /JEE Main-style practice/.test(ps.h) && /not previous-year questions/.test(ps.h) && ps.n > 50, ps.h.slice(0, 200));
+  check('PYQ section: JEE Main-style practice starts 20 JEEForge questions', ps.mode === 'pyqstyle' && ps.pool === 20 && ps.allJf, ps);
+
   check('no page errors', errs.length === 0, errs);
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');
