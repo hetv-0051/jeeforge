@@ -83,12 +83,12 @@ test('dummy Google Play: tester buys plus_pass from Free → granted exactly lik
   try {
     await s.post('/test/pro', tok); await s.post('/test/plan', tok, { plan: 'free' });
     const r = await s.post('/play/verify', tok, { productId: 'plus_pass', purchaseToken: sbx(1) });
-    assert.equal(r.status, 200); assert.deepEqual(await r.json(), { success: true, plan: 'basic' });
+    assert.equal(r.status, 200); assert.deepEqual(await r.json(), { success: true, plan: 'basic', cls: '12' });
     const plan = s.db._get(['users', 'u3', 'plan']); assert.equal(plan.plan, 'basic'); assert.equal(plan.source, 'play');
     const rec = Object.values(s.db._get(['playPurchases']))[0]; assert.equal(rec.sandbox, true); assert.equal(rec.test, true); assert.equal(rec.consumed, true);
     assert.deepEqual(await (await s.post('/play/verify', tok, { productId: 'plus_pass', purchaseToken: sbx(1) })).json(), { result: 'already' }, 'same token twice = already');
     const up = await s.post('/play/verify', tok, { productId: 'pro_pass', purchaseToken: sbx(2) });
-    assert.deepEqual(await up.json(), { success: true, plan: 'pro' }, 'upgrade Plus → Pro like a real purchase');
+    assert.deepEqual(await up.json(), { success: true, plan: 'pro', cls: '12' }, 'upgrade Plus → Pro like a real purchase');
     assert.equal((await s.post('/play/verify', tok, { productId: 'plus_month', purchaseToken: sbx(3) })).status, 409, 'lower plan while Pro is active: refused like real');
     const d = await (await s.get('/admin/dashboard', 'tok_boss')).json();
     assert.equal(d.revenue.play.granted, 0); assert.ok(d.revenue.play.test >= 2, 'test purchases are not revenue');

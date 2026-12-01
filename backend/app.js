@@ -17,6 +17,7 @@ const { createReminders } = require('./lib/remind');
 const { createPlay } = require('./lib/play');
 const { createAppAuth } = require('./lib/appauth');
 const { createWhatsApp } = require('./lib/whatsapp');
+const { createStudentClass } = require('./lib/studentclass');
 const { createTesters } = require('./lib/testers');
 
 function safeEqual(a, b) {
@@ -318,6 +319,11 @@ function createApp(deps) {
   }));
 
   // ── Age gate + parental consent (DPDP) ──
+  // ── v8.3 student class (11 / 12 / Dropper): which chapters the app opens, and which class price applies ──
+  const studentClass = createStudentClass({ db, config, now });
+  app.get('/profile/class', requireUser, wrap(async (req, res) => { res.set('Cache-Control', 'no-store'); res.json(await studentClass.status(req.user.uid)); }));
+  app.post('/profile/class', requireUser, wrap(async (req, res) => send(res, await studentClass.set(req.user.uid, (req.body || {}).cls))));
+
   app.get('/consent/status', requireUser, wrap(async (req, res) => res.json(await consent.status(req.user.uid))));
   app.post('/profile/dob', requireUser, wrap(async (req, res) => send(res, await consent.setDob(req.user.uid, (req.body || {}).dob))));
   const consentLimit = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => 'c:' + req.user.uid,

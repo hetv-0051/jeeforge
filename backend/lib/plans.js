@@ -15,11 +15,34 @@ function rankOf(config, planId) {
   return p ? p.rank : 0;
 }
 
-function listPrice(config, planId, term) {
+/* ── v8.3 classes: a plan is bought for one class ("11", "12") or for both ("drop" = Dropper). ──
+   config.classes = { "11": {...}, "12": {...}, "drop": {...} }; plans.<id>.classPrices.<cls>.<term> overrides
+   plans.<id>.prices (which are the Class 12 prices). Plan records carry `cls`; older records have none and count as
+   the student's own class (users/{uid}/cls). */
+const CLASSES = ['11', '12', 'drop'];
+const normCls = (c) => (CLASSES.includes(String(c)) ? String(c) : null);
+function listPrice(config, planId, term, cls) {
   const p = planDef(config, planId);
   if (!p || !TERMS.includes(term)) return null;
-  const price = p.prices[term];
+  const c = normCls(cls);
+  const table = c && p.classPrices && p.classPrices[c] ? p.classPrices[c] : p.prices;
+  const price = (table || {})[term];
   return Number.isInteger(price) && price > 0 ? price : null;
+}
+/** The class a plan record covers ("11" | "12" | "drop"); old records → the student's class (default "12"). */
+function planClass(rec, studentCls) { return normCls(rec && rec.cls) || normCls(studentCls) || '12'; }
+/** Classes ("11"/"12") a student may open: own class (Dropper = both), the plan's class, and the other-class add-on. */
+function classAccess(config, planRec, addons, studentCls, now) {
+  const set = new Set();
+  const own = normCls(studentCls);
+  if (own === 'drop') { set.add('11'); set.add('12'); } else if (own) set.add(own); else set.add('12');
+  const cur = activePlan(config, planRec, now);
+  if (cur) {
+    const pc = planClass(cur, own);
+    if (pc === 'drop') { set.add('11'); set.add('12'); } else set.add(pc);
+    if (addonActive(addons && addons.otherclass, now) && cur.term !== 'trial') { set.add('11'); set.add('12'); }
+  }
+  return ['11', '12'].filter((c) => set.has(c));
 }
 
 function examPassEnd(config, term) {
@@ -60,8 +83,9 @@ function unusedCredit(rec, now) {
  * Returns { ok, status, error } or { ok, kind, listAmount, credit, amount }.
  * kind: 'new' | 'extend' (same plan) | 'upgrade' (higher plan, credit applied)
  */
-function quote(config, currentRec, planId, term, now) {
-  const listAmount = listPrice(config, planId, term);
+function quote(config, currentRec, planId, term, now, cls) {
+  cls = normCls(cls) || '12';
+  const listAmount = listPrice(config, planId, term, cls);
   if (listAmount == null) return { ok: false, status: 400, error: 'Invalid plan or term' };
 
   if (isPass(term) && passClosed(config, term, now)) {
@@ -70,7 +94,7 @@ function quote(config, currentRec, planId, term, now) {
 
   const cur = activePlan(config, currentRec, now);
   if (!cur || cur.term === 'trial') {
-    return { ok: true, kind: 'new', listAmount, credit: 0, amount: listAmount };
+    return { ok: true, kind: 'new', listAmount, credit: 0, amount: listAmount, cls };
   }
   const curRank = rankOf(config, cur.plan);
   const newRank = rankOf(config, planId);
@@ -80,14 +104,22 @@ function quote(config, currentRec, planId, term, now) {
       error: `You already have ${config.plans[cur.plan].name} until ${new Date(cur.planExpiresAt).toISOString().slice(0, 10)}. You can buy a lower plan after it ends.`
     };
   }
+  // v8.3: same plan, other class. Dropper (both classes) is an upgrade with credit; going from Dropper to one class is
+  // refused while Dropper lasts; 11 → 12 (next school year) starts the new class with the unused value as credit.
+  const curCls = planClass(cur, cls);
+  if (newRank === curRank && curCls !== cls) {
+    if (curCls === 'drop') return { ok: false, status: 409, error: 'Your plan already covers Class 11 and 12. You can buy a one-class plan after it ends.' };
+    const credit = Math.min(unusedCredit(cur, now), listAmount - MIN_CHARGE);
+    return { ok: true, kind: 'upgrade', listAmount, credit: Math.max(0, credit), amount: listAmount - Math.max(0, credit), cls };
+  }
   if (newRank === curRank) {
     if (isPass(term) && cur.planExpiresAt >= examPassEnd(config, term)) {
       return { ok: false, status: 409, error: 'Your current plan already lasts past the exam pass end date.' };
     }
-    return { ok: true, kind: 'extend', listAmount, credit: 0, amount: listAmount };
+    return { ok: true, kind: 'extend', listAmount, credit: 0, amount: listAmount, cls };
   }
   const credit = Math.min(unusedCredit(cur, now), listAmount - MIN_CHARGE);
-  return { ok: true, kind: 'upgrade', listAmount, credit: Math.max(0, credit), amount: listAmount - Math.max(0, credit) };
+  return { ok: true, kind: 'upgrade', listAmount, credit: Math.max(0, credit), amount: listAmount - Math.max(0, credit), cls };
 }
 
 /**
@@ -104,7 +136,11 @@ function planAfterPayment(config, currentRec, order, paymentId, orderKey, now) {
   }
   let start = now;
   let end;
-  if (cur && cur.term !== 'trial' && cur.plan === order.planId) {
+  const ocls = normCls(order.cls) || '12';
+  if (cur && cur.term !== 'trial' && cur.plan === order.planId && planClass(cur, order.studentCls || ocls) !== ocls) {
+    if (planClass(cur, order.studentCls || ocls) === 'drop') return { ok: false, reason: 'higher_plan_active' };
+    end = periodEnd(config, order.term, now);   // new class: starts now (credit was given on the price / Play days)
+  } else if (cur && cur.term !== 'trial' && cur.plan === order.planId) {
     // Same plan: stack the new period on top of the current one.
     end = isPass(order.term)
       ? Math.max(cur.planExpiresAt, examPassEnd(config, order.term))
@@ -117,10 +153,11 @@ function planAfterPayment(config, currentRec, order, paymentId, orderKey, now) {
     ok: true,
     record: {
       plan: order.planId,
+      cls: ocls,
       term: order.term,
       planActivatedAt: start,
       planExpiresAt: end,
-      amountPaid: cur && cur.plan === order.planId && cur.term !== 'trial'
+      amountPaid: cur && cur.plan === order.planId && cur.term !== 'trial' && planClass(cur, order.studentCls || ocls) === ocls
         ? (cur.amountPaid || 0) + order.listAmount
         : order.listAmount,
       lastPaymentId: paymentId,
@@ -145,7 +182,7 @@ function addonPrice(config, id, term) {
 }
 const addonActive = (rec, now) => !!(rec && typeof rec.expiresAt === 'number' && rec.expiresAt > now);
 
-function quoteAddon(config, planRec, addonRec, id, term, now) {
+function quoteAddon(config, planRec, addonRec, id, term, now, studentCls) {
   const a = addonDef(config, id);
   const listAmount = addonPrice(config, id, term);
   if (!a || listAmount == null) return { ok: false, status: 400, error: 'Invalid add-on or term' };
@@ -155,6 +192,9 @@ function quoteAddon(config, planRec, addonRec, id, term, now) {
   const need = a.requires || 'basic';
   if (!cur || cur.term === 'trial' || rankOf(config, cur.plan) < rankOf(config, need)) {
     return { ok: false, status: 409, error: 'The ' + a.name + ' needs an active ' + config.plans[need].name + ' or higher plan. Buy that first.' };
+  }
+  if (id === 'otherclass' && (planClass(cur, studentCls) === 'drop' || normCls(studentCls) === 'drop')) {
+    return { ok: false, status: 409, error: 'You already have Class 11 and 12.' };
   }
   if (isPass(term) && addonActive(addonRec, now) && addonRec.expiresAt >= examPassEnd(config, term)) {
     return { ok: false, status: 409, error: 'Your ' + a.name + ' already lasts past this date.' };
@@ -206,7 +246,7 @@ function publicConfig(config, now) {
 }
 
 module.exports = {
-  DAY, TERMS, PASS_TERMS, MIN_CHARGE,
+  DAY, TERMS, PASS_TERMS, MIN_CHARGE, CLASSES, normCls, planClass, classAccess,
   planDef, rankOf, listPrice, periodEnd, activePlan, unusedCredit, quote, planAfterPayment, publicConfig, examPassEnd,
   addonDef, addonPrice, addonActive, quoteAddon, addonAfterPayment, featureAllowed
 };

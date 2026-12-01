@@ -16,12 +16,15 @@ function createBilling({ db, rzp, config, now = () => Date.now(), log = console 
   const val = async (path) => (await db.ref(path).get()).val();
 
   // v7.9: planId may also be an add-on id (config.addons), bought on top of a paid plan.
+  // v8.3: the price depends on the student's class (users/{uid}/cls): Class 11, Class 12 or Dropper.
+  async function studentCls(uid) { const r = await val(`users/${uid}/cls`); return (r && P.normCls(r.cls)) || '12'; }
   async function quoteFor(uid, planId, term) {
+    const sc = await studentCls(uid);
     const q = P.addonDef(config, planId)
-      ? P.quoteAddon(config, await val(`users/${uid}/plan`), await val(`users/${uid}/addons/${planId}`), planId, term, now())
-      : P.quote(config, await val(`users/${uid}/plan`), planId, term, now());
+      ? P.quoteAddon(config, await val(`users/${uid}/plan`), await val(`users/${uid}/addons/${planId}`), planId, term, now(), sc)
+      : P.quote(config, await val(`users/${uid}/plan`), planId, term, now(), sc);
     if (!q.ok) throw new HttpError(q.status, q.error);
-    return q;
+    return { ...q, studentCls: sc };
   }
   const productName = (planId) => (P.addonDef(config, planId) || config.plans[planId]).name;
 
@@ -35,7 +38,7 @@ function createBilling({ db, rzp, config, now = () => Date.now(), log = console 
       notes: { uid, planId, term }
     });
     await db.ref(`orders/${order.id}`).set({
-      uid, planId, term, kind: 'checkout', quoteKind: q.kind, ...(q.addon ? { addon: true } : {}),
+      uid, planId, term, kind: 'checkout', quoteKind: q.kind, ...(q.addon ? { addon: true } : { cls: q.cls, studentCls: q.studentCls }),
       listAmount: q.listAmount, credit: q.credit, amount: q.amount,
       status: 'created', createdAt: now()
     });
@@ -60,7 +63,7 @@ function createBilling({ db, rzp, config, now = () => Date.now(), log = console 
       notes: { uid, planId, term }
     });
     await db.ref(`orders/${link.id}`).set({
-      uid, planId, term, kind: 'link', quoteKind: q.kind, ...(q.addon ? { addon: true } : {}),
+      uid, planId, term, kind: 'link', quoteKind: q.kind, ...(q.addon ? { addon: true } : { cls: q.cls, studentCls: q.studentCls }),
       listAmount: q.listAmount, credit: q.credit, amount: q.amount,
       status: 'created', createdAt: now()
     });

@@ -37,7 +37,7 @@ test('every signed-in route refuses no token and a forged token; errors never le
     ['GET', '/profile/details'], ['POST', '/profile/details'], ['GET', '/parent-report/status'], ['POST', '/parent-report/link'], ['POST', '/parent-report/revoke'],
     ['GET', '/admin/users'], ['GET', '/admin/users.csv'], ['GET', '/admin/summary'], ['POST', '/admin/grant-plan'], ['GET', '/admin/dashboard'], ['GET', '/admin/reports'],
     ['POST', '/admin/reports/resolve'], ['GET', '/admin/search'], ['GET', '/admin/log'], ['POST', '/delete-account'], ['GET', '/consent/status'], ['POST', '/profile/dob'],
-    ['POST', '/consent/request'], ['GET', '/reminder'], ['POST', '/reminder'], ['POST', '/reminder/off'], ['POST', '/reminder/active'], ['GET', '/usage/today'],
+    ['POST', '/consent/request'], ['GET', '/profile/class'], ['POST', '/profile/class'], ['GET', '/reminder'], ['POST', '/reminder'], ['POST', '/reminder/off'], ['POST', '/reminder/active'], ['GET', '/usage/today'],
     ['POST', '/usage/question'], ['POST', '/usage/mock'], ['POST', '/ai/chat'], ['POST', '/ai/pyq-solution'], ['POST', '/auth/app-code']];
   try {
     for (const [m, p] of routes) {

@@ -41,7 +41,7 @@ test('verify: real purchase → plan granted like the website, consumed, retry i
   const db = new FakeDb(); const G = fakeGoogle({ [tok(1)]: bought('u1', 'plus_pass') });
   const play = createPlay({ db, config, now: () => T0, fetchImpl: G.fetchImpl, serviceAccount: SA });
   const r = await play.verify('u1', { productId: 'plus_pass', purchaseToken: tok(1) });
-  assert.deepEqual(r, { success: true, plan: 'basic' });
+  assert.deepEqual(r, { success: true, plan: 'basic', cls: '12' });
   const plan = db._get(['users', 'u1', 'plan']);
   assert.equal(plan.plan, 'basic'); assert.equal(plan.term, 'exam_pass'); assert.equal(plan.source, 'play');
   assert.equal(plan.planExpiresAt, Date.parse(config.examPassEndsAt)); assert.equal(plan.amountPaid, 69900);
@@ -121,10 +121,12 @@ test('without a service account the server says Play is not set up (503)', async
 
 test('every Play product maps to a priced plan or add-on term', () => {
   const ids = Object.keys(config.play.products);
-  assert.equal(ids.length, 9);
+  assert.equal(ids.length, 24, '3 classes × Plus/Pro × 3 terms, parent and other-class add-ons × 3 terms');
+  const P = require('../lib/plans');
   for (const id of ids) {
     const p = config.play.products[id];
-    const price = p.addon ? config.addons[p.addon].prices[p.term] : config.plans[p.plan].prices[p.term];
+    if (!p.addon) assert.ok(['11', '12', 'drop'].includes(p.cls), id + ' names its class');
+    const price = p.addon ? config.addons[p.addon].prices[p.term] : P.listPrice(config, p.plan, p.term, p.cls);
     assert.ok(Number.isInteger(price) && price > 0, id + ' has a website price');
     assert.match(id, /^[a-z0-9_]{1,40}$/, 'valid Play product id');
   }
@@ -141,7 +143,7 @@ test('HTTP: /play/verify needs sign-in; /play/rtdn needs the push token', async 
     const bad = await fetch(base + '/play/verify', { method: 'POST', headers: H, body: JSON.stringify({ productId: 'nope', purchaseToken: tok(12) }) });
     assert.equal(bad.status, 400); assert.equal((await bad.json()).code, 'bad_product');
     const ok = await (await fetch(base + '/play/verify', { method: 'POST', headers: H, body: JSON.stringify({ productId: 'plus_month', purchaseToken: tok(12) }) })).json();
-    assert.deepEqual(ok, { success: true, plan: 'basic' });
+    assert.deepEqual(ok, { success: true, plan: 'basic', cls: '12' });
     assert.equal((await fetch(base + '/play/rtdn?token=wrong', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 403);
     assert.equal((await fetch(base + '/play/rtdn?token=secret-rtdn-token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 200);
     const pub = await (await fetch(base + '/plans')).json();
