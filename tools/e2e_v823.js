@@ -39,7 +39,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   // ── 1. version text ──
   const html = fs.readFileSync(ROOT + '/index.html', 'utf8') + fs.readFileSync(ROOT + '/app.js', 'utf8');
   check('no "made by V.het with AI" tag anywhere', !/V\.het/.test(html));
-  check('title and footer say JEEForge v8.2.3', /<title>JEEForge v8\.2\.3/.test(html) && (await p.evaluate(() => document.body.innerHTML.includes('JEEForge v8.2.3'))));
+  check('title and footer say JEEForge v8.2.3', /<title>JEEForge v8\.2\.3/.test(html) && (await p.evaluate(() => document.body.innerHTML.includes('>v8.2.3<'))));
   check('JF_CONFIG.appVersion is 8.2.3', await p.evaluate(() => JF_CONFIG.appVersion) === '8.2.3');
   check('Android versionName 8.2.3', /versionName '8\.2\.3'/.test(fs.readFileSync(ROOT + '/android/project/app/build.gradle', 'utf8')));
 

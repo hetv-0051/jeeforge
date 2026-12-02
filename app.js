@@ -6175,7 +6175,7 @@ function renderNotes(){
   // Version footer in notes
   const footer=document.createElement('div');
   footer.style.cssText='text-align:center;padding:20px;font-size:12px;color:var(--text3);font-weight:600;';
-  footer.textContent='JEEForge v8.2.3';
+  footer.textContent='v8.2.3';
   nc.appendChild(footer);
   nc.appendChild(Object.assign(document.createElement('div'),{className:'spacer'}));
 }
