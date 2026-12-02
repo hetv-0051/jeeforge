@@ -584,7 +584,7 @@ function jfTourArt(k, f) {
     const f = jfFacts();
     const hero = '<div class="jfx-up-hero"><div class="jfx-up-h">Everything you need, nothing you don\'t</div>' +
       '<div class="jfx-up-row"><div><b>' + jfFmt(f.total) + '</b><span>questions in the app</span></div><div><b>' + jfFmt(f.pyq) + '</b><span>real PYQs from ' + f.papers + ' papers</span></div><div><b>Unlimited</b><span>practice (Plus)</span></div><div><b>' + (function () { const n = (((JF_PLAN_CONFIG || {}).limits || {}).pro || {}).aiDoubtsPerDay; return n == null ? 'Unlimited' : n + '/day'; })() + '</b><span>Lakshya AI chat (Pro)</span></div></div>' +
-      '<div class="jfx-up-why">Free stops at ' + ((((JF_PLAN_CONFIG || {}).limits || {}).free || {}).questionsPerDay || 30) + ' questions a day. Serious prep needs 100+. Plus removes the limit, Pro adds every mock test, full solutions and unlimited Lakshya.</div>' +
+      '<div class="jfx-up-why">Free stops at ' + ((((JF_PLAN_CONFIG || {}).limits || {}).free || {}).questionsPerDay || 30) + ' questions a day. Plus: unlimited. Pro: every mock + Lakshya.</div>' +
       '<div class="jfx-up-s">' + (typeof jfClassPlanLabel === 'function' ? '<b class="jfx-up-cls">' + jfEsc(jfClassPlanLabel()) + '</b> · <button class="jfx-linkbtn" data-onclick="closeUpgradeSheet();jfOpenClassSheet()">change class</button> · ' : '') + (typeof window.jfPlayPrice === 'function' ? 'Monthly renews · cancel anytime in Google Play · start free' : 'One-time payment · no auto-renewal · start free') + '</div>' +
       '<button class="jfx-chip" data-onclick="closeUpgradeSheet();jfOpenTour(0)">Why JEEForge? Take the 30-second tour</button></div>';
     return hero + orig.apply(this, arguments);
