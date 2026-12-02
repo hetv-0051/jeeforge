@@ -31,21 +31,20 @@ const DASH = { at: Date.now(), totalUsers: 1234, questionsToday: 560, byPlan: { 
   await p.click('#auth-new-btn'); await p.fill('#su-name', 'Ria'); await p.fill('#su-username', 'ria@x.com'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'different1');
   await p.click('#su-btn'); await p.waitForTimeout(350);
   check('sign-up error: loader closed at once, message shown', !(await vis()) && /not the same/.test(await p.textContent('#signup-form .auth-msg')));
-  await p.fill('#su-confirm', 'goodpass123'); await p.click('#su-btn'); await p.waitForTimeout(400);
+  // v8.3: the loader stays until the work is done and the next screen shows (not a fixed time)
+  await p.fill('#su-confirm', 'goodpass123'); await p.click('#su-btn'); await p.waitForTimeout(120);
   const L = await p.evaluate(() => jfLoading.lines);
   const l1 = await line();
   check('sign-up: loader with book art and a sign-up line', (await vis()) && !!(await p.$('#jf-loading .jfl-book')) && L.signup.includes(l1), l1);
-  await p.waitForTimeout(2300); const l2 = await line();
-  check('long wait: the line changes, not the same line twice', L.signup.includes(l2) && l2 !== l1, [l1, l2]);
-  await p.waitForTimeout(1500);
-  check('still showing at ~4 s (5 s minimum)', await vis());
-  await p.waitForTimeout(1800);
-  check('closed after 5 s', !(await vis()));
+  let gone = 0; for (let i = 0; i < 60 && (await vis()); i++) { await p.waitForTimeout(100); gone += 100; }
+  const ob = await p.evaluate(() => { const e = document.getElementById('onboarding'); return !!(e && e.classList.contains('active')); });
+  check('sign-up: loader stays until the next screen (onboarding) is showing, then closes', !(await vis()) && ob, { gone, ob });
   await p.evaluate(() => { profile.exam = 'JEE_MAIN'; selectLevel('class12'); }); if (await p.$('#ob-look-around')) await p.click('#ob-look-around'); await p.waitForTimeout(2500);
   // practice: short loader, shuffled lines
   const seen = [];
   for (let i = 0; i < 4; i++) { await p.evaluate(() => startPractice()); await p.waitForTimeout(150); seen.push(await line()); check('practice #' + (i + 1) + ': loader shows a practice line', (await vis()) && L.practice.includes(seen[i]), seen[i]); await p.waitForTimeout(1700); }
-  check('practice: closes after ~1.5 s', !(await vis()));
+  await p.waitForTimeout(800);
+  check('practice: closes once the question screen is showing', !(await vis()) && await p.evaluate(() => { const e = document.getElementById('practice-quiz'); return !!(e && getComputedStyle(e).display !== 'none'); }));
   check('practice: never the same line twice in a row', seen.every((x, i) => i === 0 || x !== seen[i - 1]), seen);
   check('no page errors', errs.length === 0, errs);
   await b.close();

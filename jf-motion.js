@@ -29,8 +29,8 @@
 })();
 
 /* ── v8.1 Loading screens: the setup art (book pages turning, atom, stars) + a light-hearted line under it.
-   Shown while signing in / creating an account (≥5 s), starting practice, mocks, papers, daily set, flashcards,
-   submitting a mock, signing out. Lines are shuffled, so the same line never comes twice in a row.
+   Shown while signing in / creating an account, starting practice, mocks, papers, daily set, flashcards, submitting a
+   mock, signing out — v8.3: until the work is finished and the next screen is showing (not a fixed time). Lines are shuffled, so the same line never comes twice in a row.
    An error (wrong password etc.) closes it at once so the message is visible. ── */
 (function () {
   'use strict';
@@ -93,6 +93,24 @@
   window.jfLoading = { show, hide, lines: LINES };
 
   const authError = () => { const m = document.querySelector('#auth-screen .auth-msg.is-err'); return !!(m && m.textContent.trim()); };
+  /* v8.3: the loader stays until the work is done AND the screen has changed (or an error / message shows), instead of a
+     fixed time. "Screen" = which page, tab, quiz, mock, cards or result is showing. Safety cap 20 s. */
+  const vis = (id) => { const e = document.getElementById(id); return !!(e && e.offsetParent !== null && getComputedStyle(e).display !== 'none'); };
+  function screenSig() {
+    const act = Array.from(document.querySelectorAll('.screen.active, .doubt-screen.active, .active[id$="-screen"]')).map((e) => e.id).sort().join(',');
+    let tab = ''; try { tab = typeof navTab !== 'undefined' ? navTab : ''; } catch (e) {}
+    return [act, tab, vis('main-app'), vis('practice-quiz'), vis('mock-result-screen'), vis('fc-screen'), vis('pyq-screen'), vis('mock-screen'), vis('ob-content'),
+      document.querySelectorAll('.jfx-sheet-overlay, .modal-overlay, #limit-wall').length].join('|');
+  }
+  function hideWhenReady(t, sig0, opts) {
+    if (!t) return;
+    const start = Date.now(), MIN = 400, CAP = 20000, SAME_OK = opts.auth ? 15000 : 1500;
+    (function tick() {
+      const el = Date.now() - start, changed = screenSig() !== sig0;
+      const done = (opts.auth && authError()) || (changed && el >= MIN) || el >= CAP || (!changed && el >= SAME_OK);
+      if (done) hide(t, 0); else setTimeout(tick, 120);
+    })();
+  }
   // wrap(fnName, kind, minimum ms, opts): opts.confirm → only if the user said OK to the confirm() inside;
   // opts.auth → close at once on a sign-in error; opts.did → only if this returns true after the call.
   function wrap(name, kind, minMs, opts) {
@@ -101,12 +119,13 @@
     const w = function () {
       let ok = true; const c = window.confirm;
       if (opts.confirm) window.confirm = function (m) { return (ok = c.call(window, m)); };
+      const sig0 = screenSig();
       const t = (opts.confirm || opts.did) ? null : show(kind);
       let r;
       try { r = orig.apply(this, arguments); } catch (e) { hide(t, 0); throw e; }
       finally { if (opts.confirm) window.confirm = c; }
       const t2 = t || ((opts.confirm ? ok : true) && (!opts.did || opts.did()) ? show(kind) : null);
-      Promise.resolve(r).then(() => hide(t2, opts.auth && authError() ? 0 : minMs), () => hide(t2, 0));
+      Promise.resolve(r).then(() => hideWhenReady(t2, sig0, opts), () => hide(t2, 0));
       return r;
     };
     w._jfLoad = true; window[name] = w;
