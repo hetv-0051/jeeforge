@@ -71,9 +71,8 @@ const JF_CONFIG = {
   // v8.0 Android app: Google sign-in uses the phone's account picker and needs the Web client ID (Firebase console →
   // Authentication → Sign-in method → Google → Web SDK configuration → "Web client ID"; it ends in .apps.googleusercontent.com).
   // Public value. Until it is set, the app offers email sign-in only.
-  // v8.1 testing: Google sign-in is off for now → the sign-in screen opens straight on email/username + password.
-  // Set to true when Google sign-in works again. (The local test host keeps it on so its Google tests still run.)
-  googleSignIn:     location.hostname === 'jeeforge.test',
+  // v8.3 final: Google sign-in / sign-up is on (website: Google pop-up; Android app: the phone's account picker).
+  googleSignIn:     true,
   googleWebClientId:  '886813888833-3mq3ir7q3lc8rsg28geb6rhkulshu2qr.apps.googleusercontent.com',
   firebaseAppId:      '',
   firebaseSenderId:   '',

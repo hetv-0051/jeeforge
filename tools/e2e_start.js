@@ -44,7 +44,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   check('sign-in: email / username hidden at first', !(await visible(p, '#tab-signup')) && !(await visible(p, '#si-username')));
   await p.click('#auth-more-btn');
   check('sign-in: "Use email or username instead" shows the forms', await visible(p, '#tab-signup') && await visible(p, '#si-username') && (await p.getAttribute('#auth-more-btn', 'aria-expanded')) === 'true');
-  check('sign-in: no duplicate Google buttons inside the forms', await p.evaluate(() => !document.querySelector('#signin-form [data-onclick*="Google"],#signup-form [data-onclick*="Google"]')));
+  check('sign-in / sign-up: one Google button on each form (v8.3)', await p.evaluate(() => document.querySelectorAll('#signin-form [data-onclick*="Google"]').length === 1 && document.querySelectorAll('#signup-form [data-onclick*="Google"]').length === 1 && /Sign up with Google/.test(document.getElementById('signup-form').innerText)));
 
   // ── 2. Sign up → exam → class → welcome ──
   await p.click('#tab-signup'); await p.fill('#su-name', 'Asha Verma'); await p.fill('#su-username', 'ashav1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');

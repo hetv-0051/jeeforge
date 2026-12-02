@@ -1861,3 +1861,6 @@ body.dark .jfd-kicker{color:#9AA0A6;}
 .jfd-md strong{color:inherit;}
 .jfd-foot{margin-top:22px;padding-top:12px;border-top:1px solid rgba(127,127,127,.25);font-size:12px;color:#5F6368;}
 body.dark .jfd-foot{color:#9AA0A6;}
+.jf-google-off .auth-g-inline,.jf-google-off .auth-g-inline + .auth-divider{display:none!important;}
+.auth-g-inline{margin-bottom:4px;}
+.jf-store #install-shortcut-btn{display:none!important;}   /* v8.3: no "Add to Home Screen" inside the Android app */
