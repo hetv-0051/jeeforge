@@ -291,7 +291,16 @@
       // Same rules as the website (a lower plan while a higher one is active, a pass that would not add time, …)
       try { await jfApi('/quote', { planId: pid, term }); }
       catch (e) { if (e.status === 409 || e.status === 400) { toast(e.message, 'warn'); return; } }
-      await call('buy', { id, account: await sha256(u.uid) }, 15000);
+      // v8.3 monthly = Google Play subscription. Changing plan replaces the running subscription (Google credits unused time).
+      let oldToken = '';
+      const P = products();
+      if (P[id] && P[id].sub) {
+        const owned = ((await call('restore', {}, 20000).catch(() => [])) || []).filter((x) => x && x.state === 'purchased' && P[x.id] && P[x.id].sub && x.autoRenew !== false);
+        if (owned.some((x) => x.id === id)) { toast('You already have this subscription. Manage it in Google Play → Payments & subscriptions.', 'info'); restore(false); return; }
+        const old = owned.find((x) => !!P[x.id].plan === !!P[id].plan);
+        if (old) oldToken = old.token;
+      }
+      await call('buy', { id, account: await sha256(u.uid), oldToken }, 15000);
       // The result arrives as a 'purchase' event.
     } catch (e) {
       toast(e.code === 'unavailable' ? 'Google Play is not available on this phone.' : 'Could not open Google Play. Try again.', 'warn');
@@ -325,7 +334,7 @@
     restoring = true;
     try {
       const list = await call('restore', {}, 20000);
-      const todo = (list || []).filter((p) => p && p.state === 'purchased');
+      const todo = (list || []).filter((p) => p && p.state === 'purchased' && (loud || !p.ack));   // start-up: only unfinished ones; acknowledged subscriptions are kept up to date by Google's notifications
       for (const p of todo) await verify(p, !loud);
       if (loud) {
         if (typeof refreshPlanFromServer === 'function') await refreshPlanFromServer();

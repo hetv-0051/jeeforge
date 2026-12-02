@@ -5071,7 +5071,7 @@ function showToast(msg, type){
 
 // ── Free practice counter UI helpers ─────────────────────────
 function updateFreeCounter(){
-  if(isPlanAtLeast('basic')) return;
+  if(isPlanAtLeast('basic')){ const b = document.getElementById('practice-plan-banner'); if(b) b.style.display = 'none'; return; }
   const left = freeQuestionsLeft();
   const banner = document.getElementById('practice-plan-banner');
   if(banner){

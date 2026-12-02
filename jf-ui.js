@@ -100,18 +100,18 @@ function jfPlansHTML(cur) {
     else cta = '<button class="jfx-plan-cta" style="background:' + st.color + '" data-onclick="initiateRazorpayPayment(\'' + pid + '\',\'' + term + '\')">Get ' + jfEsc(p.name) + ' · ' + pr.text + '</button>' +
       '<button class="jfx-plan-parent" data-onclick="jfAskParent(\'' + pid + '\',\'' + term + '\')">Ask a parent to pay</button>';
     return '<div class="jfx-plan' + (pid === 'pro' ? ' pop' : '') + (isCur ? ' cur' : '') + '" style="--pc:' + st.color + '">' +
-      (pid === 'pro' && !isCur ? '<div class="jfx-plan-tag">Most complete</div>' : '') +
+      (pid === 'pro' && !isCur ? '<div class="jfx-plan-tag">Best value</div>' : '') +
       '<div class="jfx-plan-top" style="background:' + st.bg + '"><div class="jfx-plan-name">' + st.icon + ' ' + jfEsc(p.name) + '</div>' + jfPlanTagline(pid) +
       (isFree ? '<div class="jfx-plan-price">₹0</div><div class="jfx-plan-sub">forever</div>'
         : '<div class="jfx-plan-price">' + (!pr ? '—' : pr.loading ? '…' : pr.text) + '<small> / ' + (term === 'exam_pass' || term === 'exam_pass_next' ? 'till ' + jfTillDate(term, cfg) : term === 'yearly' ? 'year' : 'month') + '</small></div>' +
-          '<div class="jfx-plan-sub">' + (months > 1 && pr && pr.value ? '≈ ' + pr.fmt(pr.value / months) + ' a month' : 'billed once') + (save > 0 ? ' · <b>save ' + save + '%</b>' : '') + '</div>') +
+          '<div class="jfx-plan-sub">' + (months > 1 && pr && pr.value ? '≈ ' + pr.fmt(pr.value / months) + ' a month' : (term === 'monthly' && pr && pr.value) ? 'Just ' + pr.fmt(Math.ceil(pr.value / 30)) + ' a day' + (typeof window.jfPlayPrice === 'function' ? ' · cancel anytime' : '') : 'billed once') + (save > 0 ? ' · <b>save ' + save + '%</b>' : '') + '</div>') +
       '</div><ul class="jfx-plan-list">' +
       (prev && !isFree ? '<li class="all">Everything in ' + jfEsc(prev) + ', plus:</li>' : '') +
       jfPlanPerks(cfg, pid).map((x) => '<li>' + jfEsc(x) + '</li>').join('') +
       own.map((x) => '<li>' + jfEsc(x) + '</li>').join('') + '</ul>' + cta + '</div>';
   }).join('');
   // comparison table
-  const lim = (pid, k, unit) => { const v = (cfg.limits[pid] || {})[k]; return v == null ? '∞' : v + (unit || ''); };
+  const lim = (pid, k, unit) => { const v = (cfg.limits[pid] || {})[k]; return v == null ? 'Unlimited' : v + (unit || ''); };
   const rows = [['Practice questions / day', 'questionsPerDay'], ['PYQs / day', 'pyqPerDay'], ['Full mocks / month', 'mocksPerMonth'], ['Lakshya AI questions / day', 'aiDoubtsPerDay']]
     .map((r) => '<tr><td>' + r[0] + '</td>' + ids.map((id) => '<td>' + lim(id, r[1]) + '</td>').join('') + '</tr>').join('') +
     Object.keys(cfg.features).filter((f) => JF_FEATURE_LABEL[f]).map((f) => '<tr><td>' + jfEsc(JF_FEATURE_LABEL[f]) + '</td>' +
@@ -122,7 +122,7 @@ function jfPlansHTML(cur) {
     ids.map((id) => '<th style="color:' + (JF_PLAN_STYLE[id] || {}).color + '">' + jfEsc(cfg.plans[id].name) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div></details>';
   return '<div id="jfx-plans" class="jfx-plans">' + tabs + '<div class="jfx-plan-grid">' + cards + '</div>' + jfAddonHTML(cfg, term) + compare +
     '<p class="jfx-plan-note">' + (typeof window.jfPlayPrice === 'function'
-      ? 'Paid through Google Play. One payment, no auto-renewal: monthly gives 30 days, an exam pass lasts until the date shown. Upgrading from Plus to Pro turns your unused days into extra Pro days.'
+      ? 'Paid through Google Play. Monthly is a subscription: it renews every month until you cancel, and you can cancel anytime in Google Play → Payments &amp; subscriptions (it stays active until the paid month ends). An exam pass is a one-time payment that lasts until the date shown.'
       : 'One-time payment, no auto-renewal. An exam pass lasts until the date shown. Upgrading from Plus to Pro credits your unused days.' +
         (cfg._static ? ' The amount is confirmed at checkout.' : '')) + '</p></div>';
 }
@@ -543,7 +543,7 @@ const JF_TOUR = [
   { k: 'analysis', icon: '📊', t: 'See exactly where you lose marks',
     b: () => ['Review every question with the right answer and solution', 'Why you got it wrong: silly mistake, concept gap, time', 'Time-sink chapters and section-wise marks after each mock', 'Study plan counting down to your exam date'] },
   { k: 'start', icon: '🚀', t: 'Start free. Upgrade only if it helps.',
-    b: () => ['Free plan forever: daily practice, topic tests, sectional tests', 'Try every Pro feature free for 7 days — no card needed', 'One-time payment, no auto-renewal', 'Works offline once loaded — practise anywhere'] }
+    b: () => ['Free plan forever: daily practice, topic tests, sectional tests', 'Try every Pro feature free for 7 days — no card needed', (typeof window.jfPlayPrice === 'function' ? 'Monthly renews until you cancel in Google Play' : 'One-time payment, no auto-renewal'), 'Works offline once loaded — practise anywhere'] }
 ];
 let _jfTourI = 0;
 async function jfOpenTour(i) {
@@ -583,8 +583,9 @@ function jfTourArt(k, f) {
   window.jfPlansHTML = function (cur) {
     const f = jfFacts();
     const hero = '<div class="jfx-up-hero"><div class="jfx-up-h">Everything you need, nothing you don\'t</div>' +
-      '<div class="jfx-up-row"><div><b>' + jfFmt(f.pyq) + '</b><span>real PYQs</span></div><div><b>∞</b><span>practice (Plus)</span></div><div><b>All</b><span>mock series (Pro)</span></div><div><b>' + (function () { const n = (((JF_PLAN_CONFIG || {}).limits || {}).pro || {}).aiDoubtsPerDay; return n == null ? '∞' : n; })() + '</b><span>Lakshya AI chat (Pro)</span></div></div>' +
-      '<div class="jfx-up-s">' + (typeof jfClassPlanLabel === 'function' ? '<b class="jfx-up-cls">' + jfEsc(jfClassPlanLabel()) + '</b> · <button class="jfx-linkbtn" data-onclick="closeUpgradeSheet();jfOpenClassSheet()">change class</button> · ' : '') + 'One-time payment · no auto-renewal · start free</div>' +
+      '<div class="jfx-up-row"><div><b>' + jfFmt(f.total) + '</b><span>questions in the app</span></div><div><b>' + jfFmt(f.pyq) + '</b><span>real PYQs from ' + f.papers + ' papers</span></div><div><b>Unlimited</b><span>practice (Plus)</span></div><div><b>' + (function () { const n = (((JF_PLAN_CONFIG || {}).limits || {}).pro || {}).aiDoubtsPerDay; return n == null ? 'Unlimited' : n + '/day'; })() + '</b><span>Lakshya AI chat (Pro)</span></div></div>' +
+      '<div class="jfx-up-why">Free stops at ' + ((((JF_PLAN_CONFIG || {}).limits || {}).free || {}).questionsPerDay || 30) + ' questions a day. Serious prep needs 100+. Plus removes the limit, Pro adds every mock test, full solutions and unlimited Lakshya.</div>' +
+      '<div class="jfx-up-s">' + (typeof jfClassPlanLabel === 'function' ? '<b class="jfx-up-cls">' + jfEsc(jfClassPlanLabel()) + '</b> · <button class="jfx-linkbtn" data-onclick="closeUpgradeSheet();jfOpenClassSheet()">change class</button> · ' : '') + (typeof window.jfPlayPrice === 'function' ? 'Monthly renews · cancel anytime in Google Play · start free' : 'One-time payment · no auto-renewal · start free') + '</div>' +
       '<button class="jfx-chip" data-onclick="closeUpgradeSheet();jfOpenTour(0)">Why JEEForge? Take the 30-second tour</button></div>';
     return hero + orig.apply(this, arguments);
   };
@@ -651,8 +652,8 @@ function jfSetMix(key, on) {
   if (key === 'neetJee' && on) jfLoadPracticePyq('JEE_PC').then(after); else after();
 }
 function jfExamPillHTML(ex) {
-  const scope = ex === 'JEE_ADV' ? 'JEE Main + Advanced questions' : ex === 'NEET' ? 'NEET questions' + (jfAdvUnlocked() ? ' + JEE Physics/Chemistry PYQs (Pro)' : '') : 'JEE Main questions' + (jfAdvUnlocked() ? ' + Advanced PYQs (Pro)' : '');
-  return '<div class="jfx-exam-pill"><span class="jfx-exam-pill-ico">' + JF_EXAM_ICON[ex] + '</span><span><b>' + JF_EXAM_LABEL[ex] + '</b><small>🔒 Your exam · ' + scope + '</small></span></div>';
+  const scope = ex === 'JEE_ADV' ? 'JEE Main + Advanced questions' : ex === 'NEET' ? 'NEET questions' + (jfAdvUnlocked() ? ' + JEE Physics/Chemistry PYQs' : '') : 'JEE Main questions' + (jfAdvUnlocked() ? ' + Advanced PYQs' : '');
+  return '<div class="jfx-exam-pill"><span class="jfx-exam-pill-ico">' + JF_EXAM_ICON[ex] + '</span><span><b>' + JF_EXAM_LABEL[ex] + '</b><small>Your exam · ' + scope + '</small></span></div>';
 }
 function jfPyqCount(exam, s) { return Q.filter((q) => q.pyq && q.pyq.exam === exam && (!s || s.includes(q.s))).length; }
 function jfMixCardHTML() {

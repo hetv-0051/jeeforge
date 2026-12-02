@@ -82,7 +82,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
                 billing.products(list, r);
                 return;
             }
-            case "buy": billing.buy(act, a.optString("id", ""), a.optString("account", ""), r); return;
+            case "buy": billing.buy(act, a.optString("id", ""), a.optString("account", ""), a.optString("oldToken", ""), r); return;
             case "restore": billing.restore(r); return;
             case "reminderSet": {
                 String t = a.optString("time", "");

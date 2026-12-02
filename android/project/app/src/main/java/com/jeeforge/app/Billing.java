@@ -8,6 +8,8 @@ import java.util.List;
 interface Billing {
     void products(List<String> ids, Bridge.Reply r);
     void buy(Activity a, String id, String account, Bridge.Reply r);
+    /** oldToken: the purchase token of the monthly subscription being replaced (Plus → Pro, class change), or "". */
+    default void buy(Activity a, String id, String account, String oldToken, Bridge.Reply r) { buy(a, id, account, r); }
     void restore(Bridge.Reply r);
     void close();
 }

@@ -139,13 +139,15 @@
  "minExamPassDays": 14,
  "_note": "Prices are in paise. null means unlimited. A feature value is the lowest plan that unlocks it, or an add-on id (addons.<id>.features). Plans with no prices are not sold any more but stay valid for people who bought them (Max = legacy). exam_pass ends at examPassEndsAt, exam_pass_next at examPassNextEndsAt. After editing, run node tools/sync_plans.js to refresh /plans.json. v8.3: plans.<id>.prices are the Class 12 prices; classPrices.11 / classPrices.drop are Class 11 / Dropper (website only; Play prices are set in Play Console).",
  "play": {
-  "_note": "Google Play one-time products for the Android app. Create each product id in Play Console (Monetize → Products → In-app products) and set its price there: the app shows and charges the price Google returns. 12th = plus_/pro_*, 11th = plus11_/pro11_*, Dropper = plusdrop_/prodrop_*, other-class add-on = otherclass_*. The website (Razorpay) uses classPrices below.",
+  "_note": "Google Play products for the Android app. *_month ids are auto-renewing SUBSCRIPTIONS (Play Console → Monetize → Subscriptions, base plan id \"monthly\", auto-renewing, 1 month). *_pass and *_pass_next are ONE-TIME products (Monetize → In-app products). Set prices in Play Console: the app shows and charges the price Google returns. 12th = plus_/pro_*, 11th = plus11_/pro11_*, Dropper = plusdrop_/prodrop_*, other-class add-on = otherclass_*. The website (Razorpay) uses classPrices below.",
   "packageName": "com.jeeforge.app",
   "products": {
    "plus_month": {
     "plan": "basic",
     "term": "monthly",
-    "cls": "12"
+    "cls": "12",
+    "sub": true,
+    "basePlan": "monthly"
    },
    "plus_pass": {
     "plan": "basic",
@@ -160,7 +162,9 @@
    "pro_month": {
     "plan": "pro",
     "term": "monthly",
-    "cls": "12"
+    "cls": "12",
+    "sub": true,
+    "basePlan": "monthly"
    },
    "pro_pass": {
     "plan": "pro",
@@ -175,7 +179,9 @@
    "plus11_month": {
     "plan": "basic",
     "term": "monthly",
-    "cls": "11"
+    "cls": "11",
+    "sub": true,
+    "basePlan": "monthly"
    },
    "plus11_pass": {
     "plan": "basic",
@@ -190,7 +196,9 @@
    "pro11_month": {
     "plan": "pro",
     "term": "monthly",
-    "cls": "11"
+    "cls": "11",
+    "sub": true,
+    "basePlan": "monthly"
    },
    "pro11_pass": {
     "plan": "pro",
@@ -205,7 +213,9 @@
    "plusdrop_month": {
     "plan": "basic",
     "term": "monthly",
-    "cls": "drop"
+    "cls": "drop",
+    "sub": true,
+    "basePlan": "monthly"
    },
    "plusdrop_pass": {
     "plan": "basic",
@@ -220,7 +230,9 @@
    "prodrop_month": {
     "plan": "pro",
     "term": "monthly",
-    "cls": "drop"
+    "cls": "drop",
+    "sub": true,
+    "basePlan": "monthly"
    },
    "prodrop_pass": {
     "plan": "pro",
@@ -234,7 +246,9 @@
    },
    "otherclass_month": {
     "addon": "otherclass",
-    "term": "monthly"
+    "term": "monthly",
+    "sub": true,
+    "basePlan": "monthly"
    },
    "otherclass_pass": {
     "addon": "otherclass",

@@ -136,6 +136,10 @@
       ".read": false,
       ".write": false
     },
+    "playSubs": {
+      ".read": false,
+      ".write": false
+    },
     "testerEmails": {
       ".read": "auth != null && auth.token.admin === true",
       ".write": false
