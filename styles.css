@@ -1864,3 +1864,8 @@ body.dark .jfd-foot{color:#9AA0A6;}
 .jf-google-off .auth-g-inline,.jf-google-off .auth-g-inline + .auth-divider{display:none!important;}
 .auth-g-inline{margin-bottom:4px;}
 .jf-store #install-shortcut-btn{display:none!important;}   /* v8.3: no "Add to Home Screen" inside the Android app */
+/* v8.3 fix: pop-ups that use .modal-box (Add upcoming exam, …) had no card behind them, so buttons and labels sat on the
+   dark overlay and could not be read. */
+.modal-box{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto;}
+.ue-type-btn{background:var(--card2,var(--card))!important;color:var(--text)!important;min-height:40px;}
+.ue-type-btn.selected{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;}
