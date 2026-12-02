@@ -44,11 +44,12 @@ async function perExam() {
   await p.goto('https://jeeforge.test/'); await p.waitForTimeout(1500);
   await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', 'Facts'); await p.fill('#su-username', 'facts1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
   await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
-  await p.evaluate(() => { profile.exam = 'JEE_MAIN'; selectLevel('class12'); }); if (await p.$('#ob-look-around')) await p.click('#ob-look-around'); await p.waitForTimeout(2000);
+  await p.evaluate(() => { profile.exam = 'JEE_MAIN'; selectLevel('dropper'); }); if (await p.$('#ob-look-around')) await p.click('#ob-look-around'); await p.waitForTimeout(2000);
   await p.evaluate(() => refreshPlanFromServer()); await p.waitForTimeout(500);
   const out = {};
   for (const exam of ['JEE_MAIN', 'JEE_ADV', 'NEET']) {
     out[exam] = await p.evaluate(async (exam) => {
+      profile.exam = exam;   // v8.3: the Advanced section opens only for JEE Advanced students
       const track = jfExamTrack(exam); await jfEnsureTrackBank(track); await jfLoadPracticePyq(track);
       const subs = JF_TRACKS[track].subjects; const pool = Q.filter((q) => subs.includes(q.s) && jfInExamFor(q, exam));
       const series = JF_SERIES.filter((s) => s.exam === exam).map((s) => { let n = 0; try { n = jfSeriesPlan(s).nTests || 0; } catch (e) {} return { id: s.id, title: s.title, pattern: s.pattern, tests: n }; });
@@ -76,7 +77,7 @@ async function perExam() {
     `| — JEE Main | ${s.pastPapers.JEE_MAIN.questions} from ${s.pastPapers.JEE_MAIN.papers} papers (${s.pastPapers.JEE_MAIN.years}) | ${s.pastPapers.JEE_MAIN.papers} JEE Main papers |\n` +
     `| — JEE Advanced | ${s.pastPapers.JEE_ADV.questions} from ${s.pastPapers.JEE_ADV.papers} papers (${s.pastPapers.JEE_ADV.years}) | ${s.pastPapers.JEE_ADV.papers} JEE Advanced papers |\n` +
     `| — NEET | ${s.pastPapers.NEET.questions} from ${s.pastPapers.NEET.papers} papers (${s.pastPapers.NEET.years}) | ${s.pastPapers.NEET.papers} NEET papers |\n\n`;
-  md += `## Per exam (what one student gets on Pro)\n\n| | Questions to practise | Official chapters / topics covered | Mock & practice tests | Topic tests |\n|---|---:|---|---:|---:|\n` +
+  md += `## Per exam (what one Dropper student gets on Pro — both classes)\n\n| | Questions to practise | Official chapters / topics covered | Mock & practice tests | Topic tests |\n|---|---:|---|---:|---:|\n` +
     Object.keys(ex).map((k) => `| **${ex[k]}** | ${e[k].questions.toLocaleString('en-IN')} (${e[k].own} own + ${e[k].pastPaper} past-paper) | ${s.syllabus[k].chapters} / ${s.syllabus[k].topics} (every topic has questions) | ${e[k].mockTests} | ≈ ${e[k].topicTests} |`).join('\n') + '\n\n';
   md += `### Test series\n\n` + Object.keys(ex).map((k) => `**${ex[k]}**\n\n| Series | Pattern | Tests |\n|---|---|---:|\n` + e[k].series.map((x) => `| ${x.title} | ${x.pattern} | ${x.tests} |`).join('\n')).join('\n\n') + '\n\n';
   md += `Series stop at 30 tests by design; fewer than 30 means not enough different questions yet. Mocks and topic tests are made from the same questions above (not extra questions).\n\n`;

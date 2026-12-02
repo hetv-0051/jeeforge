@@ -15,13 +15,13 @@ Use the "Safe to say" column: it rounds **down**, so the claim stays true.
 | — JEE Advanced | 808 from 19 papers (2007–2025) | 19 JEE Advanced papers |
 | — NEET | 1153 from 6 papers (2020–2025) | 6 NEET papers |
 
-## Per exam (what one student gets on Pro)
+## Per exam (what one Dropper student gets on Pro — both classes)
 
 | | Questions to practise | Official chapters / topics covered | Mock & practice tests | Topic tests |
 |---|---:|---|---:|---:|
-| **JEE Main** | 5,758 (1607 own + 4151 past-paper) | 54 / 234 (every topic has questions) | 155 | ≈ 279 |
-| **JEE Advanced** | 6,137 (1815 own + 4322 past-paper) | 63 / 264 (every topic has questions) | 31 | ≈ 300 |
-| **NEET UG** | 2,512 (1712 own + 800 past-paper) | 72 / 276 (every topic has questions) | 102 | ≈ 150 |
+| **JEE Main** | 11,764 (3857 own + 7907 past-paper) | 54 / 234 (every topic has questions) | 234 | ≈ 581 |
+| **JEE Advanced** | 13,125 (4239 own + 8886 past-paper) | 63 / 264 (every topic has questions) | 122 | ≈ 638 |
+| **NEET UG** | 4,994 (3841 own + 1153 past-paper) | 72 / 276 (every topic has questions) | 169 | ≈ 299 |
 
 ### Test series
 
@@ -31,40 +31,40 @@ Use the "Safe to say" column: it rounds **down**, so the claim stays true.
 |---|---|---:|
 | Mini Mocks | 15 Q · 60 marks · 30 min · NTA marking | 30 |
 | Real NTA Questions — JEE Main (PYQ mix) | 75 real JEE Main PYQs from different shifts · 300 marks · 3 h | 30 |
-| JEE Main Full Tests | NTA pattern · 75 Q · 300 marks · 3 h | 8 |
-| JEE Main Part Tests — Class 11 | Class 11 syllabus · 75 Q · 3 h | 0 |
-| JEE Main Part Tests — Class 12 | Class 12 syllabus · 75 Q · 3 h | 8 |
-| Sectional Tests — Physics | 25 Q · 100 marks · 1 h | 22 |
-| Sectional Tests — Chemistry | 25 Q · 100 marks · 1 h | 19 |
-| Sectional Tests — Maths | 25 Q · 100 marks · 1 h | 8 |
+| JEE Main Full Tests | NTA pattern · 75 Q · 300 marks · 3 h | 30 |
+| JEE Main Part Tests — Class 11 | Class 11 syllabus · 75 Q · 3 h | 15 |
+| JEE Main Part Tests — Class 12 | Class 12 syllabus · 75 Q · 3 h | 9 |
+| Sectional Tests — Physics | 25 Q · 100 marks · 1 h | 30 |
+| Sectional Tests — Chemistry | 25 Q · 100 marks · 1 h | 30 |
+| Sectional Tests — Maths | 25 Q · 100 marks · 1 h | 30 |
 | Speed Drills | 30 Q · 40 min · +4/−1 | 30 |
 
 **JEE Advanced**
 
 | Series | Pattern | Tests |
 |---|---|---:|
-| Mini Mocks (Adv) | 15 Q · hard + extreme · 45 min | 8 |
-| Real IIT Questions — JEE Advanced (PYQ mix) | Real JEE Advanced / IIT-JEE PYQs (2007–2025) · 42 Q · 3 h | 0 |
-| JEE Advanced Full Tests | Paper-style · hard + extreme · 42 Q · 144 marks · 3 h | 2 |
-| JEE Advanced Part Tests — Class 11 | Class 11 syllabus · 42 Q · 3 h | 0 |
-| JEE Advanced Part Tests — Class 12 | Class 12 syllabus · 42 Q · 3 h | 2 |
-| Sectional Tests — Physics (Adv) | Hard + extreme · 14 Q · 48 marks · 1 h | 10 |
-| Sectional Tests — Chemistry (Adv) | Hard + extreme · 14 Q · 48 marks · 1 h | 7 |
-| Sectional Tests — Maths (Adv) | Hard + extreme · 14 Q · 48 marks · 1 h | 2 |
+| Mini Mocks (Adv) | 15 Q · hard + extreme · 45 min | 30 |
+| Real IIT Questions — JEE Advanced (PYQ mix) | Real JEE Advanced / IIT-JEE PYQs (2007–2025) · 42 Q · 3 h | 11 |
+| JEE Advanced Full Tests | Paper-style · hard + extreme · 42 Q · 144 marks · 3 h | 14 |
+| JEE Advanced Part Tests — Class 11 | Class 11 syllabus · 42 Q · 3 h | 11 |
+| JEE Advanced Part Tests — Class 12 | Class 12 syllabus · 42 Q · 3 h | 3 |
+| Sectional Tests — Physics (Adv) | Hard + extreme · 14 Q · 48 marks · 1 h | 23 |
+| Sectional Tests — Chemistry (Adv) | Hard + extreme · 14 Q · 48 marks · 1 h | 16 |
+| Sectional Tests — Maths (Adv) | Hard + extreme · 14 Q · 48 marks · 1 h | 14 |
 
 **NEET UG**
 
 | Series | Pattern | Tests |
 |---|---|---:|
 | Mini Mocks | 15 Q · 60 marks · 30 min · NTA marking | 30 |
-| Real NTA Questions — NEET (PYQ mix) | 180 real NEET PYQs (2020–2025) · 720 marks · 3 h | 3 |
-| NEET UG Full Tests | NTA pattern · 180 Q · 720 marks · 3 h | 5 |
-| NEET Part Tests — Class 11 | Class 11 syllabus · 90 Q · 360 marks · 90 min | 0 |
+| Real NTA Questions — NEET (PYQ mix) | 180 real NEET PYQs (2020–2025) · 720 marks · 3 h | 6 |
+| NEET UG Full Tests | NTA pattern · 180 Q · 720 marks · 3 h | 11 |
+| NEET Part Tests — Class 11 | Class 11 syllabus · 90 Q · 360 marks · 90 min | 13 |
 | NEET Part Tests — Class 12 | Class 12 syllabus · 90 Q · 360 marks · 90 min | 10 |
-| Sectional Tests — Physics | 45 Q · 180 marks · 45 min | 14 |
-| Sectional Tests — Chemistry | 45 Q · 180 marks · 45 min | 12 |
-| Sectional Tests — Biology | Botany 45 + Zoology 45 · 90 min | 5 |
-| Speed Drills | 40 Q · 40 min · +4/−1 | 23 |
+| Sectional Tests — Physics | 45 Q · 180 marks · 45 min | 30 |
+| Sectional Tests — Chemistry | 45 Q · 180 marks · 45 min | 28 |
+| Sectional Tests — Biology | Botany 45 + Zoology 45 · 90 min | 11 |
+| Speed Drills | 40 Q · 40 min · +4/−1 | 30 |
 
 Series stop at 30 tests by design; fewer than 30 means not enough different questions yet. Mocks and topic tests are made from the same questions above (not extra questions).
 
