@@ -1,10 +1,10 @@
 'use strict';
 /** v8.1 test accounts for every plan (owner/tester use). Emails use "+" addressing on the owner's own address, so
- *  mail reaches the owner: you@gmail.com → you+jf-free@gmail.com, you+jf-plus@…, you+jf-pro@…, you+jf-parent@…,
+ *  mail reaches the owner: you@gmail.com → you+jf-free@gmail.com, you+jf-plus@…, you+jf-pro@…, you+jf-dropper@…,
  *  you+jf-trial@…. Passwords are random (never stored in git), printed once by scripts/make-test-accounts.js.
  *  Plans are written the same way as backend/scripts/grant-plan.js (term "grant", 1 year; trial: 2 days). */
 const crypto = require('crypto');
-const KINDS = ['free', 'plus', 'pro', 'parent', 'trial'];
+const KINDS = ['free', 'plus', 'pro', 'dropper', 'trial'];
 const DAY = 86400000;
 
 function emailsFor(base) {
@@ -20,7 +20,7 @@ function records(kind, t) {
     case 'free': return { plan: null, addons: null };
     case 'plus': return { plan: grant('basic'), addons: null };
     case 'pro': return { plan: grant('pro'), addons: null };
-    case 'parent': return { plan: grant('basic'), addons: { parent: { term: 'grant', activatedAt: t, expiresAt: t + 365 * DAY, amountPaid: 0, grantedBy: 'test-accounts' } } };
+    case 'dropper': return { plan: { ...grant('pro'), cls: 'drop' }, addons: null, cls: 'drop' };   // v8.3: Pro for Class 11 + 12
     case 'trial': return { plan: { plan: 'pro', term: 'trial', planActivatedAt: t, planExpiresAt: t + 2 * DAY, amountPaid: 0, grantedBy: 'test-accounts' }, addons: null };
     default: throw new Error('unknown kind ' + kind);
   }
@@ -37,6 +37,7 @@ async function makeTestAccounts({ auth, db, base, now = Date.now(), resetPasswor
     const r = records(kind, now);
     await db.ref(`users/${user.uid}/plan`).set(r.plan);
     await db.ref(`users/${user.uid}/addons`).set(r.addons);
+    if (r.cls) await db.ref(`users/${user.uid}/cls`).set({ cls: r.cls, setAt: now, changes: 0 });
     // Adult date of birth, so the AI doubt solver works without the parent-consent step (testers are adults).
     await db.ref(`users/${user.uid}/age`).set({ dob: '2000-01-01', minor: false, setAt: now });
     await db.ref(`users/${user.uid}/profile`).update({ name: 'Test ' + kind, lastLoginAt: now });

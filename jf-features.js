@@ -14,7 +14,7 @@
     return Object.keys(ct).map((k) => {
       const [s, ch] = k.split('|'); const r = ct[k] || {};
       return { s, ch, n: r.n || 0, c: r.c || 0, acc: r.n ? Math.round((r.c / r.n) * 100) : 0, sec: r.n ? Math.round((r.ms || 0) / r.n / 1000) : 0 };
-    }).filter((r) => r.n > 0 && r.ch && r.ch !== '?');
+    }).filter((r) => r.n > 0 && r.ch && r.ch !== '?' && (typeof jfChapterOpen !== 'function' || jfChapterOpen(r.s, r.ch)));
   }
   function weakest(k) {
     return chapterRows().filter((r) => r.n >= 3 && r.acc < 75).sort((a, b) => a.acc - b.acc || b.n - a.n).slice(0, k || 3);
@@ -127,6 +127,7 @@
   }
   window.jfPyqSolution = async function () {
     const q = quizQ; if (!q || !q.pyq) return;
+    if (typeof jfRequire === 'function' && !jfRequire('all_solutions')) return;   // v8.3: PYQ solutions come with a subscription
     if (navigator.onLine === false) { if (typeof jfOfflineSheet === 'function') jfOfflineSheet('Step-by-step solutions'); return; }
     const btn = document.getElementById('jf-pyqsol-btn'); if (btn) { btn.disabled = true; btn.textContent = 'Writing the solution…'; }
     try {
@@ -138,7 +139,7 @@
       if (r.sol) { showSol(q, r.sol); return; }
       showToast('Could not write a solution that matches the official answer yet. Try again later.', 'info');
     } catch (e) {
-      const m = e.status === 429 ? 'Daily AI limit reached. Try again tomorrow.' : e.status === 451 ? (e.message || 'AI needs your date of birth first.') :
+      const m = e.status === 429 ? ((e.data && e.data.code === 'rate_limited') ? 'Too many requests at once. Wait a minute, then try again.' : 'Daily AI limit reached. Try again tomorrow, or get Pro for unlimited AI.') : e.status === 451 ? (e.message || 'AI needs your date of birth first.') :
         e.status === 422 ? 'Solutions for this question type are coming later.' : e.status === 503 ? 'Step-by-step solutions are switched off on the server right now. Please try again later.' : 'Solutions are not available right now.';
       showToast(m, 'warn');
     }

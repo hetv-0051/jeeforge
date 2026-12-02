@@ -126,3 +126,12 @@ while the Parent add-on is active, and for students under 18 only after the pare
 | `TESTER_EMAILS` | Comma-separated tester emails (e.g. your 12 closed-test testers) | They get Pro while testing and see Profile → 🧪 Test tools. You can also manage the list in Admin → Testers |
 | `PLAY_SANDBOX` | `on` while testing the side-loaded test APK; **empty after the closed test** | Lets testers' "pretend Google Play" purchases (test APK) through. Real Play purchases do not need it |
 | `JF_GATE_SECRET` | Any random text, 32+ characters | **Required**: protects paid past papers (edge function). Without it those files answer 503 |
+
+## v8.2.3 Parent-consent email (needed before launch)
+Under-18 students: we email the parent the consent link. Until these are set, the app falls back to the old
+"student shares the link" way, which does NOT match the Privacy Policy, so set them before launch.
+| Netlify env var (Functions, secret) | Where to get it |
+|---|---|
+| `SMTP_USER` | `jeeforge.support@gmail.com` |
+| `SMTP_PASS` | Google Account of that address → Security → turn on 2-Step Verification → **App passwords** → create one named "JEEForge" → the 16-letter password (no spaces) |
+Optional: `SMTP_HOST` (default smtp.gmail.com), `SMTP_PORT` (465), `MAIL_FROM` (default "JEEForge <SMTP_USER>"). Gmail sends up to about 500 emails a day.

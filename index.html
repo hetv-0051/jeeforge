@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<!-- JEEForge v6.0 — security rebuild -->
+<!-- JEEForge v8.2.3 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://checkout.razorpay.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://jeeforge-v-8bf02-default-rtdb.asia-southeast1.firebasedatabase.app wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://api.jeeforge.example https://lumberjack.razorpay.com; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://jeeforge-v-8bf02.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes"/>
-<title>JEEForge — Carry your syllabus everywhere</title>
+<title>JEEForge v8.2.3 — Carry your syllabus everywhere</title>
 <meta name="description" content="JEEForge — carry your syllabus everywhere. JEE Main, JEE Advanced &amp; NEET practice. 4,323 practice questions (JEE track 3,330 · NEET track 3,052) + 10,039 verified previous-year questions, mock test series, spaced repetition &amp; daily planner."/>
 <meta name="application-name" content="JEEForge"/>
 <meta name="theme-color" content="#1D6AE5"/>
@@ -36,7 +36,7 @@
   <meta property="og:url" content="https://jeeforge.app"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="JEEForge — Smart JEE &amp; NEET Preparation"/>
-  <meta name="twitter:description" content="JEE &amp; NEET prep: 14,362 questions (10,039 previous-year), NTA-pattern mock series, previous-year papers, AI doubts."/>
+  <meta name="twitter:description" content="JEE &amp; NEET prep: 14,362 questions (10,039 previous-year), NTA-pattern mock series, previous-year papers, Lakshya AI study chat."/>
 </head>
 <body>
 <div id="fatal-error-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#ef4444;color:#fff;font-size:12px;padding:8px 12px;font-family:monospace;word-break:break-all;"></div>
@@ -298,7 +298,7 @@
         <label class="auth-inp-label" for="si-username">Email or username</label>
         <input class="auth-inp" id="si-username" placeholder="you@example.com or your username" autocomplete="username" autocapitalize="none" spellcheck="false"/>
         <label class="auth-inp-label" for="si-password" style="margin-top:4px;">Password</label>
-        <input class="auth-inp" id="si-password" type="password" placeholder="Your password" autocomplete="current-password"/>
+        <div class="auth-pw-wrap"><input class="auth-inp" id="si-password" type="password" placeholder="Your password" autocomplete="current-password"/><button type="button" class="auth-pw-eye" aria-label="Show password" aria-pressed="false" data-onclick="jfTogglePw(this)"><svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><svg class="eye-shut" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.9 9.9 0 0 1 12 4.5c6.5 0 10.5 7.5 10.5 7.5a17 17 0 0 1-3.2 4.1M6.6 6.6C3.4 8.6 1.5 12 1.5 12s4 7.5 10.5 7.5c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
         <button type="button" class="auth-link auth-link-right" data-onclick="authForgotPassword()">Forgot password?</button>
         <button class="auth-btn" id="si-btn" data-onclick="authSignIn()">Sign in →</button>
         <div class="auth-msg" role="alert" aria-live="polite"></div>
@@ -313,9 +313,9 @@
         <input class="auth-inp" id="su-username" placeholder="e.g. riya_12" autocomplete="username" autocapitalize="none" spellcheck="false"/>
         <div class="auth-hint">Username: 3–20 letters, numbers or _ . Remember it with your password; a forgotten password can only be reset if you used an email.</div>
         <label class="auth-inp-label" for="su-password" style="margin-top:4px;">Password</label>
-        <input class="auth-inp" id="su-password" type="password" placeholder="8+ characters, a letter and a number" autocomplete="new-password"/>
+        <div class="auth-pw-wrap"><input class="auth-inp" id="su-password" type="password" placeholder="8+ characters, a letter and a number" autocomplete="new-password"/><button type="button" class="auth-pw-eye" aria-label="Show password" aria-pressed="false" data-onclick="jfTogglePw(this)"><svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><svg class="eye-shut" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.9 9.9 0 0 1 12 4.5c6.5 0 10.5 7.5 10.5 7.5a17 17 0 0 1-3.2 4.1M6.6 6.6C3.4 8.6 1.5 12 1.5 12s4 7.5 10.5 7.5c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
         <label class="auth-inp-label" for="su-confirm" style="margin-top:4px;">Confirm password</label>
-        <input class="auth-inp" id="su-confirm" type="password" placeholder="Type it again" autocomplete="new-password"/>
+        <div class="auth-pw-wrap"><input class="auth-inp" id="su-confirm" type="password" placeholder="Type it again" autocomplete="new-password"/><button type="button" class="auth-pw-eye" aria-label="Show password" aria-pressed="false" data-onclick="jfTogglePw(this)"><svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><svg class="eye-shut" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.9 9.9 0 0 1 12 4.5c6.5 0 10.5 7.5 10.5 7.5a17 17 0 0 1-3.2 4.1M6.6 6.6C3.4 8.6 1.5 12 1.5 12s4 7.5 10.5 7.5c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
         <button class="auth-btn" id="su-btn" data-onclick="authSignUp()" style="margin-top:16px;">Create account →</button>
         <div class="auth-msg" role="alert" aria-live="polite"></div>
         <p class="auth-switch">Already have an account? <button type="button" class="auth-link" id="tab-signin" data-onclick="authSwitchTab('signin')">Sign in</button></p>
@@ -397,7 +397,7 @@
       </div>
     </div>
 
-    <div class="ice-bear-tag" style="margin-top:16px;">made by <span>V.het</span> with <span>AI</span> · <span class="beta-badge" style="vertical-align:middle;">🚧 Beta</span></div>
+    <div class="ice-bear-tag" style="margin-top:16px;">JEEForge v8.2.3</div>
   </div>
 </div>
 
@@ -413,7 +413,7 @@
     <div class="dot"></div>
     <div class="dot"></div>
   </div>
-  <div style="margin-top:28px;font-size:12px;color:#94A3B8;font-weight:600;">made by <span style="color:#1D6AE5;">V.het</span> with <span style="color:#1D6AE5;">AI</span></div>
+  <div style="margin-top:28px;font-size:12px;color:#94A3B8;font-weight:600;">JEEForge v8.2.3</div>
 </div>
 
 <!-- ONBOARDING -->
@@ -556,19 +556,11 @@
           </div>
         </button>
 
-        <!-- AI Doubt Solver -->
-        <button class="jf-tool" data-onclick="openDoubtSolver()" aria-label="Open AI Doubt Solver" style="
-          background:linear-gradient(135deg,#7C3AED,#A78BFA);
-          border:none;border-radius:16px;padding:16px 14px;
-          display:flex;flex-direction:column;align-items:flex-start;gap:10px;
-          cursor:pointer;text-align:left;
-          box-shadow:0 6px 24px rgba(0,0,0,0.15);
-          position:relative;overflow:hidden;transition:all 0.22s;">
-          <div class="jf-tool-ico" style="font-size:24px;background:rgba(255,255,255,0.18);width:42px;height:42px;
-            border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">🤖</div>
+        <!-- Lakshya (AI study chat) — v8.3, replaces the AI Doubt Solver; no icon -->
+        <button class="jf-tool lk-tile" data-onclick="openDoubtSolver()" aria-label="Open Lakshya, the AI study chat">
           <div>
-            <div class="jf-tool-t" style="font-size:14px;font-weight:800;color:#fff;line-height:1.2;">AI Doubt Solver</div>
-            <div class="jf-tool-s" style="font-size:11px;color:rgba(255,255,255,0.8);margin-top:3px;font-weight:600;line-height:1.4;">Ask anything, get worked steps</div>
+            <div class="jf-tool-t">Lakshya</div>
+            <div class="jf-tool-s">Chat with your AI study buddy</div>
           </div>
         </button>
       </div>
@@ -724,8 +716,8 @@
             <div style="font-size:22px;" id="prof-exam-icon">📘</div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);">
-            <div><div style="font-size:12px;color:var(--text3);font-weight:600;">LEVEL</div><div style="font-size:15px;font-weight:700;color:var(--text);margin-top:2px;" id="prof-detail-level">—</div></div>
-            <div style="font-size:22px;">📚</div>
+            <div><div style="font-size:12px;color:var(--text3);font-weight:600;">CLASS</div><div style="font-size:15px;font-weight:700;color:var(--text);margin-top:2px;" id="prof-detail-level">—</div></div>
+            <button type="button" id="prof-change-class" data-onclick="jfOpenClassSheet()" style="padding:8px 12px;min-height:36px;border-radius:10px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-weight:800;font-size:12px;cursor:pointer;">Change</button>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <div><div style="font-size:12px;color:var(--text3);font-weight:600;">TARGET</div><div style="font-size:15px;font-weight:700;color:var(--text);margin-top:2px;" id="prof-detail-target">—</div></div>
@@ -936,12 +928,15 @@
 <script src="/bank-loader.js"></script>
 <script src="/app.js"></script>
 <script src="/jf-syllabus.js"></script>
+<script src="/jf-class.js"></script>
 <script src="/jf-exam.js"></script>
 <script src="/jf-ui.js"></script>
 <script src="/jf-store.js"></script>
 <script src="/jf-access.js"></script>
 <script src="/jf-xp.js"></script>
 <script src="/jf-features.js"></script>
+<script src="/jf-lakshya.js"></script>
+<script src="/jf-docnotes.js"></script>
 <script src="/jf-start.js"></script>
 <script src="/jf-remind.js"></script>
 <script src="/jf-motion.js"></script>
@@ -1010,24 +1005,22 @@
   <div id="booster-content" style="flex:1;padding:20px;overflow-y:auto;"></div>
 </div>
 
-<!-- ══ AI DOUBT SOLVER SCREEN ══ -->
-<div class="doubt-screen" id="doubt-screen">
-  <div style="padding:14px 20px;background:var(--hdrBg);border-bottom:1px solid var(--hdrBdr);
-    display:flex;align-items:center;gap:12px;flex-shrink:0;">
-    <button aria-label="Close" data-onclick="closeDoubtSolver()" style="background:none;border:none;color:var(--text3);
-      font-size:22px;cursor:pointer;padding:0;line-height:1;">←</button>
-    <div>
-      <div style="font-size:17px;font-weight:800;color:var(--text);">🤖 AI Doubt Solver</div>
-      <div style="font-size:12px;color:var(--accent);font-weight:600;">Powered by Groq · Pro Feature</div>
-    </div>
+<!-- ══ LAKSHYA — AI study chat (v8.3, replaces the AI Doubt Solver; logic in app.js sendDoubt + jf-lakshya.js) ══ -->
+<div class="doubt-screen lk-screen" id="doubt-screen" role="dialog" aria-label="Lakshya chat">
+  <div class="lk-head">
+    <button class="lk-back" aria-label="Close" data-onclick="closeDoubtSolver()">←</button>
+    <div class="lk-title"><b>Lakshya</b><span id="lk-status">Your JEE &amp; NEET study buddy</span></div>
+    <button class="lk-new" data-onclick="jfLakshyaNew()" aria-label="Start a new chat">New chat</button>
   </div>
-  <div class="doubt-msg-list" id="doubt-msg-list"></div>
-  <div class="doubt-input-row">
-    <textarea class="doubt-input" id="doubt-input"
-      placeholder="Type your doubt… (e.g. Explain Raoult's law)"
+  <div class="doubt-msg-list lk-list" id="doubt-msg-list" aria-live="polite"></div>
+  <div class="lk-quota" id="lk-quota"></div>
+  <div class="doubt-input-row lk-input-row">
+    <textarea class="doubt-input lk-input" id="doubt-input" aria-label="Ask Lakshya"
+      placeholder="Ask Lakshya a Physics, Chemistry, Maths or Biology doubt…"
       data-onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendDoubt();}"
-      rows="1"></textarea>
-    <button aria-label="Send doubt" class="doubt-send-btn" data-onclick="sendDoubt()">↑</button>
+      data-oninput="jfLakshyaGrow(this)"
+      rows="1" maxlength="2000"></textarea>
+    <button aria-label="Send" class="doubt-send-btn lk-send" data-onclick="sendDoubt()">↑</button>
   </div>
 </div>
 

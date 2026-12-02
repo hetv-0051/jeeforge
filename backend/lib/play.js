@@ -3,7 +3,7 @@
  * v8.0 Google Play Billing for the Android app (the website keeps Razorpay).
  *
  * Every product is a ONE-TIME product at the same price as the website (owner sets the price in Play Console):
- *   config.play.products = { "<productId>": { "plan": "basic"|"pro", "term": "monthly"|"exam_pass"|"exam_pass_next" }
+ *   config.play.products = { "<productId>": { "plan": "basic"|"pro", "term": "monthly"|"exam_pass"|"exam_pass_next", "cls": "11"|"12"|"drop" }
  *                           | { "addon": "parent", "term": ... } }
  * The app buys with obfuscatedAccountId = sha256(uid) (hex), then POSTs { productId, purchaseToken } to /play/verify.
  * The server (never the app) asks Google whether the token is a real, paid purchase of that product for this account,
@@ -120,17 +120,21 @@ function createPlay({ db, config, now = () => Date.now(), fetchImpl = (...a) => 
       throw new PlayError(409, message + ' Google Play refunds this purchase within 3 days.', 'refused');
     };
     const updates = {};
+    const scRec = await val(`users/${uid}/cls`);
+    const studentCls = (scRec && P.normCls(scRec.cls)) || '12';
     if (prod.addon) {
-      const q = P.quoteAddon(config, await val(`users/${uid}/plan`), await val(`users/${uid}/addons/${prod.addon}`), prod.addon, prod.term, t);
+      const q = P.quoteAddon(config, await val(`users/${uid}/plan`), await val(`users/${uid}/addons/${prod.addon}`), prod.addon, prod.term, t, studentCls);
       if (!q.ok) await refuse(q.error);
       const order = { planId: prod.addon, term: prod.term, listAmount: q.listAmount, kind: 'play' };
       const a = P.addonAfterPayment(config, await val(`users/${uid}/addons/${prod.addon}`), order, orderKey, orderKey, t);
       updates[`users/${uid}/addons/${prod.addon}`] = { ...a, source: 'play' };
     } else {
       const planRec = await val(`users/${uid}/plan`);
-      const q = P.quote(config, planRec, prod.plan, prod.term, t);
+      // v8.3: the product says which class it is for (plus11_*, plus_* = 12, plusdrop_*); Google charged its own price.
+      const pcls = P.normCls(prod.cls) || '12';
+      const q = P.quote(config, planRec, prod.plan, prod.term, t, pcls);
       if (!q.ok) await refuse(q.error);
-      const order = { planId: prod.plan, term: prod.term, listAmount: q.listAmount, kind: 'play' };
+      const order = { planId: prod.plan, term: prod.term, listAmount: q.listAmount, kind: 'play', cls: pcls, studentCls };
       const d = P.planAfterPayment(config, planRec, order, orderKey, orderKey, t);
       if (!d.ok) await refuse('You already have a higher plan.');
       const r = { ...d.record, source: 'play' };
@@ -141,7 +145,7 @@ function createPlay({ db, config, now = () => Date.now(), fetchImpl = (...a) => 
     updates[`playPurchases/${key}`] = { ...rec, status: 'granted' };
     await db.ref().update(updates);
     await consume(productId, purchaseToken, key);
-    return { success: true, ...(prod.addon ? { addon: prod.addon } : { plan: prod.plan }) };
+    return { success: true, ...(prod.addon ? { addon: prod.addon } : { plan: prod.plan, cls: P.normCls(prod.cls) || '12' }) };
   }
 
   /** Pub/Sub push from Play (Real-time developer notifications). Only refunds/chargebacks change anything. */

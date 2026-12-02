@@ -15,7 +15,7 @@ class Auth {
 const T = Date.parse('2026-12-01T10:00:00+05:30');
 
 test('emails: + addressing on the owner address; bad input refused', () => {
-  assert.deepEqual(emailsFor('Owner@Gmail.com'), { free: 'owner+jf-free@gmail.com', plus: 'owner+jf-plus@gmail.com', pro: 'owner+jf-pro@gmail.com', parent: 'owner+jf-parent@gmail.com', trial: 'owner+jf-trial@gmail.com' });
+  assert.deepEqual(emailsFor('Owner@Gmail.com'), { free: 'owner+jf-free@gmail.com', plus: 'owner+jf-plus@gmail.com', pro: 'owner+jf-pro@gmail.com', dropper: 'owner+jf-dropper@gmail.com', trial: 'owner+jf-trial@gmail.com' });
   assert.throws(() => emailsFor('not-an-email')); assert.throws(() => emailsFor('a+b@x.com'));
 });
 
@@ -27,7 +27,7 @@ test('create: 5 accounts, random passwords, right plans; rerun keeps passwords; 
   const plan = (k) => db._get(['users', a.find((x) => x.kind === k).uid, 'plan']);
   assert.equal(plan('free'), null); assert.equal(plan('plus').plan, 'basic'); assert.equal(plan('pro').plan, 'pro'); assert.equal(plan('trial').term, 'trial');
   assert.equal(plan('trial').planExpiresAt, T + 2 * 86400000); assert.equal(plan('pro').planExpiresAt, T + 365 * 86400000);
-  assert.equal(db._get(['users', a.find((x) => x.kind === 'parent').uid, 'addons', 'parent', 'expiresAt']), T + 365 * 86400000);
+  assert.equal(plan('dropper').cls, 'drop', 'dropper account: Pro for both classes');
   assert.equal(db._get(['users', a[0].uid, 'age', 'minor']), false);
   const again = await makeTestAccounts({ auth, db, base: 'owner@gmail.com', now: T });
   assert.ok(again.every((x) => !x.created && x.password === null), 'existing accounts: password not changed or shown');

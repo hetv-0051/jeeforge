@@ -19,7 +19,7 @@ function ageOn(dob, now) {
   return a;
 }
 
-function createConsent({ db, now = () => Date.now(), publicSiteUrl = '' }) {
+function createConsent({ db, now = () => Date.now(), publicSiteUrl = '', mailer = null }) {
   const val = async (p) => (await db.ref(p).get()).val();
 
   async function setDob(uid, dob) {
@@ -44,8 +44,10 @@ function createConsent({ db, now = () => Date.now(), publicSiteUrl = '' }) {
 
   async function request(uid, parentContact) {
     const contact = String(parentContact || '').trim().slice(0, 120);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) && !/^\+?\d[\d\s-]{8,14}$/.test(contact)) {
-      return { status: 400, error: "Enter your parent's email or mobile number" };
+    // v8.2.3: consent goes by EMAIL to the parent (we send it; the student never sees the link) when email is set up.
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact);
+    if (mailer && mailer.enabled ? !isEmail : (!isEmail && !/^\+?\d[\d\s-]{8,14}$/.test(contact))) {
+      return { status: 400, error: mailer && mailer.enabled ? "Enter your parent's email address" : "Enter your parent's email or mobile number" };
     }
     const age = await val(`users/${uid}/age`);
     if (!age) return { status: 400, error: 'Set your date of birth first' };
@@ -59,7 +61,25 @@ function createConsent({ db, now = () => Date.now(), publicSiteUrl = '' }) {
     };
     if (old && old.tokenHash) updates[`consent_tokens/${old.tokenHash}`] = null;
     await db.ref().update(updates);
-    return { link: `${publicSiteUrl.replace(/\/$/, '')}/consent.html#t=${token}` };
+    const link = `${publicSiteUrl.replace(/\/$/, '')}/consent.html#t=${token}`;
+    if (mailer && mailer.enabled) {
+      try {
+        await mailer.send({
+          to: contact,
+          subject: "Please approve your child's JEEForge account",
+          text: 'Hello,\n\nYour child has asked to use JEEForge, a JEE and NEET practice app. Because they are under 18, India\'s ' +
+            'Digital Personal Data Protection Act needs a parent or guardian to agree before we back up their progress to the ' +
+            'cloud or let them use the AI doubt solver. Practice works without it.\n\nTo approve, open this link (valid for 14 days):\n' +
+            link + '\n\nRead what we collect: ' + publicSiteUrl.replace(/\/$/, '') + '/privacy.html\n\nIf you did not expect this email, ' +
+            'ignore it and nothing will change.\n\nJEEForge support'
+        });
+      } catch (e) {
+        await db.ref().update({ [`consents/${uid}`]: old || null, [`consent_tokens/${h}`]: null });
+        return { status: 502, error: 'Could not send the email. Check the address and try again.' };
+      }
+      return { sent: true };
+    }
+    return { link };
   }
 
   async function confirm(token, parentName, relation) {

@@ -66,6 +66,9 @@
         },
         "parent": {
           ".write": false
+        },
+        "cls": {
+          ".write": false
         }
       }
     },
@@ -137,8 +140,14 @@
       ".read": "auth != null && auth.token.admin === true",
       ".write": false
     },
-    "testerMessage": { ".read": "auth != null && auth.token.admin === true", ".write": false },
-    "testerFeedback": { ".read": "auth != null && auth.token.admin === true", ".write": false },
+    "testerMessage": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": false
+    },
+    "testerFeedback": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": false
+    },
     "testers": {
       ".read": "auth != null && auth.token.admin === true",
       ".write": false

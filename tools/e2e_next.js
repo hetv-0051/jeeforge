@@ -17,8 +17,8 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
     api.push(u.pathname + ' ' + (r.request().postData() || ''));
     if (u.pathname === '/plans') return r.fulfill({ headers: H, contentType: 'application/json', body: fs.readFileSync(ROOT + '/backend/plans.config.json') });
-    if (u.pathname === '/usage/question') return r.fulfill({ status: usageBlocked ? 429 : 200, headers: H, contentType: 'application/json', body: usageBlocked ? '{"allowed":false}' : '{"allowed":true}' });
-    if (u.pathname === '/usage/mock') return r.fulfill({ status: 429, headers: H, contentType: 'application/json', body: '{"allowed":false}' });
+    if (u.pathname === '/usage/question') return r.fulfill({ status: usageBlocked ? 429 : 200, headers: H, contentType: 'application/json', body: usageBlocked ? '{"allowed":false,"limit":"questionsPerDay"}' : '{"allowed":true}' });
+    if (u.pathname === '/usage/mock') return r.fulfill({ status: 429, headers: H, contentType: 'application/json', body: '{"allowed":false,"limit":"mocksPerMonth"}' });
     if (u.pathname === '/reminder') { const j = JSON.parse(r.request().postData() || '{}'); return r.fulfill({ headers: H, contentType: 'application/json', body: JSON.stringify({ on: true, time: j.time }) }); }
     r.fulfill({ headers: H, contentType: 'application/json', body: '{"allowed":true,"on":false,"ok":true}' }); });
   await ctx.route(/^https:\/\/jeeforge\.test\//, r => { const u = new URL(r.request().url()); const f = u.pathname === '/' ? '/index.html' : decodeURIComponent(u.pathname);
@@ -32,7 +32,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   await p.goto('https://jeeforge.test/'); await p.waitForTimeout(2000);
   await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name', 'Next'); await p.fill('#su-username', 'nexttest1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
   await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
-  await p.evaluate(() => { profile.exam = 'JEE_MAIN'; selectLevel('class12'); }); await p.click('#ob-look-around'); await p.waitForTimeout(2500);
+  await p.evaluate(() => { profile.exam = 'JEE_MAIN'; selectLevel('dropper'); }); await p.click('#ob-look-around'); await p.waitForTimeout(2500);
 
   // ── Practice tab ──
   await p.evaluate(() => switchTab('practice')); await p.waitForTimeout(600);

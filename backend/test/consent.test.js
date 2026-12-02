@@ -40,3 +40,26 @@ test('expired consent link is refused', async () => {
   t += 15 * 86400000;
   assert.equal((await c.confirm(link.split('#t=')[1], 'Ravi', 'Father')).status, 410);
 });
+
+test('v8.2.3 email consent: we email the parent, the student gets no link; email only; failed send rolls back', async () => {
+  const { createMailer } = require('../lib/mail');
+  assert.equal(createMailer({}).enabled, false, 'off without SMTP keys');
+  const sent = [];
+  const mailer = createMailer({ SMTP_USER: 'jeeforge.support@gmail.com', SMTP_PASS: 'x' }, { sendMail: async (m) => { sent.push(m); return {}; } });
+  const db = new FakeDb();
+  const c = createConsent({ db, now: () => T, publicSiteUrl: 'https://jeeforge.netlify.app', mailer });
+  await c.setDob('kid', '2010-05-05');
+  assert.equal((await c.request('kid', '9876543210')).status, 400, 'mobile not accepted once email is on');
+  const r = await c.request('kid', 'mom@example.com');
+  assert.deepEqual(r, { sent: true });
+  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'mom@example.com');
+  assert.match(sent[0].from, /jeeforge\.support@gmail\.com/);
+  const token = /consent\.html#t=([0-9a-f]{48})/.exec(sent[0].text)[1];
+  assert.equal((await c.confirm(token, 'Asha Sharma', 'mother')).success, true);
+  assert.equal((await c.status('kid')).allowed, true);
+
+  const bad = createConsent({ db, now: () => T, publicSiteUrl: 'https://x', mailer: createMailer({ SMTP_USER: 'a', SMTP_PASS: 'b' }, { sendMail: async () => { throw new Error('smtp down'); } }) });
+  await bad.setDob('kid2', '2010-05-05');
+  assert.equal((await bad.request('kid2', 'dad@example.com')).status, 502);
+  assert.equal((await bad.status('kid2')).consent, 'none', 'nothing left pending after a failed send');
+});

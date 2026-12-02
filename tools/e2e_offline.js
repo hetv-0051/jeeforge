@@ -23,7 +23,7 @@ const srv = http.createServer((req, res) => {
   await p.goto(URL0); await p.waitForTimeout(2500);
   await p.evaluate(() => jfAuthPage('signup'));   // v8.2: sign-in opens on the email page while Google is off await p.fill('#su-name', 'Off'); await p.fill('#su-username', 'offline1'); await p.fill('#su-password', 'goodpass123'); await p.fill('#su-confirm', 'goodpass123');
   await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
-  await p.evaluate(() => { profile.exam = 'JEE_MAIN'; profile.level = 'class12'; profile.name = 'Off'; finishOnboarding(); });
+  await p.evaluate(() => { profile.exam = 'JEE_MAIN'; profile.level = 'dropper'; profile.name = 'Off'; finishOnboarding(); });
   await p.waitForTimeout(9000);
   // Make sure the service worker controls the page, then warm the offline files.
   await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(4000);

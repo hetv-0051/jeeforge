@@ -58,13 +58,17 @@ test('mocks: free 1 per IST month, Plus (basic) 4, pro unlimited', async () => {
   for (let i = 0; i < 5; i++) assert.equal((await u.mock('p')).allowed, true);
 });
 
-test('AI quota from config: free 3/day, max 100/day', async () => {
-  const db = new FakeDb({ users: { m: { plan: { ...proPlan.plan, plan: 'max' } } } });
+test('AI quota from config: free 3/day, Plus 15/day, Pro + Max unlimited (still counted)', async () => {
+  const db = new FakeDb({ users: { m: { plan: { ...proPlan.plan, plan: 'max' } }, p: { plan: { ...proPlan.plan } }, b: { plan: { ...proPlan.plan, plan: 'basic' } } } });
   const u = createUsage({ db, config, now: () => T });
   for (let i = 0; i < 3; i++) assert.equal((await u.aiDoubt('f')).allowed, true);
   assert.equal((await u.aiDoubt('f')).allowed, false);
-  for (let i = 0; i < 100; i++) assert.equal((await u.aiDoubt('m')).allowed, true);
-  assert.equal((await u.aiDoubt('m')).allowed, false);
+  for (let i = 0; i < 15; i++) assert.equal((await u.aiDoubt('b')).allowed, true);
+  assert.equal((await u.aiDoubt('b')).allowed, false);
+  for (let i = 0; i < 300; i++) { const r = await u.aiDoubt('p'); assert.equal(r.allowed, true); assert.equal(r.remaining, null); }
+  for (let i = 0; i < 150; i++) assert.equal((await u.aiDoubt('m')).allowed, true);
+  assert.equal((await db.ref('usage/p/ai/' + istDate(T)).get()).val(), 300, 'Pro use is still counted for the admin dashboard');
+  assert.equal((await u.today('p')).aiLeft, null);
 });
 
 test('cleanChat drops client system prompts, caps length and count', () => {

@@ -15,6 +15,18 @@
     "monthly": 9900,
     "exam_pass": 69900,
     "exam_pass_next": 119900
+   },
+   "classPrices": {
+    "11": {
+     "monthly": 7900,
+     "exam_pass": 49900,
+     "exam_pass_next": 89900
+    },
+    "drop": {
+     "monthly": 14900,
+     "exam_pass": 99900,
+     "exam_pass_next": 169900
+    }
    }
   },
   "pro": {
@@ -24,6 +36,18 @@
     "monthly": 19900,
     "exam_pass": 119900,
     "exam_pass_next": 199900
+   },
+   "classPrices": {
+    "11": {
+     "monthly": 14900,
+     "exam_pass": 89900,
+     "exam_pass_next": 149900
+    },
+    "drop": {
+     "monthly": 24900,
+     "exam_pass": 159900,
+     "exam_pass_next": 259900
+    }
    }
   },
   "max": {
@@ -34,21 +58,19 @@
   }
  },
  "addons": {
-  "parent": {
-   "name": "Parent add-on",
+  "otherclass": {
+   "name": "Other class add-on",
    "requires": "basic",
-   "includedWith": [
-    "max"
-   ],
+   "includedWith": [],
    "prices": {
     "monthly": 4900,
     "exam_pass": 29900,
     "exam_pass_next": 49900
    },
    "features": [
-    "parent_weekly_report",
-    "college_list"
-   ]
+    "other_class"
+   ],
+   "_note": "For a Class 11 or Class 12 student on Plus/Pro: opens the other class's chapters. Dropper plans already have both."
   }
  },
  "durations": {
@@ -76,20 +98,20 @@
    "questionsPerDay": null,
    "pyqPerDay": null,
    "mocksPerMonth": null,
-   "aiDoubtsPerDay": 50,
+   "aiDoubtsPerDay": null,
    "mistakeBookMax": null
   },
   "max": {
    "questionsPerDay": null,
    "pyqPerDay": null,
    "mocksPerMonth": null,
-   "aiDoubtsPerDay": 100,
+   "aiDoubtsPerDay": null,
    "mistakeBookMax": null
   }
  },
  "features": {
   "full_syllabus": "free",
-  "all_solutions": "free",
+  "all_solutions": "basic",
   "formula_physics": "free",
   "daily_practice": "free",
   "topic_tests": "free",
@@ -102,60 +124,143 @@
   "exam_booster": "basic",
   "full_analytics": "basic",
   "weekly_adaptive_plan": "basic",
-  "pyq_jee_advanced": "pro",
+  "pyq_jee_advanced": "basic",
   "concept_notes": "pro",
   "percentile_estimate": "pro",
   "mock_review_report": "pro",
   "replan_after_mock": "pro",
-  "parent_weekly_report": "parent",
-  "college_list": "parent"
+  "college_list": "pro",
+  "other_class": "otherclass"
  },
  "trial": {
   "planId": "pro",
   "days": 7
  },
  "minExamPassDays": 14,
- "_note": "Prices are in paise. null means unlimited. A feature value is the lowest plan that unlocks it, or an add-on id (addons.<id>.features). Plans with no prices are not sold any more but stay valid for people who bought them (Max = legacy). exam_pass ends at examPassEndsAt, exam_pass_next at examPassNextEndsAt. After editing, run node tools/sync_plans.js to refresh /plans.json.",
+ "_note": "Prices are in paise. null means unlimited. A feature value is the lowest plan that unlocks it, or an add-on id (addons.<id>.features). Plans with no prices are not sold any more but stay valid for people who bought them (Max = legacy). exam_pass ends at examPassEndsAt, exam_pass_next at examPassNextEndsAt. After editing, run node tools/sync_plans.js to refresh /plans.json. v8.3: plans.<id>.prices are the Class 12 prices; classPrices.11 / classPrices.drop are Class 11 / Dropper (website only; Play prices are set in Play Console).",
  "play": {
-  "_note": "v8.0 Google Play one-time products for the Android app. Create these product ids in Play Console (Monetize → Products → In-app products) at the same prices as the website. The server maps id → plan/term; the app shows the price Google returns.",
+  "_note": "Google Play one-time products for the Android app. Create each product id in Play Console (Monetize → Products → In-app products) and set its price there: the app shows and charges the price Google returns. 12th = plus_/pro_*, 11th = plus11_/pro11_*, Dropper = plusdrop_/prodrop_*, other-class add-on = otherclass_*. The website (Razorpay) uses classPrices below.",
   "packageName": "com.jeeforge.app",
   "products": {
    "plus_month": {
     "plan": "basic",
-    "term": "monthly"
+    "term": "monthly",
+    "cls": "12"
    },
    "plus_pass": {
     "plan": "basic",
-    "term": "exam_pass"
+    "term": "exam_pass",
+    "cls": "12"
    },
    "plus_pass_next": {
     "plan": "basic",
-    "term": "exam_pass_next"
+    "term": "exam_pass_next",
+    "cls": "12"
    },
    "pro_month": {
     "plan": "pro",
-    "term": "monthly"
+    "term": "monthly",
+    "cls": "12"
    },
    "pro_pass": {
     "plan": "pro",
-    "term": "exam_pass"
+    "term": "exam_pass",
+    "cls": "12"
    },
    "pro_pass_next": {
     "plan": "pro",
-    "term": "exam_pass_next"
+    "term": "exam_pass_next",
+    "cls": "12"
    },
-   "parent_month": {
-    "addon": "parent",
+   "plus11_month": {
+    "plan": "basic",
+    "term": "monthly",
+    "cls": "11"
+   },
+   "plus11_pass": {
+    "plan": "basic",
+    "term": "exam_pass",
+    "cls": "11"
+   },
+   "plus11_pass_next": {
+    "plan": "basic",
+    "term": "exam_pass_next",
+    "cls": "11"
+   },
+   "pro11_month": {
+    "plan": "pro",
+    "term": "monthly",
+    "cls": "11"
+   },
+   "pro11_pass": {
+    "plan": "pro",
+    "term": "exam_pass",
+    "cls": "11"
+   },
+   "pro11_pass_next": {
+    "plan": "pro",
+    "term": "exam_pass_next",
+    "cls": "11"
+   },
+   "plusdrop_month": {
+    "plan": "basic",
+    "term": "monthly",
+    "cls": "drop"
+   },
+   "plusdrop_pass": {
+    "plan": "basic",
+    "term": "exam_pass",
+    "cls": "drop"
+   },
+   "plusdrop_pass_next": {
+    "plan": "basic",
+    "term": "exam_pass_next",
+    "cls": "drop"
+   },
+   "prodrop_month": {
+    "plan": "pro",
+    "term": "monthly",
+    "cls": "drop"
+   },
+   "prodrop_pass": {
+    "plan": "pro",
+    "term": "exam_pass",
+    "cls": "drop"
+   },
+   "prodrop_pass_next": {
+    "plan": "pro",
+    "term": "exam_pass_next",
+    "cls": "drop"
+   },
+   "otherclass_month": {
+    "addon": "otherclass",
     "term": "monthly"
    },
-   "parent_pass": {
-    "addon": "parent",
+   "otherclass_pass": {
+    "addon": "otherclass",
     "term": "exam_pass"
    },
-   "parent_pass_next": {
-    "addon": "parent",
+   "otherclass_pass_next": {
+    "addon": "otherclass",
     "term": "exam_pass_next"
    }
+  }
+ },
+ "classes": {
+  "11": {
+   "name": "Class 11",
+   "short": "11th",
+   "chapters": "Class 11 chapters"
+  },
+  "12": {
+   "name": "Class 12",
+   "short": "12th",
+   "chapters": "Class 12 chapters"
+  },
+  "drop": {
+   "name": "Dropper",
+   "short": "Dropper",
+   "chapters": "Class 11 + 12 chapters"
   }
  },
  "_source": "static copy of backend/plans.config.json — display only"

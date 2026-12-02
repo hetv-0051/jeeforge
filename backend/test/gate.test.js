@@ -22,7 +22,10 @@ function claims(uid, over) {
 }
 // uid → { plan, exam }
 const USERS = {
-  pro_main: { plan: { plan: 'pro', planExpiresAt: NOW + 30 * DAY }, exam: { exam: 'JEE_MAIN', changes: 0, setAt: 1 } },
+  // v8.3: the Advanced section is for JEE Advanced students on Plus or Pro (pro_main is a JEE Advanced student despite the old name)
+  pro_main: { plan: { plan: 'pro', planExpiresAt: NOW + 30 * DAY }, exam: { exam: 'JEE_ADV', changes: 0, setAt: 1 } },
+  basic_adv: { plan: { plan: 'basic', planExpiresAt: NOW + 30 * DAY }, exam: { exam: 'JEE_ADV', changes: 0, setAt: 1 } },
+  pro_jeemain: { plan: { plan: 'pro', planExpiresAt: NOW + 30 * DAY }, exam: { exam: 'JEE_MAIN', changes: 0, setAt: 1 } },
   pro_adv:  { plan: { plan: 'max', planExpiresAt: NOW + 30 * DAY }, exam: { exam: 'JEE_ADV', changes: 1, setAt: 1 } },
   pro_neet: { plan: { plan: 'pro', planExpiresAt: NOW + 2 * 3600000 }, exam: { exam: 'NEET', changes: 0, setAt: 1 } },
   basic:    { plan: { plan: 'basic', planExpiresAt: NOW + 30 * DAY }, exam: { exam: 'JEE_MAIN', changes: 0, setAt: 1 } },
@@ -109,15 +112,19 @@ test('gate: no token, bad tokens', async () => {
   assert.strictEqual((await run('/data/pyq/practice_ADV.json', 'Bearer ' + forged)).status, 401);
 });
 
-test('gate: plan rules (free, basic, expired, no exam record → 403)', async () => {
-  for (const u of ['free', 'basic', 'expired', 'noexam']) {
+test('gate: plan rules (free, expired, no exam record → 403; JEE Main students → not for your exam)', async () => {
+  for (const u of ['free', 'expired', 'noexam']) {
     const d = await run('/data/pyq/practice_ADV.json', await bearer(u));
-    assert.strictEqual(d.allow, false, u); assert.strictEqual(d.status, 403, u); assert.strictEqual(d.body.error, 'pro_required', u);
+    assert.strictEqual(d.allow, false, u); assert.strictEqual(d.status, 403, u);
+  }
+  for (const u of ['basic', 'pro_jeemain']) {
+    const d = await run('/data/pyq/practice_ADV.json', await bearer(u));
+    assert.strictEqual(d.allow, false, u + ': JEE Main students have no Advanced section'); assert.strictEqual(d.status, 403, u);
   }
 });
 
-test('gate: Pro JEE student gets Advanced, not the NEET pack', async () => {
-  for (const u of ['pro_main', 'pro_adv']) {
+test('gate: JEE Advanced student on Plus or Pro gets Advanced, not the NEET pack', async () => {
+  for (const u of ['pro_main', 'pro_adv', 'basic_adv']) {
     for (const p of ['/data/pyq/practice_ADV.json', '/data/pyq/JEE_ADV/2023_P1.json', '/data/pyq/img/adv/a.webp', '/data/pyq/fig/x.webp', '/api/gate'])
       assert.strictEqual((await run(p, await bearer(u))).allow, true, u + ' ' + p);
     const d = await run('/data/pyq/practice_JEE_PC.json', await bearer(u));

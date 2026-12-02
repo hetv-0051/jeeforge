@@ -7,7 +7,10 @@ const { chromium } = require('playwright'); const fs = require('fs'); const cryp
 const ROOT = require('path').join(__dirname, '..');
 let fails = 0;
 const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (info !== undefined ? ' ' + JSON.stringify(info).slice(0, 400) : '')); if (!cond) fails++; };
-const PLAY = { plus_month: 99, plus_pass: 699, plus_pass_next: 1199, pro_month: 199, pro_pass: 1199, pro_pass_next: 1999, parent_month: 49, parent_pass: 299, parent_pass_next: 499 };
+const PLAY = { plus_month: 99, plus_pass: 699, plus_pass_next: 1199, pro_month: 199, pro_pass: 1199, pro_pass_next: 1999,
+  plus11_month: 79, plus11_pass: 499, plus11_pass_next: 899, pro11_month: 149, pro11_pass: 899, pro11_pass_next: 1499,
+  plusdrop_month: 149, plusdrop_pass: 999, plusdrop_pass_next: 1699, prodrop_month: 249, prodrop_pass: 1599, prodrop_pass_next: 2599,
+  otherclass_month: 49, otherclass_pass: 299, otherclass_pass_next: 499 };   // v8.3: one product per class (parent add-on removed)
 
 (async () => {
   const b = await chromium.launch();
@@ -117,7 +120,7 @@ const PLAY = { plus_month: 99, plus_pass: 699, plus_pass_next: 1199, pro_month: 
   // ── Plans with Google Play prices ──
   await p.evaluate(() => showUpgradeSheet(null)); await p.waitForTimeout(1200);
   const prod = await cmds('products');
-  check('plans: asks Google Play for the 9 product prices', prod.length >= 1 && prod[0].args.ids.length === 9 && prod[0].args.ids.includes('pro_pass_next'));
+  check('plans: asks Google Play for all 21 product prices (3 classes + other-class add-on)', prod.length >= 1 && prod[0].args.ids.length === 21 && prod[0].args.ids.includes('pro_pass_next') && prod[0].args.ids.includes('plus11_month'));
   const sheet = (await p.evaluate(() => document.getElementById('jfx-plans').innerText)).replace(/\s+/g, ' ');
   check('plans: shows Play prices (Plus ₹699.00, Pro ₹1,199.00 for the 2027 pass)', /Get Plus · ₹699\.00/.test(sheet) && /Get Pro · ₹1,199\.00/.test(sheet), sheet.slice(0, 300));
   check('plans: "Paid through Google Play", no Razorpay, no "Ask a parent to pay"', /Paid through Google Play/.test(sheet) && !/Razorpay/i.test(sheet) &&

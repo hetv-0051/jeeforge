@@ -1,4 +1,4 @@
-/* JEEForge v6.4 — question quality */
+/* JEEForge v8.2.3 (file history: v6.4 question quality) */
 
 /* ═══════════════════════════════════════════════════
    BACKEND REQUIRED — DO NOT SKIP
@@ -82,8 +82,8 @@ const JF_CONFIG = {
   // v7.6.1: the API runs on this same site as a Netlify Function at /v1 (tools' local test host keeps its mock API).
   backendUrl:       (location.hostname === 'jeeforge.test' ? 'https://api.jeeforge.example' : location.origin + '/v1'),
   // Admins are granted via Firebase custom claim (backend/scripts/set-admin.js), not by username.
-  appVersion:       '7.5.2',
-  buildDate:        '2026-11-21'
+  appVersion:       '8.2.3',
+  buildDate:        '2026-12-01'
 };
 /* ══════════════════════════════ */
 
@@ -111,16 +111,16 @@ function jfTermLabel(term, cfg) {
 }
 function jfTermOpen(term, cfg) { cfg = cfg || JF_PLAN_CONFIG || {}; return term === 'exam_pass' ? !!cfg.examPassOpen : term === 'exam_pass_next' ? !!cfg.examPassNextOpen : true; }
 const JF_FEATURE_LABEL = {
-  full_syllabus: 'Full Class 11 + 12 syllabus', all_solutions: 'Solutions for every question',
+  full_syllabus: 'Full syllabus of your class', all_solutions: 'Step-by-step solutions for every question',
   daily_practice: 'Daily practice set', topic_tests: 'Topic tests', sectional_tests: 'Sectional tests',
   formula_physics: 'Physics formula library', formula_all: 'Formula library, all subjects',
   pyq_jee_main_neet: 'All PYQs for your exam (JEE Main or NEET)', chapter_analytics: 'Chapter accuracy',
-  pyq_jee_advanced: 'JEE Advanced PYQs', spaced_revision: 'Spaced revision',
+  pyq_jee_advanced: 'JEE Advanced section (PYQs + mocks, for JEE Advanced students)', spaced_revision: 'Spaced revision',
   weak_chapter_drills: 'Weak-chapter drills', exam_booster: 'Exam Booster',
   full_analytics: 'Time, difficulty and weak-chapter analytics', weekly_adaptive_plan: 'Countdown study plan to exam day',
   concept_notes: 'Concept notes', mock_review_report: 'Mock skip-and-attempt review',
   percentile_estimate: 'Rank & percentile estimate after mocks', college_list: 'College list',
-  replan_after_mock: 'Study plan rebuilt after every mock', parent_weekly_report: 'Parent progress link'
+  replan_after_mock: 'Study plan rebuilt after every mock', other_class: 'Chapters of the other class (11 ↔ 12)'
 };
 // Not built yet → never shown as a paid benefit until it ships.
 const JF_FEATURE_NOT_BUILT = new Set([]);   // v6.7: all listed features are built
@@ -152,12 +152,12 @@ function jfPlanName(id) {
   const p = JF_PLAN_CONFIG && (JF_PLAN_CONFIG.plans[id] || (JF_PLAN_CONFIG.addons || {})[id]);
   if (p) return p.name;
   if (id === 'basic') return 'Plus';
-  if (id === 'parent') return 'Parent add-on';
+  if (id === 'otherclass') return 'Other class add-on';
   return id.charAt(0).toUpperCase() + id.slice(1);
 }
 /* v7.9 add-ons (users/{uid}/addons, written by the server after payment). */
 let _jfAddons = {};
-function jfIsAddon(id) { return !!(JF_PLAN_CONFIG ? (JF_PLAN_CONFIG.addons || {})[id] : id === 'parent'); }
+function jfIsAddon(id) { return !!(JF_PLAN_CONFIG ? (JF_PLAN_CONFIG.addons || {})[id] : id === 'otherclass'); }
 function jfAddonActive(id) { const r = _jfAddons && _jfAddons[id]; return !!(r && r.expiresAt > Date.now()); }
 function jfPlanRank(id) {
   const p = JF_PLAN_CONFIG && JF_PLAN_CONFIG.plans[id];
@@ -169,12 +169,12 @@ function jfLimit(planId, key) {
 }
 function jfCheapestPrice(planId) {
   const p = JF_PLAN_CONFIG && JF_PLAN_CONFIG.plans[planId];
-  const vals = p ? Object.values(p.prices) : [];
+  const vals = p ? Object.values(typeof jfPlanPrices === 'function' ? jfPlanPrices(planId) : p.prices) : [];
   return vals.length ? Math.min.apply(null, vals) : null;
 }
 
 
-const JF_FEATURE_FALLBACK = {"full_syllabus": "free", "all_solutions": "free", "formula_physics": "free", "daily_practice": "free", "topic_tests": "free", "sectional_tests": "free", "formula_all": "free", "chapter_analytics": "free", "pyq_jee_main_neet": "basic", "spaced_revision": "basic", "weak_chapter_drills": "basic", "exam_booster": "basic", "full_analytics": "basic", "weekly_adaptive_plan": "basic", "pyq_jee_advanced": "pro", "concept_notes": "pro", "percentile_estimate": "pro", "mock_review_report": "pro", "replan_after_mock": "pro", "parent_weekly_report": "parent", "college_list": "parent"}   // copy of backend/plans.config.json features
+const JF_FEATURE_FALLBACK = {"full_syllabus": "free", "all_solutions": "basic", "formula_physics": "free", "daily_practice": "free", "topic_tests": "free", "sectional_tests": "free", "formula_all": "free", "chapter_analytics": "free", "pyq_jee_main_neet": "basic", "spaced_revision": "basic", "weak_chapter_drills": "basic", "exam_booster": "basic", "full_analytics": "basic", "weekly_adaptive_plan": "basic", "pyq_jee_advanced": "basic", "concept_notes": "pro", "percentile_estimate": "pro", "mock_review_report": "pro", "replan_after_mock": "pro", "college_list": "pro", "other_class": "otherclass"}   // copy of backend/plans.config.json features
 function isPlanAllowed(feature) {
   const key = JF_LEGACY_FEATURE[feature] || feature;
   const feats = (JF_PLAN_CONFIG && JF_PLAN_CONFIG.features) || JF_FEATURE_FALLBACK;   // never 'everything unlocked' when /plans is unreachable
@@ -213,7 +213,7 @@ async function jfStartTrial() {
 }
 async function jfAskParent(planId, term) {
   if (!_jfUser) { showToast('Sign in first.', 'warn'); return; }
-  if (!(await jfEnsureDetails())) return;
+  if (!(await jfEnsureDetails(true))) return;
   try {
     const r = await jfApi('/parent-link', { planId, term });
     const pd = _jfDetails && _jfDetails.details;
@@ -236,15 +236,15 @@ function _jfPlanCardsHTML(currentPlan) {
   const cfg = JF_PLAN_CONFIG;
   if (!cfg) return '<div style="padding:16px;text-align:center;color:var(--text3);font-size:13px;">Plans are unavailable right now. Check your connection and try again.</div>';
   const curRank = jfPlanRank(currentPlan);
-  const paid = Object.keys(cfg.plans).filter(id => cfg.plans[id].rank > 0 && Object.keys(cfg.plans[id].prices || {}).length).sort((a, b) => cfg.plans[a].rank - cfg.plans[b].rank);
+  const paid = Object.keys(cfg.plans).filter(id => cfg.plans[id].rank > 0 && Object.keys((typeof jfPlanPrices === 'function' ? jfPlanPrices(id) : cfg.plans[id].prices) || {}).length).sort((a, b) => cfg.plans[a].rank - cfg.plans[b].rank);
   return paid.map(pid => {
-    const p = cfg.plans[pid], st = JF_PLAN_STYLE[pid] || JF_PLAN_STYLE.free, lim = cfg.limits[pid] || {};
+    const p = Object.assign({}, cfg.plans[pid], { prices: typeof jfPlanPrices === 'function' ? jfPlanPrices(pid) : cfg.plans[pid].prices }), st = JF_PLAN_STYLE[pid] || JF_PLAN_STYLE.free, lim = cfg.limits[pid] || {};
     const isCurrent = pid === currentPlan;
     const lower = p.rank < curRank;
     const perks = [];
     perks.push(lim.questionsPerDay == null ? 'Unlimited questions' : lim.questionsPerDay + ' questions a day');
     perks.push(lim.mocksPerMonth == null ? 'All full mock tests' : lim.mocksPerMonth + ' full mock tests a month');
-    perks.push(lim.aiDoubtsPerDay + ' AI doubts a day');
+    perks.push(lim.aiDoubtsPerDay == null ? 'Unlimited Lakshya AI chat' : lim.aiDoubtsPerDay + ' Lakshya AI questions a day');
     Object.keys(cfg.features).forEach(f => {
       if (cfg.features[f] === pid && !JF_FEATURE_NOT_BUILT.has(f) && JF_FEATURE_LABEL[f]) perks.push(JF_FEATURE_LABEL[f]);
     });
@@ -980,45 +980,110 @@ function injectCustomQuestionsToPool() {
    AI RESPONSE RENDERING — XSS-safe (no innerHTML with raw AI text)
    ═══════════════════════════════════════════════════ */
 function renderAIResponseSafe(container, text) {
+  /* v8.2.3: tidy, XSS-safe formatting of AI answers. The model writes a little Markdown (**bold**, "1." steps,
+     "-" bullets, # headings, `code`) and LaTeX ($…$, $$…$$, \(…\), \[…\]). Everything is built with DOM nodes and
+     textContent — never innerHTML with AI text — so stray stars and hashes no longer show and nothing can inject HTML. */
   container.innerHTML = '';
+  container.classList.add('ai-md');
   if (!text) return;
-  const paragraphs = text.split(/\n\n+/);
-  paragraphs.forEach(para => {
-    para = para.trim();
-    if (!para) return;
-    const p = document.createElement('p');
-    p.style.cssText = 'margin-bottom:10px;font-size:14px;line-height:1.7;color:var(--text);';
-    // Render inline code between backticks
-    const parts = para.split(/`([^`]+)`/);
-    parts.forEach((part, i) => {
-      if (i % 2 === 1) {
-        const code = document.createElement('code');
-        code.textContent = part;
-        code.style.cssText = 'font-family:JetBrains Mono,monospace;font-size:12px;background:var(--card2);padding:2px 5px;border-radius:4px;color:var(--accent);';
-        p.appendChild(code);
-      } else {
-        // Try to render math between $ signs
-        const mathParts = part.split(/\$([^$]+)\$/);
-        mathParts.forEach((mp, j) => {
-          if (j % 2 === 1) {
-            // Math expression
-            const span = document.createElement('span');
-            try {
-              if (typeof katex !== 'undefined') {
-                katex.render(mp, span, { throwOnError: false, displayMode: false });
-              } else {
-                span.textContent = mp;
-              }
-            } catch(e) { span.textContent = mp; }
-            p.appendChild(span);
-          } else if (mp) {
-            p.appendChild(document.createTextNode(mp));
-          }
-        });
-      }
+  const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+  const math = (tex, display) => {
+    const span = el('span', display ? 'ai-math-block' : 'ai-math');
+    try {
+      if (typeof katex !== 'undefined') katex.render(tex, span, { throwOnError: false, displayMode: !!display });
+      else span.textContent = tex;
+    } catch (e) { span.textContent = tex; }
+    return span;
+  };
+  const RE = /(`[^`\n]+`)|(\$\$[^$]+\$\$)|(\$[^$\n]+?\$)|(\*\*[^*\n]+?\*\*)|(__[^_\n]+?__)|(\*[^*\s\n][^*\n]*?\*)|(\b_[^_\s\n][^_\n]*?_\b)/g;
+  const plain = (parent, str) => {
+    // leftovers that are not formatting: lone ** / * pairs that did not match, trailing # marks
+    const t = str.replace(/\*\*/g, '').replace(/(^|\s)\*(?=\s|$)/g, '$1');
+    if (t) parent.appendChild(document.createTextNode(t));
+  };
+  function inline(parent, str) {
+    let last = 0, m;
+    RE.lastIndex = 0;
+    const s = String(str);
+    const parts = [];
+    while ((m = RE.exec(s))) { parts.push([m.index, m[0], m]); if (m[0] === '') RE.lastIndex++; }
+    parts.forEach(([i, tok, mm]) => {
+      if (i < last) return;
+      plain(parent, s.slice(last, i));
+      if (mm[1]) { const c = el('code'); c.textContent = tok.slice(1, -1); parent.appendChild(c); }
+      else if (mm[2]) parent.appendChild(math(tok.slice(2, -2), true));
+      else if (mm[3]) parent.appendChild(math(tok.slice(1, -1), false));
+      else if (mm[4] || mm[5]) { const b = el('strong'); inline(b, tok.slice(2, -2)); parent.appendChild(b); }
+      else if (mm[6] || mm[7]) { const em = el('em'); inline(em, tok.slice(1, -1)); parent.appendChild(em); }
+      last = i + tok.length;
     });
-    container.appendChild(p);
-  });
+    plain(parent, s.slice(last));
+  }
+
+  let t = String(text).replace(/\r\n?/g, '\n')
+    .replace(/\\\[([\s\S]+?)\\\]/g, (x, m) => '$$' + m.trim() + '$$')
+    .replace(/\\\(([\s\S]+?)\\\)/g, (x, m) => '$' + m.trim() + '$');
+  const lines = t.split('\n');
+  let list = null, para = null;
+  const close = () => { list = null; para = null; };
+  // "Answer:", "Exam tip:", "Chapter:" lines get their own look
+  const KIND = [
+    [/^(?:\*\*|__)?\s*(?:final\s+)?answer\s*[:：]/i, 'ai-answer'],
+    [/^(?:\*\*|__)?\s*(?:exam\s+)?tip\s*[:：]/i, 'ai-tip'],
+    [/^(?:\*\*|__)?\s*chapter\s*[:：]/i, 'ai-chapter']
+  ];
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i], line = raw.trim();
+    if (!line) { close(); continue; }
+    if (/^```/.test(line)) {                                   // code block
+      close();
+      const pre = el('pre', 'ai-code'), code = el('code'), buf = [];
+      while (++i < lines.length && !/^```/.test(lines[i].trim())) buf.push(lines[i]);
+      code.textContent = buf.join('\n'); pre.appendChild(code); container.appendChild(pre); continue;
+    }
+    if (/^\$\$/.test(line) && !/^\$\$[\s\S]+\$\$$/.test(line)) { // display math over several lines
+      close();
+      const buf = [line.replace(/^\$\$/, '')];
+      while (++i < lines.length && !/\$\$\s*$/.test(lines[i])) buf.push(lines[i]);
+      if (i < lines.length) buf.push(lines[i].replace(/\$\$\s*$/, ''));
+      container.appendChild(math(buf.join('\n').trim(), true)); continue;
+    }
+    if (/^(-{3,}|\*{3,}|_{3,}|={3,})$/.test(line)) { close(); continue; }    // horizontal rules: just spacing
+    if (/^\|.*\|$/.test(line)) {                                // simple table
+      close();
+      const rows = [];
+      for (; i < lines.length && /^\|.*\|$/.test(lines[i].trim()); i++) rows.push(lines[i].trim());
+      i--;
+      const wrap = el('div', 'ai-table'), table = el('table');
+      rows.filter((r) => !/^\|[\s:|-]+\|$/.test(r)).forEach((r, ri) => {
+        const tr = el('tr');
+        r.slice(1, -1).split('|').forEach((c) => { const td = el(ri === 0 ? 'th' : 'td'); inline(td, c.trim()); tr.appendChild(td); });
+        table.appendChild(tr);
+      });
+      wrap.appendChild(table); container.appendChild(wrap); continue;
+    }
+    let m = /^#{1,6}\s+(.+?)\s*#*$/.exec(line);
+    if (m) { close(); const h = el('div', 'ai-h'); inline(h, m[1].replace(/^\*\*(.*)\*\*$/, '$1')); container.appendChild(h); continue; }
+    m = /^(?:[-*•+])\s+(.+)$/.exec(line);
+    if (m) {
+      if (!list || list.tagName !== 'UL') { list = el('ul'); container.appendChild(list); para = null; }
+      const li = el('li'); inline(li, m[1]); list.appendChild(li); continue;
+    }
+    m = /^(\d{1,3})[.)]\s+(.+)$/.exec(line);
+    if (m) {
+      if (!list || list.tagName !== 'OL') { list = el('ol'); list.start = parseInt(m[1], 10) || 1; container.appendChild(list); para = null; }
+      const li = el('li'); inline(li, m[2]); list.appendChild(li); continue;
+    }
+    if (list && /^\s{2,}\S/.test(raw) && list.lastChild) {     // continuation of a list item
+      list.lastChild.appendChild(document.createTextNode(' ')); inline(list.lastChild, line); continue;
+    }
+    const kind = (KIND.find((k) => k[0].test(line)) || [])[1];
+    if (kind) { close(); const d = el('div', 'ai-box ' + kind); inline(d, line); container.appendChild(d); continue; }
+    list = null;
+    if (!para) { para = el('p'); container.appendChild(para); }
+    else para.appendChild(el('br'));
+    inline(para, line);
+  }
 }
 
 window.addEventListener('error', function(e){
@@ -1598,7 +1663,7 @@ function jfShowDobSheet(onDone) {
   const max = new Date(Date.now() - 10 * 365.25 * 86400000).toISOString().slice(0, 10);
   _jfSheet('jf-dob-sheet', `
     <div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:6px;">Your date of birth</div>
-    <div style="font-size:13px;color:var(--text3);line-height:1.6;margin-bottom:14px;">Asked once, for cloud backup, the AI doubt solver and payments. If you are under 18, a parent will be asked to approve cloud backup and the AI doubt solver. You can keep practising either way.</div>
+    <div style="font-size:13px;color:var(--text3);line-height:1.6;margin-bottom:14px;">Asked once, for cloud backup, Lakshya (AI chat) and payments. If you are under 18, a parent will be asked to approve cloud backup and the AI doubt solver. You can keep practising either way.</div>
     <input type="date" id="jf-dob" max="${max}" aria-label="Date of birth" style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;background:var(--card2);color:var(--text);"/>
     <div id="jf-dob-err" style="color:var(--danger);font-size:12px;margin-top:6px;"></div>
     <button data-onclick="jfSubmitDob()" style="width:100%;margin-top:12px;padding:13px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;cursor:pointer;">Continue</button>
@@ -1622,10 +1687,10 @@ async function jfSubmitDob() {
 function jfShowParentConsentSheet() {
   _jfSheet('jf-consent-sheet', `
     <div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:6px;">Ask a parent to approve</div>
-    <div style="font-size:13px;color:var(--text3);line-height:1.6;margin-bottom:14px;">Because you are under 18, Indian law (DPDP Act) needs a parent's OK before we back up your progress to the cloud or use the AI doubt solver. Practice works without it.</div>
-    <input id="jf-parent-contact" placeholder="Parent's email or mobile number" aria-label="Parent's email or mobile" style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;background:var(--card2);color:var(--text);"/>
+    <div style="font-size:13px;color:var(--text3);line-height:1.6;margin-bottom:14px;">Because you are under 18, Indian law (DPDP Act) needs a parent's OK before we back up your progress to the cloud or use Lakshya, the AI chat. Practice works without it.</div>
+    <input id="jf-parent-contact" type="email" inputmode="email" autocomplete="off" placeholder="Parent's email address" aria-label="Parent's email address" style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;background:var(--card2);color:var(--text);"/>
     <div id="jf-consent-err" style="color:var(--danger);font-size:12px;margin-top:6px;"></div>
-    <button data-onclick="jfSendConsentLink()" style="width:100%;margin-top:12px;padding:13px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;cursor:pointer;">Send approval link</button>
+    <button data-onclick="jfSendConsentLink()" style="width:100%;margin-top:12px;padding:13px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;cursor:pointer;">Email my parent</button>
     <button data-onclick="document.getElementById('jf-consent-sheet').remove()" style="width:100%;margin-top:8px;padding:10px;border:none;background:none;color:var(--text3);font-weight:700;cursor:pointer;">Later</button>`);
 }
 async function jfSendConsentLink() {
@@ -1633,6 +1698,11 @@ async function jfSendConsentLink() {
   const err = document.getElementById('jf-consent-err');
   try {
     const r = await jfApi('/consent/request', { parentContact: c });
+    if (r.sent) {   // v8.2.3: we emailed the parent; the link never passes through the student
+      document.getElementById('jf-consent-sheet').remove();
+      showToast('Approval email sent to your parent. Ask them to check their inbox (and spam).', 'success');
+      return;
+    }
     const text = 'Hi! I am using JEEForge for JEE/NEET practice. Please approve my account here (takes 1 minute): ' + r.link;
     document.getElementById('jf-consent-sheet').remove();
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) {} }
@@ -1886,6 +1956,7 @@ async function sendDoubt() {
     const answer = (r.answer || '').trim() || 'Sorry, I could not generate a response.';
     _removeTypingIndicator(typingId);
     _appendDoubtMsg(answer, 'ai');
+    try { if (typeof jfLakshyaQuota === 'function') jfLakshyaQuota(r.remaining); } catch (e) {}
     _doubtHistory.push({ role: 'assistant', content: answer });
     if (_doubtHistory.length > 6) _doubtHistory = _doubtHistory.slice(-6);
     try {
@@ -1896,9 +1967,13 @@ async function sendDoubt() {
     } catch (e) {}
   } catch (e) {
     _removeTypingIndicator(typingId);
-    let t = '⚠️ Could not reach AI. Check your internet and try again.';
-    if (e.status === 429) { t = 'You have used today\'s AI doubts. They reset at midnight.'; if (!isPlanAtLeast('max')) showUpgradeSheet(); }
-    if (e.status === 503) t = 'The doubt solver is not available right now. Please try again later.';
+    let t = '⚠️ Lakshya could not be reached. Check your internet and try again.';
+    if (e.status === 429) {
+      // v8.2.3: two kinds of 429 — the per-minute burst limit (any plan) and the daily limit (Free / Plus; Pro is unlimited).
+      if ((e.data && e.data.code === 'rate_limited') || /at once|minute/i.test(e.message || '')) t = 'Too many doubts at once. Wait a minute, then ask again.';
+      else { t = 'You have used today\'s Lakshya questions. They reset at midnight. Pro has unlimited Lakshya chat.'; if (!isPlanAtLeast('pro')) showUpgradeSheet(); try { jfLakshyaQuota(0); } catch (x) {} }
+    }
+    if (e.status === 503) t = 'Lakshya is not available right now. Please try again later.';
     if (e.status === 451) { t = e.message; setTimeout(() => (_jfConsent.dobSet ? jfShowParentConsentSheet() : jfShowDobSheet()), 400); }
     _appendDoubtMsg(t, 'ai');
   }
@@ -1924,7 +1999,26 @@ function authSwitchTab(tab) { jfAuthPage(tab === 'signup' ? 'signup' : 'signin')
 
 /* v8.1 sign-in pages: welcome · google · signin · signup · forgot. Only one shows at a time. */
 const _JF_AUTH_TITLES = { signin: 'Sign in', signup: 'Create your free account', forgot: 'Reset your password' };
+/* v8.2.3: show / hide the typed password (sign in + create account). */
+function jfTogglePw(btn) {
+  const inp = btn && btn.parentNode && btn.parentNode.querySelector('input');
+  if (!inp) return;
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.setAttribute('aria-pressed', String(show));
+  btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  btn.classList.toggle('on', show);
+  try { inp.focus({ preventScroll: true }); const n = inp.value.length; inp.setSelectionRange(n, n); } catch (e) {}
+}
+function _jfHidePasswords() {
+  document.querySelectorAll('#auth-screen .auth-pw-wrap').forEach((w) => {
+    const i = w.querySelector('input'), b = w.querySelector('.auth-pw-eye');
+    if (i) i.type = 'password';
+    if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Show password'); }
+  });
+}
 function jfAuthPage(name) {
+  _jfHidePasswords();
   const $ = (id) => document.getElementById(id);
   const gOff = !(typeof JF_CONFIG !== 'undefined' && JF_CONFIG.googleSignIn);
   const scr = $('auth-screen'); if (scr) scr.classList.toggle('jf-google-off', gOff);
@@ -2131,7 +2225,6 @@ function startOnboardingWithName(name, username) {
 
 // ═══════════════════════════════════════════════════════════════
 // ENHANCED NOTES DATA — Formulas, Equations, Reactions, Topics
-// Made by V.het 🐻‍❄️
 // ═══════════════════════════════════════════════════════════════
 const ENHANCED_NOTES = {
   physics: [
@@ -5477,7 +5570,13 @@ async function jfCountQuestion(mode, questionId) {
     _jfCountedToday.add(key);
     return r;
   } catch (e) {
-    if (e.status === 429) { _jfUsageBlocked = { date: _jfIstDate(), limit: mode === 'pyq' ? 'pyq' : 'questions' }; return { allowed: false }; }
+    // v8.2.3: only the server's real daily limit blocks practice ({allowed:false, limit:'questionsPerDay'|'pyqPerDay'}).
+    // A "too many requests" 429 (shared Wi-Fi / mobile IP, quick taps) used to block the whole day for everyone.
+    if (e.status === 429 && e.data && e.data.allowed === false && /PerDay$/.test(e.data.limit || '')) {
+      _jfUsageBlocked = { date: _jfIstDate(), limit: e.data.limit === 'pyqPerDay' ? 'pyq' : 'questions' };
+      return { allowed: false };
+    }
+    return { allowed: true, offline: true };   // rate limit / network error: don't block studying (not marked counted)
     return { allowed: true, offline: true };   // network error: don't block studying
   }
 }
@@ -5716,24 +5815,22 @@ function renderQuizResult(){
       ${q.src?`<div style="margin-top:8px;font-size:11px;color:var(--text3);">📖 Source: ${q.pyq&&typeof JF_EXAM_BODY!=='undefined'&&JF_EXAM_BODY[q.pyq.exam]?`<b style="color:var(--accent);">Real ${JF_EXAM_BODY[q.pyq.exam]} exam question</b> · `:''}${jfEsc(jfSrcLabel(q.src))}</div>`:''}${typeof jfSimilarHTML==='function'?jfSimilarHTML(q):''}
     </div>
     <button data-onclick="nextQuestion()" class="btn-primary" style="margin-top:14px;">Next Question →</button>
-    ${isPlanAtLeast('pro')
-      ? `<button data-onclick="openDoubtSolver('Explain this: ${(q&&q.q||'').replace(/`/g,'').replace(/'/g,'').substring(0,60)}')"
-           style="width:100%;padding:12px;background:var(--card);border:1.5px solid var(--accent);
-           border-radius:12px;color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;margin-top:6px;">
-           🤖 Explain this to me (AI)
-         </button>`
-      : `<button data-onclick="openPlanSheet('pro')"
-           style="width:100%;padding:12px;background:var(--card);border:1.5px solid var(--border);
-           border-radius:12px;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;margin-top:6px;">
-           🔒 AI Doubt Solver — Pro only
-         </button>`
-    }
+    <button data-onclick="jfAskLakshyaAbout(${jfEsc(JSON.stringify(String(q.id)))})" class="lk-ask-btn">Ask Lakshya about this question</button>
   `;
 }
 
+/* v8.3: solutions are for subscribers (feature all_solutions = Plus). Free students see why and how to unlock.
+   The right/wrong answer is still shown; only the worked solution and key concept are locked. */
+function jfSolLocked(){ return typeof can==='function' && !can('all_solutions'); }
+function jfSolLockHTML(){
+  return '<div class="jf-sol-lock"><div class="jf-sol-lock-ic">🔒</div><div class="jf-sol-lock-t">Subscribe to see the solution</div>'
+    + '<div class="jf-sol-lock-s">Step-by-step solutions and key concepts for every question come with Plus and Pro.</div>'
+    + '<button class="jf-sol-lock-b" data-onclick="showUpgradeSheet(\'all_solutions\')">See plans</button></div>';
+}
 function toggleSolution(){
   const box=document.getElementById('sol-box');
   const btn=document.getElementById('sol-btn');
+  if(box && jfSolLocked()){ box.innerHTML=jfSolLockHTML(); box.style.background='var(--card2)'; box.style.borderColor='var(--border)'; }
   showSol=!showSol;
   box.style.display=showSol?'block':'none';
   btn.textContent=showSol?'Hide Solution':'View Solution';
@@ -6076,10 +6173,10 @@ function renderNotes(){
     }
   });
   
-  // Made by V.het footer in notes
+  // Version footer in notes
   const footer=document.createElement('div');
   footer.style.cssText='text-align:center;padding:20px;font-size:12px;color:var(--text3);font-weight:600;';
-  footer.innerHTML='made by <span style="color:#1D6AE5;">V.het</span> with <span style="color:#1D6AE5;">AI</span> · JEEForge v4.2';
+  footer.textContent='JEEForge v8.2.3';
   nc.appendChild(footer);
   nc.appendChild(Object.assign(document.createElement('div'),{className:'spacer'}));
 }
@@ -6220,26 +6317,10 @@ function renderProgress(){
     </div>`;
   }).join('');
   
-  // Priority topics
-  const weakFlat=Object.values(weakChapSel).flat();
+  // v8.3 Weak chapters: marked + detected (accuracy), shown separately for Class 11 and Class 12 (only open classes).
   const ptSection=document.getElementById('priority-topics-section');
-  if(weakFlat.length>0){
-    ptSection.innerHTML=`
-      <div class="sec-head">Priority Topics</div>
-      ${Object.entries(weakChapSel).filter(([,v])=>v.length>0).map(([subj,chs])=>`
-        <div class="card" style="padding:14px 16px;margin-bottom:10px;">
-          <div style="font-size:14px;font-weight:800;color:${SYLLABUS[subj].color};margin-bottom:8px;">${SYLLABUS[subj].icon} ${SYLLABUS[subj].name}</div>
-          ${chs.map(ch=>`<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);">
-            <span style="width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;"></span>
-            <span style="font-size:13px;color:var(--text2);">${ch}</span>
-          </div>`).join('')}
-        </div>
-      `).join('')}
-    `;
-  } else {
-    ptSection.innerHTML='';
-  }
-  
+  if(ptSection) ptSection.innerHTML = typeof jfWeakByClassHTML==='function' ? jfWeakByClassHTML() : '';
+
   // Weak chapter picker
   (document.getElementById('weak-picker')||{}).innerHTML=`
     <p style="font-size:12px;color:var(--text3);margin-bottom:12px;">Toggle chapters you want to practice more:</p>
@@ -7955,8 +8036,8 @@ function _reCalcManual(score, maxMarks, examKey) {
 /* v7.7 College list (Max). Broad tiers only, from recent official closing-rank trends for the General category.
    JEE Main ranks lead to NITs, IIITs and GFTIs (JoSAA); IITs admit through JEE Advanced. Not a guarantee. */
 function _reCollegeLocked() {
-  // v7.9: the college list comes with the Parent add-on (legacy Max keeps it)
-  const _cl = (JF_PLAN_CONFIG && JF_PLAN_CONFIG.features.college_list) || 'parent';
+  // v8.3: the college list is part of Pro (the Parent add-on was removed)
+  const _cl = (JF_PLAN_CONFIG && JF_PLAN_CONFIG.features.college_list) || 'pro';
   return can('college_list') ? null : ['🔒 College list · ' + (jfIsAddon(_cl) ? 'Part of the ' + jfPlanName(_cl) : 'Included in ' + jfPlanName(_cl))];
 }
 function _rePredictCollege(air, isNEET) {
@@ -8447,6 +8528,7 @@ function _selectBoosterAnswer(chosen, correct) {
   }
   const sol = document.getElementById('bq-solution');
   const next = document.getElementById('bq-next-btn');
+  if (sol && jfSolLocked()) { sol.innerHTML = jfSolLockHTML(); sol.style.background = 'var(--card2)'; sol.style.borderColor = 'var(--border)'; }
   if (sol) sol.style.display = 'block';
   if (next) next.style.display = 'block';
 }
@@ -8920,17 +9002,22 @@ async function jfLoadDetails(force) {
   try { _jfDetails = await jfApiGet('/profile/details'); } catch (e) { _jfDetails = null; }
   return _jfDetails;
 }
-async function jfEnsureDetails() {
+async function jfEnsureDetails(needParent) {
   // v7.8: date of birth is no longer asked at sign-in, so a first purchase asks for it here (Later still continues).
   if (_jfConsent && _jfConsent.checked && !_jfConsent.dobSet && !_jfConsent.allowed) {
     const saved = await new Promise((resolve) => jfShowDobSheet(resolve));
     if (saved) _jfDetails = null;
   }
   const d = await jfLoadDetails();
-  if (d && d.complete) return true;
-  return new Promise((resolve) => jfOpenDetailsForm(resolve, true));
+  const pd = (d && d.details) || {};
+  const parentOk = /^[6-9]\d{9}$/.test(pd.parentMobile || '') && String(pd.parentName || '').trim().length >= 2;
+  if (d && d.complete && (!needParent || parentOk)) return true;
+  return new Promise((resolve) => jfOpenDetailsForm(resolve, needParent ? 'parent' : true));
 }
+/* v8.2.3: before paying only name + state are asked (receipt, GST place of supply); "Ask a parent to pay" also asks
+   the parent's name + mobile. Everything else is optional and lives in Profile → Student details. */
 function jfOpenDetailsForm(done, beforePurchase) {
+  const short = !!beforePurchase, needParent = beforePurchase === 'parent';
   const d = (_jfDetails && _jfDetails.details) || {};
   const yr = new Date(Date.now() + 330 * 60000).getUTCFullYear();
   const inp = (k, label, attrs, val) => `<label class="jfd-l">${label}<input class="inp jfd-i" name="${k}" value="${_e(val != null ? val : d[k])}" ${attrs || ''}/></label><div class="jfd-err" data-for="${k}"></div>`;
@@ -8939,39 +9026,33 @@ function jfOpenDetailsForm(done, beforePurchase) {
   const prof = (typeof profile === 'object' && profile) || {};
   const html = `
     <div class="modal-handle"></div>
-    <h2 style="font-size:20px;font-weight:800;color:var(--text);margin-bottom:4px;">Student details</h2>
-    <p style="font-size:13px;color:var(--text3);margin-bottom:14px;">${beforePurchase ? 'Needed once before your first purchase, for your invoice, support and plan.' : 'Used for your invoice, support and your study plan.'} Fields marked * are required.</p>
+    <h2 style="font-size:20px;font-weight:800;color:var(--text);margin-bottom:4px;">${short ? 'Before you pay' : 'Student details'}</h2>
+    <p style="font-size:13px;color:var(--text3);margin-bottom:14px;">${short ? (needParent ? 'Your name and state for the receipt, and who should get the payment link.' : 'Just your name and state, for the receipt.') : 'Only name and state are needed. Everything else is optional and helps your study plan and college list.'}</p>
     <form id="jfd-form" novalidate>
-      <div class="sec-head" style="margin-top:4px;">Student</div>
       ${inp('fullName', 'Full name *', 'maxlength="60" autocomplete="name"', d.fullName || (getSession() || {}).name || '')}
-      ${inp('mobile', 'Your personal mobile (student) *', 'inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="Your own 10-digit number"')}
-      ${inp('whatsapp', 'WhatsApp number (optional, if different)', 'inputmode="numeric" maxlength="14"')}
-      <label class="jfd-l">Email (from your login)<input class="inp" value="${_e((_jfUser && _jfUser.email) || ((_jfDetails && _jfDetails.known) || {}).email || '')}" disabled/></label>
-      <label class="jfd-l">Date of birth<input class="inp" value="${_e(((_jfDetails && _jfDetails.known) || {}).dob || 'Not given yet')}" disabled/></label>
-      ${sel('gender', 'Gender *', pick.concat([['female', 'Female'], ['male', 'Male'], ['other', 'Other'], ['prefer_not', 'Prefer not to say']]))}
-      <div class="sec-head">Study</div>
-      ${sel('studentClass', 'Class *', pick.concat([['11', 'Class 11'], ['12', 'Class 12'], ['dropper', 'Dropper / repeater']]))}
-      ${sel('targetExam', 'Target exam *', pick.concat([['JEE_MAIN', 'JEE Main'], ['JEE_ADV', 'JEE Main + Advanced'], ['NEET', 'NEET UG']]), d.targetExam || (prof.exam === 'NEET' ? 'NEET' : ''))}
-      ${sel('targetYear', 'Exam year *', pick.concat([0, 1, 2, 3].map((i) => [String(yr + i), String(yr + i)])))}
-      ${sel('board', 'School board *', pick.concat([['CBSE', 'CBSE'], ['ICSE', 'ICSE / ISC'], ['STATE', 'State board'], ['OTHER', 'Other']]))}
-      ${sel('medium', 'Study medium *', pick.concat([['english', 'English'], ['hindi', 'Hindi'], ['other', 'Other']]))}
-      ${inp('school', 'School (optional)', 'maxlength="100"')}
-      ${inp('coaching', 'Coaching institute (optional)', 'maxlength="100"')}
-      ${sel('category', 'Category (optional, for college list)', [['', 'Skip'], ['GEN', 'General'], ['EWS', 'GEN-EWS'], ['OBC_NCL', 'OBC-NCL'], ['SC', 'SC'], ['ST', 'ST'], ['prefer_not', 'Prefer not to say']])}
-      <label class="jfd-l" style="display:flex;gap:8px;align-items:center;"><input type="checkbox" name="pwd" ${d.pwd ? 'checked' : ''}/> Person with disability (PwD) — optional</label>
-      <div class="sec-head">Address</div>
       ${sel('state', 'State *', pick.concat(JF_STATES.map((s) => [s, s])))}
-      ${inp('city', 'City / town *', 'maxlength="60" autocomplete="address-level2"')}
-      ${inp('pincode', 'PIN code *', 'inputmode="numeric" maxlength="6" autocomplete="postal-code"')}
-      <div class="sec-head">Parent / guardian</div>
-      ${inp('parentName', 'Parent or guardian name *', 'maxlength="60"')}
-      ${sel('relation', 'Relation *', pick.concat([['mother', 'Mother'], ['father', 'Father'], ['guardian', 'Guardian']]))}
-      ${inp('parentMobile', 'Parent mobile *', 'inputmode="numeric" maxlength="14" placeholder="10-digit mobile"')}
-      ${inp('parentEmail', 'Parent email (optional)', 'type="email" maxlength="120"')}
-      <label class="jfd-l" style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;"><input type="checkbox" name="confirm"/> <span>These details are correct. I agree to the <a href="/terms.html" target="_blank" style="color:var(--accent);">Terms</a> and <a href="/privacy.html" target="_blank" style="color:var(--accent);">Privacy Policy</a>.</span></label>
-      <div class="jfd-err" data-for="confirm"></div>
+      ${needParent || (!short) ? `<div class="sec-head">Parent / guardian${needParent ? '' : ' (optional)'}</div>
+      ${inp('parentName', 'Parent or guardian name' + (needParent ? ' *' : ''), 'maxlength="60"')}
+      ${inp('parentMobile', 'Parent mobile' + (needParent ? ' *' : ''), 'inputmode="numeric" maxlength="14" placeholder="10-digit mobile"')}
+      ${short ? '' : sel('relation', 'Relation', [['', 'Skip'], ['mother', 'Mother'], ['father', 'Father'], ['guardian', 'Guardian']])}
+      ${short ? '' : inp('parentEmail', 'Parent email', 'type="email" maxlength="120"')}` : ''}
+      ${short ? '' : `<div class="sec-head">More (optional)</div>
+      ${inp('mobile', 'Your mobile', 'inputmode="numeric" maxlength="14" autocomplete="tel"')}
+      ${sel('gender', 'Gender', [['', 'Skip'], ['female', 'Female'], ['male', 'Male'], ['other', 'Other'], ['prefer_not', 'Prefer not to say']])}
+      ${sel('studentClass', 'Class', [['', 'Skip'], ['11', 'Class 11'], ['12', 'Class 12'], ['dropper', 'Dropper / repeater']])}
+      ${sel('targetExam', 'Target exam', [['', 'Skip'], ['JEE_MAIN', 'JEE Main'], ['JEE_ADV', 'JEE Main + Advanced'], ['NEET', 'NEET UG']])}
+      ${sel('targetYear', 'Exam year', [['', 'Skip']].concat([0, 1, 2, 3].map((i) => [String(yr + i), String(yr + i)])))}
+      ${sel('board', 'School board', [['', 'Skip'], ['CBSE', 'CBSE'], ['ICSE', 'ICSE / ISC'], ['STATE', 'State board'], ['OTHER', 'Other']])}
+      ${sel('medium', 'Study medium', [['', 'Skip'], ['english', 'English'], ['hindi', 'Hindi'], ['other', 'Other']])}
+      ${inp('city', 'City / town', 'maxlength="60" autocomplete="address-level2"')}
+      ${inp('pincode', 'PIN code', 'inputmode="numeric" maxlength="6" autocomplete="postal-code"')}
+      ${inp('school', 'School', 'maxlength="100"')}
+      ${inp('coaching', 'Coaching institute', 'maxlength="100"')}
+      ${sel('category', 'Category (only for the college list)', [['', 'Skip'], ['GEN', 'General'], ['EWS', 'GEN-EWS'], ['OBC_NCL', 'OBC-NCL'], ['SC', 'SC'], ['ST', 'ST'], ['prefer_not', 'Prefer not to say']])}
+      <label class="jfd-l" style="display:flex;gap:8px;align-items:center;"><input type="checkbox" name="pwd" ${d.pwd ? 'checked' : ''}/> Person with disability (PwD), only for the college list</label>`}
+      ${short ? '<p style="font-size:12px;color:var(--text3);margin:10px 0 0;">By continuing you agree to the <a href="/terms.html" target="_blank" style="color:var(--accent);">Terms</a> and <a href="/privacy.html" target="_blank" style="color:var(--accent);">Privacy Policy</a>.</p>' : ''}
       <div id="jfd-msg" style="font-size:13px;font-weight:700;color:var(--danger);margin:8px 0;"></div>
-      <button type="submit" class="btn-primary">${beforePurchase ? 'Save and continue to payment' : 'Save details'}</button>
+      <button type="submit" class="btn-primary">${short ? 'Continue to payment' : 'Save details'}</button>
       <button type="button" class="btn-secondary" style="margin-top:8px;" id="jfd-cancel">Cancel</button>
     </form>`;
   const o = jfSheet('jfd-sheet', html);
@@ -8983,7 +9064,12 @@ function jfOpenDetailsForm(done, beforePurchase) {
     ev.preventDefault();
     const f = ev.target, body = {};
     f.querySelectorAll('.jfd-i').forEach((el) => { body[el.name] = el.value; });
-    body.pwd = f.pwd.checked; body.confirm = f.confirm.checked;
+    // keep optional fields the student filled in earlier (the short form shows only a few)
+    const prev = (_jfDetails && _jfDetails.details) || {};
+    ['mobile', 'gender', 'studentClass', 'targetExam', 'targetYear', 'board', 'medium', 'city', 'pincode', 'school', 'coaching', 'category', 'relation', 'parentName', 'parentMobile', 'parentEmail', 'whatsapp']
+      .forEach((k) => { if (!(k in body) && prev[k] != null) body[k] = prev[k]; });
+    body.pwd = f.pwd ? f.pwd.checked : !!prev.pwd;
+    if (needParent) body.needParent = true;
     f.querySelectorAll('.jfd-err').forEach((el) => { el.textContent = ''; });
     const msg = o.querySelector('#jfd-msg'); msg.textContent = 'Saving…';
     try {
@@ -9004,49 +9090,23 @@ function jfOpenDetailsForm(done, beforePurchase) {
 async function jfRenderParentCorner() {
   const box = document.getElementById('parent-corner');
   if (!box) return;
-  // v8.1: the app shows the parent report too (the Parent add-on is sold in the app); paying rows stay website-only.
+  // v8.3: the weekly parent report was removed. Parent corner = ask a parent to pay (website), parent approval, details.
   const det = _jfUser && !JF_IS_PLAY_BUILD ? await jfLoadDetails() : null;
   const d = (det && det.details) || null;
-  const link = LS.get('jf_parent_link', null);
   const minor = _jfConsent && _jfConsent.minor;
   const row = (icon, title, sub, btn) => `<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);"><span style="font-size:18px;">${icon}</span><div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:600;color:var(--text);">${title}</div><div style="font-size:12px;color:var(--text3);">${sub}</div></div>${btn || ''}</div>`;
   const b = (label, fn, primary) => `<button data-onclick="${fn}" style="flex-shrink:0;padding:8px 12px;border-radius:9px;border:1.5px solid var(--accent);background:${primary ? 'var(--accent)' : 'transparent'};color:${primary ? '#fff' : 'var(--accent)'};font-size:12px;font-weight:800;cursor:pointer;">${label}</button>`;
-  let report;
-  if (!can('parent_weekly_report')) report = row('📊', 'Parent progress link 🔒', 'A read-only page for your parent: this week\'s questions, accuracy, mocks, weak chapters. ' + (JF_PLAN_CONFIG ? 'Included in ' + jfPlanName(JF_PLAN_CONFIG.features.parent_weekly_report) + '.' : ''), b('See plans', "showUpgradeSheet('parent_weekly_report')"));
-  else if (link) report = row('📊', 'Parent progress link · on', 'Send this week\'s summary on WhatsApp. On the report page your parent can also choose to get it every Sunday.', b('Send on WhatsApp', 'jfShareParentLink()', true) + ' ' + b('Turn off', 'jfRevokeParentLink()'));
-  else report = row('📊', 'Parent progress link', 'Make a read-only page your parent can open on WhatsApp. No login needed.', b('Create', 'jfCreateParentLink()', true));
   box.innerHTML = `<div class="sec-head">Parent corner</div><div class="card" style="padding:4px 0;margin-bottom:12px;">
-    ${report}
     ${JF_IS_PLAY_BUILD ? '' : row('💳', 'Ask a parent to pay', 'Sends a secure Razorpay link' + (d ? ' straight to ' + _e(d.parentName) + '\'s phone' : '') + '.', b('Choose plan', 'openPlanSheet()'))}
-    ${minor ? row('✅', 'Parent approval (under 18)', _jfConsent.consent === 'granted' ? 'Approved. Cloud backup and AI doubts are on.' : 'Needed for cloud backup and AI doubts.', _jfConsent.consent === 'granted' ? '' : b('Ask', 'jfShowParentConsentSheet()')) : ''}
-    ${JF_IS_PLAY_BUILD ? '' : row('🧾', 'Student details', d ? _e(d.fullName) + ' · ' + _e(d.city) + ' · parent ' + _e(d.parentName) : 'Not filled yet. Needed before buying a plan.', b(d ? 'Edit' : 'Fill', 'jfOpenDetailsForm(null,false)'))}
+    ${minor ? row('✅', 'Parent approval (under 18)', _jfConsent.consent === 'granted' ? 'Approved. Cloud backup and Lakshya are on.' : 'Needed for cloud backup and Lakshya (AI chat).', _jfConsent.consent === 'granted' ? '' : b('Ask', 'jfShowParentConsentSheet()')) : ''}
+    ${JF_IS_PLAY_BUILD ? '' : row('🧾', 'Student details', d ? [d.fullName, d.state, d.parentName ? 'parent ' + d.parentName : ''].filter(Boolean).map(_e).join(' · ') : 'Name and state are asked before buying. The rest is optional.', b(d ? 'Edit' : 'Fill', 'jfOpenDetailsForm(null,false)'))}
   </div>`;
-}
-async function jfCreateParentLink() {
-  try { const r = await jfApi('/parent-report/link', {}); LS.set('jf_parent_link', r.link); jfRenderParentCorner(); jfShareParentLink(); }
-  catch (e) { showToast(e.message || 'Could not create the link.', 'warn'); }
-}
-async function jfRevokeParentLink() {
-  if (!confirm('Turn off the parent link? The old link will stop working.')) return;
-  try { await jfApi('/parent-report/revoke', {}); LS.remove('jf_parent_link'); jfRenderParentCorner(); showToast('Parent link turned off.', 'info'); }
-  catch (e) { showToast(e.message || 'Could not turn it off.', 'warn'); }
 }
 /* v8.1: this week's numbers from the phone's own activity log (same data the parent report uses). */
 function jfWeekSummary() {
   const act = LS.get('jf_activity', {}) || {}; let q = 0, c = 0, days = 0;
   for (let i = 0; i < 7; i++) { const d = new Date(Date.now() + 330 * 60000 - i * 86400000).toISOString().slice(0, 10); const a = act[d]; if (a && a.q) { q += a.q; c += a.c || 0; days++; } }
   return { q, acc: q ? Math.round(c / q * 100) : null, days };
-}
-function jfWeekText(link) {
-  const w = jfWeekSummary(), name = ((profile && profile.name) || 'My').split(' ')[0];
-  return name + '\'s JEEForge week: ' + w.q + ' questions' + (w.acc != null ? ', ' + w.acc + '% correct' : '') + ', studied ' + w.days + ' of 7 days.\nFull report (updates every day): ' + link;
-}
-async function jfShareParentLink() {
-  const link = LS.get('jf_parent_link', null); if (!link) return;
-  const d = _jfDetails && _jfDetails.details;
-  const text = jfWeekText(link);
-  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) {} }
-  window.open('https://wa.me/' + (d && d.parentMobile ? '91' + d.parentMobile : '') + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
 }
 
 /* ── Activity + per-chapter tracking (feeds parent report, time-sinks, plan) ── */

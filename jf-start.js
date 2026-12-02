@@ -154,6 +154,8 @@
   }
   window.showPracticeLimitWall = function () {
     if ($('limit-wall')) return;
+    // v8.2.3: Plus and Pro have unlimited practice — never show them the free-limit wall.
+    if (typeof isPlanAtLeast === 'function' && isPlanAtLeast('basic')) return;
     const n = todaysMistakes().length, pick = notesPick();
     const pyq = typeof _jfUsageBlocked !== 'undefined' && _jfUsageBlocked && _jfUsageBlocked.limit === 'pyq';
     const lim = typeof FREE_DAILY_LIMIT !== 'undefined' ? FREE_DAILY_LIMIT : 30;

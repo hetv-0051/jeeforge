@@ -81,16 +81,16 @@ async function perExam() {
   md += `### Test series\n\n` + Object.keys(ex).map((k) => `**${ex[k]}**\n\n| Series | Pattern | Tests |\n|---|---|---:|\n` + e[k].series.map((x) => `| ${x.title} | ${x.pattern} | ${x.tests} |`).join('\n')).join('\n\n') + '\n\n';
   md += `Series stop at 30 tests by design; fewer than 30 means not enough different questions yet. Mocks and topic tests are made from the same questions above (not extra questions).\n\n`;
   md += `## Plans (from backend/plans.config.json)\n\n| | Free | Plus | Pro |\n|---|---|---|---|\n` +
-    `| Practice questions a day | ${L.free.questionsPerDay} | unlimited | unlimited |\n| Previous-year questions a day | ${L.free.pyqPerDay} | unlimited | unlimited |\n| Full mocks a month | ${L.free.mocksPerMonth} | ${L.basic.mocksPerMonth} | unlimited |\n| AI doubts a day | ${L.free.aiDoubtsPerDay} | ${L.basic.aiDoubtsPerDay} | ${L.pro.aiDoubtsPerDay} |\n| Mistake book | last ${L.free.mistakeBookMax} | unlimited | unlimited |\n` +
+    `| Practice questions a day | ${L.free.questionsPerDay} | unlimited | unlimited |\n| Previous-year questions a day | ${L.free.pyqPerDay} | unlimited | unlimited |\n| Full mocks a month | ${L.free.mocksPerMonth} | ${L.basic.mocksPerMonth} | unlimited |\n| AI doubts a day | ${L.free.aiDoubtsPerDay} | ${L.basic.aiDoubtsPerDay} | ${L.pro.aiDoubtsPerDay == null ? 'unlimited' : L.pro.aiDoubtsPerDay} |\n| Mistake book | last ${L.free.mistakeBookMax} | unlimited | unlimited |\n` +
     `| Monthly | — | ${inr(CFG.plans.basic.prices.monthly)} | ${inr(CFG.plans.pro.prices.monthly)} |\n| Exam pass (till ${CFG.examPassEndsAt.slice(0, 10)}) | — | ${inr(CFG.plans.basic.prices.exam_pass)} | ${inr(CFG.plans.pro.prices.exam_pass)} |\n| Exam pass (till ${CFG.examPassNextEndsAt.slice(0, 10)}) | — | ${inr(CFG.plans.basic.prices.exam_pass_next)} | ${inr(CFG.plans.pro.prices.exam_pass_next)} |\n\n` +
-    `Parent add-on (weekly parent report + WhatsApp, college list): ${inr(CFG.addons.parent.prices.monthly)}/month or ${inr(CFG.addons.parent.prices.exam_pass)} exam pass. Free trial of Pro: ${CFG.trial.days} days. In the Android app prices come from Google Play.\n\n`;
+    `Other-class add-on (Class 11 student opens Class 12 chapters or the other way round): ${inr(CFG.addons.otherclass.prices.monthly)}/month or ${inr(CFG.addons.otherclass.prices.exam_pass)} exam pass. Prices above are Class 12; Class 11 is lower and Dropper (both classes) higher. Free trial of Pro: ${CFG.trial.days} days. In the Android app prices come from Google Play.\n\n`;
   md += `## Features you can show (all built and tested)\n\n` + [
     'Works **offline**: free practice, notes and syllabus are inside the app (no internet needed).',
     '**One tap to practise**: Today\'s 10 — the same 10 questions for every student of your exam each day; streak with a weekly freeze.',
     'Official **JEE Main 2027 / JEE Advanced / NEET** chapters and topics; practise a whole chapter or one topic.',
     'Mini mocks (15 Q · 30 min), full mocks with real NTA / JEE Advanced marking, sectional, class 11 / 12 part tests, speed drills, topic tests.',
     'Real previous-year papers, as exact papers or mixed.',
-    '**AI doubt solver** (ask in your own words).',
+    '**Lakshya**, the AI study chat (ask in your own words).',
     'Mistake book with spaced revision; weak-chapter drill; analytics; rank estimate (Pro).',
     'Daily study reminder on the phone; home-screen widget; app shortcuts.',
     '**Parent report** link (no login for the parent) and a weekly WhatsApp summary (Parent add-on).',

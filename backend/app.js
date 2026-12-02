@@ -10,13 +10,13 @@ const { createBilling, HttpError } = require('./lib/billing');
 const { createUsage, cleanChat } = require('./lib/usage');
 const { createConsent } = require('./lib/consent');
 const { createDetails } = require('./lib/details');
-const { createParentReport } = require('./lib/parentreport');
 const { createPyqSol } = require('./lib/pyqsol');
 const { createAdmin } = require('./lib/admin');
 const { createReminders } = require('./lib/remind');
 const { createPlay } = require('./lib/play');
 const { createAppAuth } = require('./lib/appauth');
-const { createWhatsApp } = require('./lib/whatsapp');
+const { createStudentClass } = require('./lib/studentclass');
+const { createMockRank } = require('./lib/mockrank');
 const { createTesters } = require('./lib/testers');
 
 function safeEqual(a, b) {
@@ -48,9 +48,9 @@ function createApp(deps) {
   } = deps;
   const billing = createBilling({ db, rzp, config, now, log });
   const usage = createUsage({ db, config, now });
-  const consent = createConsent({ db, now, publicSiteUrl: PUBLIC_SITE_URL });
+  const mailer = deps.mailer || require('./lib/mail').createMailer(rawEnv);   // v8.2.3 parent consent by email
+  const consent = createConsent({ db, now, publicSiteUrl: PUBLIC_SITE_URL, mailer });
   const details = createDetails({ db, now });
-  const parentReport = createParentReport({ db, config, now, publicSiteUrl: PUBLIC_SITE_URL });
   const reminders = createReminders({ db, now, siteUrl: PUBLIC_SITE_URL });   // v7.9 daily reminder (sending: netlify/functions/remind.js)
   const adminSvc = createAdmin({ db, config, now });
   // v8.0 Google Play Billing (Android app). Its own service account if given, else the Firebase one (add it in Play Console).
@@ -58,7 +58,7 @@ function createApp(deps) {
   try { if (PLAY_SERVICE_ACCOUNT_JSON) playSa = JSON.parse(PLAY_SERVICE_ACCOUNT_JSON); } catch (e) { log.error('PLAY_SERVICE_ACCOUNT_JSON is not valid JSON'); }
   const play = createPlay({ db, config, now, fetchImpl, serviceAccount: playSa, log, sandbox: rawEnv.PLAY_SANDBOX === 'on' });   // v8.1 test-APK purchases
   const appAuth = createAppAuth({ db, auth, now });
-  const wa = createWhatsApp({ db, config, now, env: rawEnv, fetchImpl, publicSiteUrl: PUBLIC_SITE_URL, log });   // v8.1 weekly parent report on WhatsApp   // v8.1 app Google sign-in fallback (Chrome Custom Tab)
+  // v8.1 app Google sign-in fallback (Chrome Custom Tab)
   const pyqSol = createPyqSol({ db, now, fetchImpl, siteUrl: PUBLIC_SITE_URL, apiKey: GROQ_API_KEY, model: AI_VISION_MODEL || undefined });
   const DETAILS_NEEDED = { status: 428, error: 'Fill in student details before buying', code: 'details_required' };
   const send = (res, r) => (r && r.status ? res.status(r.status).json({ error: r.error }) : res.json(r));
@@ -77,13 +77,6 @@ function createApp(deps) {
 
   // v8.1 webhooks get their own limiter (they come before the general one): 300 per minute per sender IP.
   const hookLimit = rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false });
-  // v8.1 WhatsApp Cloud API webhook (Meta): GET = verification, POST = inbound messages (STOP). Raw body for the signature.
-  app.get('/whatsapp/webhook', hookLimit, (req, res) => { const r = wa.verify(req.query || {}); if (r.status) return res.status(r.status).end(); res.type('text/plain').send(r.challenge); });
-  app.post('/whatsapp/webhook', hookLimit, express.raw({ type: 'application/json', limit: '200kb' }), wrap(async (req, res) => {
-    if (!wa.signatureOk(req.body, req.get('x-hub-signature-256'))) return res.status(403).end();
-    let body = {}; try { body = JSON.parse(req.body.toString('utf8')); } catch (e) { return res.status(400).end(); }
-    res.json(await wa.inbound(body));
-  }));
 
   // Webhook needs the raw body for its signature – register BEFORE express.json().
   app.post('/razorpay-webhook', hookLimit, express.raw({ type: 'application/json', limit: '100kb' }), wrap(async (req, res) => {
@@ -103,7 +96,12 @@ function createApp(deps) {
   }));
 
   app.use(express.json({ limit: '32kb' }));
-  app.use(rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false }));
+  // v8.2.3: the per-IP limit is keyed on the address Netlify saw (x-nf-client-connection-ip, set by Netlify, not the
+  // client) and is wider: many students share one IP (school Wi-Fi, mobile-network NAT), and 60 a minute for all of
+  // them made the app show "today's free questions are done" to everyone. Signed-in routes add per-account limits.
+  const clientIp = (req) => String(req.get('x-nf-client-connection-ip') || req.ip || '');
+  app.use(rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false, keyGenerator: clientIp,
+    message: { error: 'Too many requests. Wait a minute.', code: 'rate_limited' } }));
 
   const requireUser = wrap(async (req, res, next) => {
     const m = /^Bearer (.+)$/.exec(req.get('authorization') || '');
@@ -187,6 +185,7 @@ function createApp(deps) {
     const { planId, term } = body(req);
     const d = await details.get(req.user.uid);
     if (!(await details.isComplete(req.user.uid))) return res.status(428).json(DETAILS_NEEDED);
+    if (!(await details.parentReady(req.user.uid))) return res.status(428).json({ status: 428, error: "Add your parent's name and mobile first", code: 'parent_required' });
     res.json(await billing.createParentLink(req.user.uid, planId, term, { name: d.parentName, mobile: d.parentMobile, email: d.parentEmail }));
   }));
 
@@ -200,21 +199,6 @@ function createApp(deps) {
     if (r.status) return res.status(r.status).json({ error: r.error, fields: r.fields });
     res.json(r);
   }));
-
-  // ── Parent progress link (read-only, no parent login) ──
-  app.get('/parent-report/status', requireUser, wrap(async (req, res) => res.json(await parentReport.status(req.user.uid))));
-  app.post('/parent-report/link', requireUser, wrap(async (req, res) => send(res, await parentReport.createLink(req.user.uid))));
-  app.post('/parent-report/revoke', requireUser, wrap(async (req, res) => res.json(await parentReport.revoke(req.user.uid))));
-  app.post('/parent-report/view', rateLimit({ windowMs: 15 * 60 * 1000, limit: 60 }), wrap(async (req, res) => {
-    res.set('Cache-Control', 'no-store');
-    send(res, await parentReport.view((req.body || {}).token));
-  }));
-
-  // v8.1 WhatsApp weekly report: the PARENT opts in on the report page (token from their link). See lib/whatsapp.js.
-  const waLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false });
-  app.post('/parent-report/wa-status', waLimit, wrap(async (req, res) => { res.set('Cache-Control', 'no-store'); send(res, await wa.status((req.body || {}).token)); }));
-  app.post('/parent-report/wa-optin', waLimit, wrap(async (req, res) => { const b = req.body || {}; send(res, await wa.optIn(b.token, b.phone, b.agree)); }));
-  app.post('/parent-report/wa-optout', waLimit, wrap(async (req, res) => { send(res, await wa.optOut((req.body || {}).token)); }));
 
   // ── Owner admin (claim admin) = everything; partner (claim role:'partner') = counts only ──
   const isAdmin = (req) => req.user && req.user.admin === true;
@@ -305,15 +289,29 @@ function createApp(deps) {
   app.post('/delete-account', requireUser, wrap(async (req, res) => {
     const uid = req.user.uid;
     await db.ref().update({ [`users/${uid}`]: null, [`new_users/${uid}`]: null, [`usage/${uid}`]: null, [`ai_usage/${uid}`]: null, [`consents/${uid}`]: null });
-    await parentReport.revoke(uid);
+    // v8.3: the parent report was removed; links made before that are deleted with the account.
+    const pl = (await db.ref(`parent_links/${uid}`).get()).val();
+    if (pl && pl.tokenHash) await db.ref().update({ [`parent_links/${uid}`]: null, [`parent_tokens/${pl.tokenHash}`]: null });
     await auth.deleteUser(uid);
     res.json({ success: true });
   }));
 
   // ── Age gate + parental consent (DPDP) ──
+  // ── v8.3 student class (11 / 12 / Dropper): which chapters the app opens, and which class price applies ──
+  const studentClass = createStudentClass({ db, config, now });
+  app.get('/profile/class', requireUser, wrap(async (req, res) => { res.set('Cache-Control', 'no-store'); res.json(await studentClass.status(req.user.uid)); }));
+  app.post('/profile/class', requireUser, wrap(async (req, res) => send(res, await studentClass.set(req.user.uid, (req.body || {}).cls))));
+
+  // v8.3 in-app rank after a mock (among JEEForge students who took the same mock)
+  const mockRank = createMockRank({ db, now });
+  const rankLimit = rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => 'r:' + req.user.uid });
+  app.post('/mock/rank', requireUser, rankLimit, wrap(async (req, res) => { const b = req.body || {}; send(res, await mockRank.submit(req.user.uid, b.key, b.score, b.max)); }));
+
   app.get('/consent/status', requireUser, wrap(async (req, res) => res.json(await consent.status(req.user.uid))));
   app.post('/profile/dob', requireUser, wrap(async (req, res) => send(res, await consent.setDob(req.user.uid, (req.body || {}).dob))));
-  app.post('/consent/request', requireUser, wrap(async (req, res) => send(res, await consent.request(req.user.uid, (req.body || {}).parentContact))));
+  const consentLimit = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => 'c:' + req.user.uid,
+    message: { error: 'Too many approval emails. Try again in an hour.', code: 'rate_limited' } });
+  app.post('/consent/request', requireUser, consentLimit, wrap(async (req, res) => send(res, await consent.request(req.user.uid, (req.body || {}).parentContact))));
   app.post('/consent/confirm', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 }), wrap(async (req, res) => {
     const b = req.body || {};
     send(res, await consent.confirm(b.token, b.parentName, b.relation));
@@ -330,7 +328,9 @@ function createApp(deps) {
     res.json(await usage.today(req.user.uid));
   }));
 
-  app.post('/usage/question', requireUser, wrap(async (req, res) => {
+  const usageBurst = rateLimit({ windowMs: 60 * 1000, limit: 90, standardHeaders: true, legacyHeaders: false,
+    keyGenerator: (req) => 'q:' + req.user.uid, message: { error: 'Too many requests. Wait a minute.', code: 'rate_limited' } });
+  app.post('/usage/question', requireUser, usageBurst, wrap(async (req, res) => {
     const { mode, questionId } = req.body || {};
     const r = await usage.question(req.user.uid, String(mode || 'practice'), questionId);
     if (r.status) return res.status(r.status).json({ error: r.error });
@@ -345,7 +345,7 @@ function createApp(deps) {
   // ── AI doubt solver: system prompt is set here; client roles limited to user/assistant ──
   // v7.6: per-account burst limit on top of the daily quota (the global limiter is per IP; many students share school/mobile IPs).
   const aiBurst = rateLimit({ windowMs: 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false,
-    keyGenerator: (req) => 'u:' + req.user.uid, message: { error: 'Too many doubts at once. Wait a minute.' } });
+    keyGenerator: (req) => 'u:' + req.user.uid, message: { error: 'Too many doubts at once. Wait a minute.', code: 'rate_limited' } });
   app.post('/ai/chat', requireUser, aiBurst, wrap(async (req, res) => {
     if (!GROQ_API_KEY) return res.status(503).json({ error: 'AI not configured' });
     const cs = await consent.status(req.user.uid);

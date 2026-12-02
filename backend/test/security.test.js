@@ -34,10 +34,10 @@ test('razorpay webhook: old signed events ignored, same event id processed once,
 test('every signed-in route refuses no token and a forged token; errors never leak internals', async () => {
   const s = await server();
   const routes = [['POST', '/quote'], ['POST', '/create-order'], ['POST', '/verify-payment'], ['POST', '/play/verify'], ['POST', '/trial'], ['POST', '/parent-link'],
-    ['GET', '/profile/details'], ['POST', '/profile/details'], ['GET', '/parent-report/status'], ['POST', '/parent-report/link'], ['POST', '/parent-report/revoke'],
+    ['GET', '/profile/details'], ['POST', '/profile/details'],
     ['GET', '/admin/users'], ['GET', '/admin/users.csv'], ['GET', '/admin/summary'], ['POST', '/admin/grant-plan'], ['GET', '/admin/dashboard'], ['GET', '/admin/reports'],
     ['POST', '/admin/reports/resolve'], ['GET', '/admin/search'], ['GET', '/admin/log'], ['POST', '/delete-account'], ['GET', '/consent/status'], ['POST', '/profile/dob'],
-    ['POST', '/consent/request'], ['GET', '/reminder'], ['POST', '/reminder'], ['POST', '/reminder/off'], ['POST', '/reminder/active'], ['GET', '/usage/today'],
+    ['POST', '/consent/request'], ['GET', '/profile/class'], ['POST', '/profile/class'], ['POST', '/mock/rank'], ['GET', '/reminder'], ['POST', '/reminder'], ['POST', '/reminder/off'], ['POST', '/reminder/active'], ['GET', '/usage/today'],
     ['POST', '/usage/question'], ['POST', '/usage/mock'], ['POST', '/ai/chat'], ['POST', '/ai/pyq-solution'], ['POST', '/auth/app-code']];
   try {
     for (const [m, p] of routes) {
@@ -73,8 +73,12 @@ test('/log scrubs tokens, emails, phone numbers, long ids; general limiter answe
   const s = await server();
   try {
     let last = 0;
-    for (let i = 0; i < 65; i++) last = (await fetch(s.base + '/plans', { headers: { 'X-Forwarded-For': '10.9.9.9' } })).status;
+    // v8.2.3: 300 a minute per client IP (many students share one IP); Netlify's own client-IP header is used when present.
+    for (let i = 0; i < 305; i++) last = (await fetch(s.base + '/plans', { headers: { 'X-Forwarded-For': '10.9.9.9' } })).status;
     assert.equal(last, 429);
     assert.equal((await fetch(s.base + '/plans', { headers: { 'X-Forwarded-For': '10.9.9.10' } })).status, 200, 'other users unaffected');
+    let lastNf = 0;
+    for (let i = 0; i < 305; i++) lastNf = (await fetch(s.base + '/plans', { headers: { 'x-nf-client-connection-ip': '10.7.7.7', 'X-Forwarded-For': '10.8.' + (i % 250) + '.1' } })).status;
+    assert.equal(lastNf, 429, 'a made-up X-Forwarded-For does not get around the Netlify client IP');
   } finally { s.close(); }
 });

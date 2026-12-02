@@ -3,12 +3,13 @@
    then the same token reads the user's server-written plan and exam from RTDB (the rules let owners read them).
 
    Who gets what (must match the app: jfAdvUnlocked / jfPyqAllowed and plans.config.json features.pyq_jee_advanced):
-     scope "adv" = plan ≥ pro (not expired) and exam JEE_MAIN or JEE_ADV → Advanced papers, practice_ADV, Advanced images
-     scope "pc"  = plan ≥ pro (not expired) and exam NEET               → practice_JEE_PC, Advanced images
+     scope "adv" = plan ≥ basic (Plus/Pro, not expired) and exam JEE_ADV → Advanced papers, practice_ADV, Advanced images
+     scope "pc"  = plan ≥ basic (Plus/Pro, not expired) and exam NEET    → practice_JEE_PC, Advanced images
+     v8.3: the JEE Advanced section is for students who chose JEE Advanced, on Plus or Pro (JEE Main students: none).
    After a Bearer check passes, an HMAC cookie (Path=/data/pyq, ≤ 6 h, never past plan expiry) lets <img> tags load. */
 
 export const PLAN_RANK = { free: 0, basic: 1, pro: 2, max: 3 };
-export const MIN_PLAN = 'pro';                        // = plans.config.json features.pyq_jee_advanced (checked by a test)
+export const MIN_PLAN = 'basic';                      // = plans.config.json features.pyq_jee_advanced (checked by a test)
 export const COOKIE = 'jf_gate';
 export const COOKIE_TTL_MS = 6 * 3600 * 1000;
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -42,7 +43,7 @@ export function scopeFor(planRec, examRec, now) {
   if (!(plan in PLAN_RANK) || PLAN_RANK[plan] < PLAN_RANK[MIN_PLAN]) return null;
   if (!(typeof planRec.planExpiresAt === 'number' && planRec.planExpiresAt > now)) return null;
   const exam = examRec && examRec.exam;
-  if (exam === 'JEE_MAIN' || exam === 'JEE_ADV') return 'adv';
+  if (exam === 'JEE_ADV') return 'adv';
   if (exam === 'NEET') return 'pc';
   return null;   // no server exam record yet: the app writes it at login (v7.6 exam lock)
 }

@@ -17,7 +17,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
     if (u.pathname === '/plans') return r.fulfill({ headers: H, contentType: 'application/json', body: fs.readFileSync(ROOT + '/backend/plans.config.json') });
     if (u.pathname === '/consent/status') return r.fulfill({ headers: H, contentType: 'application/json', body: '{"allowed":true,"dobSet":true,"minor":false,"consent":"none"}' });
     if (u.pathname === '/ai/chat') return r.fulfill({ headers: H, contentType: 'application/json', body: JSON.stringify({ answer: 'Chapter: Test\n\n' + P + ' and $x<2$ ' + P, remaining: 2 }) });
-    if (u.pathname === '/usage/question') return r.fulfill({ status: 429, headers: H, contentType: 'application/json', body: JSON.stringify({ error: P, allowed: false }) });
+    if (u.pathname === '/usage/question') return r.fulfill({ status: 429, headers: H, contentType: 'application/json', body: JSON.stringify({ error: P, allowed: false, limit: 'questionsPerDay' }) });
     return r.fulfill({ headers: H, contentType: 'application/json', body: '{"allowed":true}' }); });
   await ctx.route(/^https:\/\/jeeforge\.test\//, r => { const u = new URL(r.request().url()); let f = u.pathname === '/' ? '/index.html' : u.pathname;
     if (/vendor\/firebase\/firebase-app-compat/.test(f)) return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(ROOT + '/tools/fbmock.js', 'utf8') });
@@ -47,7 +47,7 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   await p.waitForTimeout(1500);
   check('AI answer with HTML', (await leaked()).length === 0, await leaked()); console.log('AI shown:', await R(() => document.body.innerText.includes('Chapter: Test')));
   // Imported question (admin bulk import / cloud) shown in practice
-  await R((pl) => { LS.set('jf_custom_questions', [{ id: 'cx1', s: 'physics', ch: 'Kinematics', d: 'easy', q: pl + ' x<2', o: [pl, 'b', 'c', 'd'], a: 0, sol: pl, img: 'https://evil.example/x.png' }]);
+  await R((pl) => { LS.set('jf_custom_questions', [{ id: 'cx1', s: 'physics', ch: 'Electrostatics', d: 'easy', q: pl + ' x<2', o: [pl, 'b', 'c', 'd'], a: 0, sol: pl, img: 'https://evil.example/x.png' }]);
     injectCustomQuestionsToPool(); const q = Q.find((x) => x.id === 'cx1');
     const box = document.createElement('div'); box.id = 'xss-box'; document.body.appendChild(box);
     box.innerHTML = jfQBody(q) + q.o.map((o) => jfT(q, o)).join('') + jfT(q, q.sol); }, P);

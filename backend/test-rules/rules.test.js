@@ -92,6 +92,7 @@ test('plan / details / usage stay server-only', async () => {
   denied(await req('PATCH', 'users/u1', { plan: { plan: 'max' } }, 'u1'));
   denied(await req('PUT', 'users/u1/addons/parent', { expiresAt: 9e15 }, 'u1'));   // v7.9 parent add-on: server-only
   denied(await req('PATCH', 'users/u1', { addons: { parent: { expiresAt: 9e15 } } }, 'u1'));
+  denied(await req('PUT', 'users/u1/cls', { cls: 'drop', changes: 0 }, 'u1'));   // v8.3 class: server-only (Dropper = both classes)
   denied(await req('PUT', 'users/u1/reminder', { on: true, time: '07:00', tokens: {} }, 'u1'));   // v7.9 reminders: server-only
   denied(await req('PUT', 'reminders/0700/u1', true, 'u1'));
   denied(await req('PUT', 'playPurchases/abc', { uid: 'u1', status: 'granted' }, 'u1'));   // v8.0 Google Play purchases: server-only
@@ -132,7 +133,7 @@ test('v8.1: every server-only top-level path refuses read and write by a signed-
     denied(await req('PUT', k + '/x', { a: 1 }, 'mallory'));
     denied(await req('PUT', k + '/x', { a: 1 }));
   }
-  for (const child of ['plan', 'addons', 'reminder', 'details', 'parent']) denied(await req('PUT', `users/mallory/${child}`, { plan: 'pro', planExpiresAt: 9e12 }, 'mallory'));
+  for (const child of ['plan', 'addons', 'reminder', 'details', 'parent', 'cls']) denied(await req('PUT', `users/mallory/${child}`, { plan: 'pro', planExpiresAt: 9e12 }, 'mallory'));
   denied(await req('PUT', 'users/mallory/age', { dob: '2000-01-01', minor: false }, 'mallory'));   // no rule → root .write false
   denied(await req('GET', 'users/alice', undefined, 'mallory'));
 });

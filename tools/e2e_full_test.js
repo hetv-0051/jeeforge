@@ -12,8 +12,8 @@ const cfg=JSON.parse(fs.readFileSync(require('path').join(__dirname,'../backend/
    if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:H});
    if(u.pathname==='/plans')return r.fulfill({headers:H,contentType:'application/json',body:JSON.stringify(cfg)});
    if(u.pathname==='/create-order'){const j=JSON.parse(body);return r.fulfill({headers:H,contentType:'application/json',body:JSON.stringify({orderId:'order_T',amount:cfg.plans[j.planId].prices[j.term],listAmount:cfg.plans[j.planId].prices[j.term],credit:0,currency:'INR',keyId:'rzp_test'})});}
-   if(u.pathname==='/usage/question'){global.qn=(global.qn||0)+1;return r.fulfill({status:global.qn>3?429:200,headers:H,contentType:'application/json',body:JSON.stringify({allowed:global.qn<=3,remaining:Math.max(0,3-global.qn)})});}
-   if(u.pathname==='/usage/mock'){return r.fulfill({status:429,headers:H,contentType:'application/json',body:'{"allowed":false}'});}
+   if(u.pathname==='/usage/question'){global.qn=(global.qn||0)+1;return r.fulfill({status:global.qn>3?429:200,headers:H,contentType:'application/json',body:JSON.stringify(global.qn<=3?{allowed:true,remaining:Math.max(0,3-global.qn)}:{allowed:false,remaining:0,plan:'free',limit:'questionsPerDay'})});}
+   if(u.pathname==='/usage/mock'){return r.fulfill({status:429,headers:H,contentType:'application/json',body:'{"allowed":false,"limit":"mocksPerMonth"}'});}
    if(u.pathname==='/ai/chat'){global.ai=JSON.parse(body);return r.fulfill({headers:H,contentType:'application/json',body:JSON.stringify({answer:'Chapter: Rotational Motion\nTorque = r x F.'})});}
    if(u.pathname==='/trial'){planRec={plan:'pro',term:'trial',planActivatedAt:Date.now(),planExpiresAt:Date.now()+2*864e5,amountPaid:0};return r.fulfill({headers:H,contentType:'application/json',body:JSON.stringify({plan:planRec})});}
    if(u.pathname==='/parent-link'){global.pl=JSON.parse(body);return r.fulfill({headers:H,contentType:'application/json',body:JSON.stringify({url:'https://rzp.io/i/abc',amount:69900})});}
@@ -31,7 +31,7 @@ const cfg=JSON.parse(fs.readFileSync(require('path').join(__dirname,'../backend/
  await p.goto('https://jeeforge.test/'); await p.waitForTimeout(2600);
  await p.click('#auth-more-btn'); await p.click('#tab-signup'); await p.fill('#su-name','Test');await p.fill('#su-username','tester1');await p.fill('#su-password','goodpass123');await p.fill('#su-confirm','goodpass123');
  await p.click('#signup-form .auth-btn'); await p.waitForTimeout(1500);
- await p.evaluate(()=>{profile.exam='JEE_MAIN';profile.level='class12';profile.name='Test';finishOnboarding();}); await p.waitForTimeout(800);
+ await p.evaluate(()=>{profile.exam='JEE_MAIN';profile.level='dropper';profile.name='Test';finishOnboarding();}); await p.waitForTimeout(800);
  console.log('cur:',await p.evaluate(()=>firebase.auth().currentUser&&firebase.auth().currentUser.uid), 'win._jfUser:', await p.evaluate(()=>String(window._jfUser)));
  console.log('jfUser:',await p.evaluate(()=>typeof _jfUser!=='undefined'&&_jfUser?_jfUser.uid:String(_jfUser)),' fbReady:',await p.evaluate(()=>_jfFbReady));
  console.log('free limit:',await p.evaluate(()=>FREE_DAILY_LIMIT),' plan:',await p.evaluate(()=>getUserPlan()),' canPractice:',await p.evaluate(()=>canPractice()),' atLeastBasic:',await p.evaluate(()=>isPlanAtLeast('basic')));

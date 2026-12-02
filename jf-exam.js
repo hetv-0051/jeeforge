@@ -460,9 +460,13 @@ function jfPyqMix(exam) {
   const s = (typeof LS !== 'undefined' && LS.get('jf_pyq_mix', {})) || {};
   if (exam === 'NEET') return { NEET: true, JEE_MAIN: !!s.neetJee, JEE_ADV: !!s.neetJee };
   if (exam === 'JEE_ADV') return { JEE_MAIN: true, JEE_ADV: true, NEET: false };
-  return { JEE_MAIN: true, JEE_ADV: !!s.mainAdv, NEET: false };
+  return { JEE_MAIN: true, JEE_ADV: false, NEET: false };   // v8.3: Advanced is only for students who chose JEE Advanced
 }
-function jfAdvUnlocked() { try { return JF_PLAN_CONFIG ? can('pyq_jee_advanced') : isPlanAtLeast('pro'); } catch (e) { return false; } }
+/* v8.3: plan side (Plus or Pro). NEET students use it for the optional JEE Physics + Chemistry PYQs. */
+function jfAdvPlanOk() { try { return JF_PLAN_CONFIG ? can('pyq_jee_advanced') : isPlanAtLeast('basic'); } catch (e) { return false; } }
+/* The JEE Advanced section: students who chose JEE Advanced, on Plus or Pro. */
+function jfIsAdvStudent() { try { return (typeof profile !== 'undefined' && profile && profile.exam) === 'JEE_ADV'; } catch (e) { return false; } }
+function jfAdvUnlocked() { const ex = (typeof profile !== 'undefined' && profile && profile.exam) || 'JEE_MAIN'; return ex === 'NEET' ? jfAdvPlanOk() : jfIsAdvStudent() && jfAdvPlanOk(); }
 function jfPyqAllowed(q, exam) {
   if (!q.pyq) return true;
   const ex = q.pyq.exam, mix = jfPyqMix(exam);
@@ -602,9 +606,11 @@ async function openMockSetup(seriesId, exam) {
   _jfMockExam = exam;
   if (seriesId) _jfOpenSeries = seriesId;
   const own = (typeof profile !== 'undefined' && profile && profile.exam) || 'JEE_MAIN';
-  const allowed = own === 'NEET' ? ['NEET'] : ['JEE_MAIN', 'JEE_ADV'];
-  if (!allowed.includes(exam)) exam = _jfMockExam = own;
-  const advLocked = own === 'JEE_MAIN' && !jfAdvUnlocked();
+  // v8.3: JEE Main students see JEE Main mocks only; JEE Advanced students see both (Advanced needs Plus or Pro).
+  const allowed = own === 'NEET' ? ['NEET'] : own === 'JEE_ADV' ? ['JEE_MAIN', 'JEE_ADV'] : ['JEE_MAIN'];
+  if (!allowed.includes(exam)) exam = _jfMockExam = own === 'JEE_ADV' ? exam === 'JEE_MAIN' ? 'JEE_MAIN' : 'JEE_ADV' : own;
+  if (!allowed.includes(exam)) exam = _jfMockExam = allowed[0];
+  const advLocked = own === 'JEE_ADV' && !jfAdvUnlocked();
   if (exam === 'JEE_ADV' && advLocked) { exam = _jfMockExam = 'JEE_MAIN'; }
   const tabs = allowed.length < 2 ? '' : '<div class="jfx-seg" role="tablist">' + allowed.map((ex) => {
     const lock = ex === 'JEE_ADV' && advLocked;
@@ -705,7 +711,7 @@ async function startMockTest(key, resume) {
   const _mini = !!(key && (jfSeries(String(key).split('#')[0]) || {}).mini);
   if (!resume && !_mini && _jfBackendConfigured() && _jfUser && !isPlanAtLeast('pro')) {
     try { await jfApi('/usage/mock', {}); }
-    catch (e) { if (e.status === 429) { showToast('You have used this month\'s full mock tests.', 'warn'); showUpgradeSheet('all_mocks'); return; } }
+    catch (e) { if (e.status === 429 && e.data && e.data.limit === 'mocksPerMonth') { showToast('You have used this month\'s full mock tests.', 'warn'); showUpgradeSheet('all_mocks'); return; } }
   }
   if (!key || key.indexOf('#') < 0) { openMockSetup(); return; }
   let t;
@@ -876,9 +882,22 @@ function submitMockTest(autoSubmit) {
   _showMockResult(R, pct, air, timeTaken, R.max);
 }
 
+/* v8.3 In-app rank: rank among JEEForge students who took this same mock (first attempt counts). Not a national rank. */
+async function jfInAppRank(key, score, max) {
+  const box = document.getElementById('jf-inapp-rank'); if (!box) return;
+  if (!_jfUser || !_jfBackendConfigured()) { box.innerHTML = '<div class="jfx-sub">Sign in and go online to see your in-app rank.</div>'; return; }
+  try {
+    const r = await jfApi('/mock/rank', { key: String(key), score, max });
+    const n = (x) => Number(x || 0).toLocaleString('en-IN');
+    box.innerHTML = '<div class="jfx-rank-n">#' + n(r.rank) + '<small> of ' + n(r.takers) + '</small></div>' +
+      '<div class="jfx-rank-t">In-app rank among JEEForge students who took this mock' + (r.firstAttempt ? '' : ' (your first attempt counts)') + '</div>' +
+      '<div class="jfx-rank-s">' + n(r.enrolled) + ' students on JEEForge · this is not your national (NTA) rank</div>';
+  } catch (e) { box.innerHTML = '<div class="jfx-sub">In-app rank not available right now.</div>'; }
+}
 function _showMockResult(R, pct, air, timeTaken, maxScore) {
   const screen = document.getElementById('mock-result-screen'), content = document.getElementById('mock-result-content');
   if (!screen || !content) return;
+  setTimeout(() => jfInAppRank(_mock.configKey, R.total, maxScore), 0);
   screen.style.display = 'block'; screen.scrollTop = 0;
   const sp = maxScore > 0 ? Math.round(Math.max(0, R.total) / maxScore * 100) : 0;
   const col = sp >= 70 ? 'var(--success)' : sp >= 45 ? 'var(--warn)' : 'var(--danger)';
@@ -888,6 +907,7 @@ function _showMockResult(R, pct, air, timeTaken, maxScore) {
     '<div class="jfx-res-top"><div class="jfx-sub" style="text-transform:uppercase;letter-spacing:1px;">' + jfEsc(_mock.config.label) + '</div>' +
     '<div class="jfx-res-score" style="color:' + col + '">' + R.total + '</div><div class="jfx-sub">out of ' + maxScore + ' (' + sp + '%)</div>' +
     '<div class="jfx-bar"><i style="width:' + sp + '%;background:' + col + '"></i></div>' +
+    '<div class="jfx-rank" id="jf-inapp-rank"><div class="jfx-sub">Working out your in-app rank…</div></div>' +
     '<div class="jfx-res-stats"><div><b style="color:var(--success)">' + R.correct + '</b><span>Correct</span></div>' +
     (R.partial ? '<div><b style="color:var(--warn)">' + R.partial + '</b><span>Partial</span></div>' : '') +
     '<div><b style="color:var(--danger)">' + R.incorrect + '</b><span>Wrong</span></div><div><b>' + R.unattempted + '</b><span>Skipped</span></div><div><b>' + timeTaken + 'm</b><span>Time</span></div></div></div>' +
@@ -971,7 +991,7 @@ function jfOpenReview(filter) {
         '<div class="jfx-qtext">' + jfQBody(q) + '</div>' +
         (q.o ? '<ol class="jfx-rv-o" type="A">' + q.o.map((o) => '<li>' + jfT(q, o) + '</li>').join('') + '</ol>' : '') +
         '<div class="jfx-rv-a">Your answer: <b>' + jfEsc(jfUserAnsText(q, x.ans)) + '</b> · Correct: <b>' + jfEsc(jfAnsText(q)) + '</b></div>' +
-        '<div class="jfx-sol">' + jfT(q, q.sol) + '</div>' + jfSimilarHTML(q) + '</details>';
+        (typeof jfSolLocked === 'function' && jfSolLocked() ? jfSolLockHTML() : '<div class="jfx-sol">' + jfT(q, q.sol) + '</div>') + jfSimilarHTML(q) + '</details>';
     }).join('') : '<div class="jfx-sub" style="padding:20px 0;text-align:center;">Nothing here.</div>') +
     '<button class="jfx-btn2" data-onclick="document.getElementById(\'mock-review\').remove()">Close</button>';
   jfSheet('mock-review', html).style.zIndex = 8200;
@@ -993,6 +1013,25 @@ function openPYQScreen() {
   _pyqExam = null; _pyqPaper = null; _pyqSubject = null;
   renderPYQScreen();
 }
+/* v8.3 PYQ section: JEEForge practice in the JEE Main pattern (our own questions, written with AI and checked against
+   their answers). Always labelled as NOT previous-year questions (Google Play: no misleading claims). */
+function jfPyqStylePool(track) {
+  const subs = JF_TRACKS[track].subjects;
+  return Q.filter((q) => q.src === 'jf' && !q.pyq && subs.includes(q.s) && (typeof jfInExam !== 'function' || jfInExam(q)) && jfIsChoice(getQType(q)));
+}
+function jfPyqStyleCardHTML(track) {
+  if (track !== 'JEE') return '';
+  const n = jfPyqStylePool(track).length;
+  if (!n) return '';
+  return '<button class="jfx-card jfx-pyqstyle" data-onclick="jfStartPyqStyle()"><span class="jfx-ico">✍️</span><span class="jfx-sh-txt"><b>JEE Main-style practice</b>' +
+    '<span>' + n.toLocaleString('en-IN') + ' JEEForge questions in the JEE Main pattern · written with AI, answers checked · not previous-year questions</span></span><span>›</span></button>';
+}
+function jfStartPyqStyle() {
+  const pool = jfPyqStylePool(jfTrack());
+  if (!pool.length) { showToast('No questions for your class yet.', 'info'); return; }
+  if (typeof closePYQScreen === 'function') closePYQScreen();
+  jfStartQuizSet(fisherShuffle(pool).slice(0, 20).map(shuffleQuestion), 'pyqstyle');
+}
 async function renderPYQScreen() {
   const content = document.getElementById('pyq-content');
   if (!content) return;
@@ -1003,12 +1042,12 @@ async function renderPYQScreen() {
   if (!_pyqExam) {
     content.innerHTML = '<div class="jfx-h1">Previous Year Questions</div><div class="jfx-sub" style="margin-bottom:16px;">' + JF_TRACKS[track].label +
       ' · real exam questions set by the NTA and the IITs · each paper shows where its copy and answer key come from · solutions written by JEEForge</div>' +
-      JF_TRACKS[track].exams.map((ex) => {
+      JF_TRACKS[track].exams.filter((ex) => ex !== 'JEE_ADV' || (typeof jfIsAdvStudent === 'function' && jfIsAdvStudent())).map((ex) => {
         const ps = papers.filter((p) => p.exam === ex), nq = ps.reduce((a, p) => a + p.count, 0);
         const years = [...new Set(ps.map((p) => p.year))].sort((a, b) => a - b), lock = ex === 'JEE_ADV' && !can('pyq_jee_advanced');
         return '<button class="jfx-card" data-onclick="_selectPYQExam(\'' + ex + '\')"><span class="jfx-ico">' + (ex === 'JEE_ADV' ? '🏆' : ex === 'NEET' ? '🩺' : '📘') + '</span><span class="jfx-sh-txt"><b>' + JF_EXAM_LABEL[ex] + '</b><span>' +
-          (ps.length ? ps.length + ' paper' + (ps.length > 1 ? 's' : '') + ' · ' + nq + ' questions · ' + years.join(', ') : 'Papers being added') + '</span></span><span>' + (lock ? '🔒 Pro' : '›') + '</span></button>';
-      }).join('') +
+          (ps.length ? ps.length + ' paper' + (ps.length > 1 ? 's' : '') + ' · ' + nq + ' questions · ' + years.join(', ') : 'Papers being added') + '</span></span><span>' + (lock ? '🔒 Plus' : '›') + '</span></button>';
+      }).join('') + jfPyqStyleCardHTML(track) +
       '<div class="jfx-note">We add papers only after the answer key is checked. Counts above are exact.</div>';
     return;
   }
