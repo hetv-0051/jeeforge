@@ -4,7 +4,7 @@
    Physics notes are free; other subjects need the "formula_all" feature (Plus), like the old notes. */
 (function () {
   'use strict';
-  const FILES = { physics: '/jf-notes-physics.js' };   // more subjects: add the file here
+  const FILES = { physics: '/jf-notes-physics.js', chemistry: '/jf-notes-chemistry.js', mathematics: '/jf-notes-mathematics.js', biology: '/jf-notes-biology.js' };
   const SUBJ = { physics: 'Physics', chemistry: 'Chemistry', mathematics: 'Maths', biology: 'Biology' };
   const loaded = {};
   const esc = (s) => (typeof jfEsc === 'function' ? jfEsc(s) : String(s == null ? '' : s));
@@ -24,7 +24,9 @@
 
   function listHTML(subj) {
     const N = window.JF_DOCNOTES || {}, S = syl();
-    const ids = (S.order[subj] || []).filter((id) => N[id] && classOpen(S.chapters[id].c));
+    // only chapters in the student's exam (x: M = JEE Main, A = JEE Advanced, N = NEET) and open classes
+    const L = (() => { try { return profile.exam === 'NEET' ? 'N' : profile.exam === 'JEE_ADV' ? 'A' : 'M'; } catch (e) { return 'M'; } })();
+    const ids = (S.order[subj] || []).filter((id) => N[id] && String(S.chapters[id].x || '').includes(L) && classOpen(S.chapters[id].c));
     if (!ids.length) return '';
     const lock = !open(subj);
     const groups = ['11', '12'].map((c) => [c, ids.filter((id) => String(S.chapters[id].c) === c)]).filter((g) => g[1].length);
@@ -42,6 +44,8 @@
     let box = document.getElementById('jfd-notes-box');
     if (!box) { box = document.createElement('div'); box.id = 'jfd-notes-box'; nc.insertBefore(box, nc.firstChild); }
     box.innerHTML = subs.map(listHTML).join('');
+    // v8.3: the chapter notes replace the old formula-list notes (the formulas live on as flashcards)
+    Array.from(nc.children).forEach((el) => { if (el !== box) el.style.display = 'none'; });
   }
 
   window.jfOpenDocNote = async function (id) {

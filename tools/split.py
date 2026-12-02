@@ -58,7 +58,7 @@ def split():
     open(p('index.html'), 'w', encoding='utf8').write(html)
     print('split done')
 
-SHELL = ['/', '/index.html', '/styles.css', '/jf-actions.js', '/bank-loader.js', '/app.js', '/jf-syllabus.js', '/jf-class.js', '/jf-exam.js', '/jf-ui.js', '/jf-store.js', '/jf-access.js', '/jf-xp.js', '/jf-features.js', '/jf-lakshya.js', '/jf-docnotes.js', '/jf-notes-physics.js', '/jf-start.js', '/jf-remind.js', '/jf-motion.js', '/jf-native.js', '/plans.json', '/questions.js', '/manifest.json', '/offline.html',
+SHELL = ['/', '/index.html', '/styles.css', '/jf-actions.js', '/bank-loader.js', '/app.js', '/jf-syllabus.js', '/jf-class.js', '/jf-exam.js', '/jf-ui.js', '/jf-store.js', '/jf-access.js', '/jf-xp.js', '/jf-features.js', '/jf-lakshya.js', '/jf-docnotes.js', '/jf-notes-physics.js', '/jf-notes-chemistry.js', '/jf-notes-mathematics.js', '/jf-notes-biology.js', '/jf-start.js', '/jf-remind.js', '/jf-motion.js', '/jf-native.js', '/plans.json', '/questions.js', '/manifest.json', '/offline.html',
          '/vendor/fonts/fonts.css', '/vendor/katex/katex.min.css', '/vendor/katex/katex.min.js',
          '/vendor/firebase/firebase-app-compat.js', '/vendor/firebase/firebase-auth-compat.js',
          '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png']

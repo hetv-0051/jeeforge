@@ -168,6 +168,18 @@ const check = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + n
   check('PYQ section: JEE Main-style practice card says "not previous-year questions"', /JEE Main-style practice/.test(ps.h) && /not previous-year questions/.test(ps.h) && ps.n > 50, ps.h.slice(0, 200));
   check('PYQ section: JEE Main-style practice starts 20 JEEForge questions', ps.mode === 'pyqstyle' && ps.pool === 20 && ps.allJf, ps);
 
+  // v8.3 chapter notes: document pop-up, only the student's classes, old formula lists hidden
+  const nt = await p.evaluate(async () => {
+    _jfPlan = { plan: 'free', planExpiresAt: 0 }; _jfAddons = {}; await jfChangeClass('11'); switchTab('notes'); renderNotes(); await new Promise((r) => setTimeout(r, 1500));
+    const box = document.getElementById('jfd-notes-box'); const t = box ? box.innerText : '';
+    const oldVisible = Array.from(document.getElementById('notes-content').children).some((el) => el !== box && el.offsetParent !== null);
+    await jfOpenDocNote('p-kinematics'); await new Promise((r) => setTimeout(r, 300));
+    const doc = (document.getElementById('jfd-pop') || {}).innerText || ''; const pop = document.getElementById('jfd-pop'); if (pop) pop.remove();
+    return { kin: /Kinematics/.test(t), electro: /Electrostatics/.test(t), oldVisible, eq: /Equations of motion/.test(doc), doc: doc.slice(0, 120), stars: /\*\*|##/.test(doc) };
+  });
+  check('notes: Class 11 student sees Class 11 chapter notes only; old formula lists hidden', nt.kin && !nt.electro && !nt.oldVisible, nt);
+  check('notes: chapter opens as a document with derivations, no raw markdown', nt.eq && /CLASS 11/i.test(nt.doc) && !nt.stars, nt.doc);
+
   check('no page errors', errs.length === 0, errs);
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');
