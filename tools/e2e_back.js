@@ -27,9 +27,7 @@ const DASH = { at: Date.now(), totalUsers: 1234, questionsToday: 560, byPlan: { 
   const vis = (sel) => p.evaluate((s) => { const e = document.querySelector(s); return !!(e && getComputedStyle(e).display !== 'none' && e.getClientRects().length); }, sel);
   await p.goto('https://jeeforge.test/'); await p.waitForTimeout(1500);
   await p.evaluate(() => jfAuthPage('signin')); await p.waitForTimeout(200);
-  check('testing note: one closed line on sign-in', await p.evaluate(() => { const d = document.querySelector('#signin-form details.jf-testnote'); return !!d && !d.open && /Testing version/.test(d.querySelector('summary').textContent); }));
-  await p.click('#signin-form details.jf-testnote > summary');
-  check('testing note: tap opens it (testers sign in, errors, Instagram)', await p.evaluate(() => { const d = document.querySelector('#signin-form details.jf-testnote'); return d.open && /username and password you were given/.test(d.textContent) && !!d.querySelector('a[href*="instagram.com/jeeforge.app"]'); }));
+  check('final version: no "Testing version" note on sign-in or sign-up', await p.evaluate(() => !document.querySelector('.jf-testnote') && !/Testing version/i.test(document.getElementById('auth-screen').innerText)));
   await p.evaluate(() => jfAuthPage('signup')); await p.waitForTimeout(200);
   await p.goBack(); await p.waitForTimeout(400);
   check('Back on sign-up → sign-in page', await vis('#signin-form') && !(await vis('#signup-form')));
