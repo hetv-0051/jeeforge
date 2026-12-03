@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>JEEForge · JEE &amp; NEET practice app</title>
-<meta name="description" content="JEEForge is a JEE Main, JEE Advanced and NEET UG practice app: 15,552 questions including 10,039 real previous-year questions from 116 papers, mock tests with real marking, chapter notes and Lakshya, an AI study chat.">
-<meta name="theme-color" content="#F6F5F1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1320" media="(prefers-color-scheme: dark)">
+<meta name="description" content="JEEForge is a JEE Main, JEE Advanced and NEET UG practice app: 15,552 questions including 10,039 real previous-year questions from 116 papers, mock tests with NTA marking, chapter notes and Lakshya, an AI study chat.">
+<meta name="theme-color" content="#F4F1E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11151F" media="(prefers-color-scheme: dark)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'">
 <meta property="og:title" content="JEEForge · JEE &amp; NEET practice app">
-<meta property="og:description" content="Your whole JEE &amp; NEET syllabus, in your pocket. Real past papers, mock tests, notes and an AI study chat.">
+<meta property="og:description" content="15,552 questions. 116 real exam papers. Mock tests with NTA marking. One app for JEE Main, JEE Advanced and NEET.">
 <meta property="og:image" content="/icons/icon-512.png">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://jeeforge.netlify.app/home">
@@ -19,216 +19,201 @@
 <link rel="stylesheet" href="/home.css">
 </head>
 <body>
-<div class="progress" aria-hidden="true"><i id="progress"></i></div>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav" id="nav">
-  <a class="brand" href="/home" aria-label="JEEForge home"><img src="/icons/icon-96.png" alt="" width="36" height="36"><span>JEE<b>Forge</b></span></a>
-  <nav class="links" aria-label="Main">
-    <a href="#features">Features</a><a href="#lakshya">Lakshya</a><a href="#exams">Exams</a><a href="#plans">Plans</a><a href="#faq">FAQ</a>
-  </nav>
-  <div class="nav-cta">
-    <a class="btn ghost small hide-sm" href="/">Open web app</a>
+  <div class="wrap nav-in">
+    <a class="brand" href="/home" aria-label="JEEForge home"><img src="/icons/icon-96.png" alt="" width="30" height="30"><span>JEEForge</span></a>
+    <nav class="links" aria-label="Main">
+      <a href="#practice">Practice</a><a href="#papers">Papers</a><a href="#lakshya">Lakshya</a><a href="#plans">Plans</a><a href="#faq">FAQ</a>
+    </nav>
     <a class="btn small" href="#download">Get the app</a>
   </div>
 </header>
 
 <main id="main">
-  <!-- ───────── HERO ───────── -->
-  <section class="hero" id="top">
-    <div class="orbs" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
-    <div class="symbols" aria-hidden="true"><span style="--x:6%;--y:18%;--d:0s">∫</span><span style="--x:44%;--y:8%;--d:-3s">Σ</span><span style="--x:90%;--y:22%;--d:-6s">λ</span><span style="--x:12%;--y:78%;--d:-2s">π</span><span style="--x:52%;--y:86%;--d:-5s">Δ</span><span style="--x:82%;--y:70%;--d:-8s">√</span></div>
-    <div class="hero-in">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-in">
       <div class="hero-text">
-        <p class="eyebrow up">JEE Main · JEE Advanced · NEET UG</p>
-        <h1 class="kinetic" aria-label="Your whole syllabus. In your pocket.">
-          <span class="w">Your</span> <span class="w">whole</span> <span class="w">syllabus.</span><br>
-          <span class="w">In</span> <span class="w">your</span> <span class="w hl">pocket.</span>
-        </h1>
-        <p class="lead up">Practise real previous-year questions, take full mock tests with real marking, read clear chapter notes and ask Lakshya, your AI study chat, whenever you are stuck.</p>
-        <div class="cta up">
+        <p class="mono kicker"><span class="live"></span><span>For JEE Main, JEE Advanced &amp; NEET UG · Class 11, 12 &amp; Dropper</span></p>
+        <h1>Practise the papers that <mark>decide your rank.</mark></h1>
+        <p class="lead">JEEForge puts 10,039 real questions from 116 past JEE and NEET papers on your phone, next to full mock tests with NTA marking, chapter notes and an AI study chat for the doubts that come up at 11 pm.</p>
+        <div class="cta">
           <a class="btn big" href="#download">Get it on Google Play</a>
-          <a class="btn ghost big" href="/">Try it in your browser</a>
+          <a class="link-arrow" href="/">Or try it in your browser <span aria-hidden="true">→</span></a>
         </div>
-        <p class="tiny up">Free to start · Class 11, Class 12 and Dropper · Android and web</p>
+        <dl class="facts">
+          <div><dt>Questions</dt><dd data-to="15552">15,552</dd></div>
+          <div><dt>Past papers</dt><dd data-to="116">116</dd></div>
+          <div><dt>Mock &amp; practice tests</dt><dd data-to="525">525</dd></div>
+          <div><dt>Chapter notes</dt><dd data-to="95">95</dd></div>
+        </dl>
       </div>
-      <div class="device-wrap" aria-hidden="true">
-        <div class="ring r1"></div><div class="ring r2"></div>
-        <div class="device" id="device">
-          <div class="notch"></div>
-          <div class="screens">
-            <img src="/img/site/home.webp" alt="" class="on">
-            <img src="/img/site/practice.webp" alt="">
-            <img src="/img/site/mocks.webp" alt="">
-            <img src="/img/site/papers.webp" alt="">
-            <img src="/img/site/flashcards.webp" alt="">
-          </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="phone"><img src="/img/site/practice.webp" alt="" width="290" height="600"></div>
+        <div class="omr" id="omr">
+          <div class="omr-head"><span class="mono">ANSWER SHEET</span><span class="mono score">Score <b id="omrScore">0</b>/40</span></div>
+          <div class="omr-rows" id="omrRows"></div>
+          <div class="omr-foot mono">+4 correct · −1 wrong · NTA marking</div>
         </div>
-        <div class="chip c1"><b>+4</b> correct</div>
-        <div class="chip c2"><i class="dot"></i> Streak 12 days</div>
-        <div class="chip c3">2:59:41 <small>mock timer</small></div>
       </div>
     </div>
-    <div class="stats" id="stats">
-      <div class="stat"><b data-to="15552">0</b><span>questions in the app</span></div>
-      <div class="stat"><b data-to="10039">0</b><span>real previous-year questions</span></div>
-      <div class="stat"><b data-to="116">0</b><span>real exam papers</span></div>
-      <div class="stat"><b data-to="95">0</b><span>chapter notes</span></div>
+  </section>
+
+  <!-- REAL PAPERS TICKER -->
+  <div class="ticker" aria-label="Some of the past papers in the app">
+    <div class="ticker-label mono">In the app</div>
+    <div class="ticker-run"><div class="ticker-track" id="ticker">
+      <span>JEE Main 2024 · 27 Jan · Shift 1</span><span>JEE Advanced 2024 · Paper 1</span><span>NEET 2024</span><span>JEE Main 2023 · 24 Jan · Shift 2</span><span>JEE Advanced 2025 · Paper 2</span><span>NEET 2023</span>
+    </div></div>
+  </div>
+
+  <!-- 01 PRACTICE -->
+  <section class="sec" id="practice">
+    <div class="wrap">
+      <header class="sec-head"><span class="mono num">01</span><h2>Practice that knows your class</h2><p>Pick Class 11, Class 12 or Dropper once. You only ever see your chapters, and the app keeps track of which ones you keep getting wrong.</p></header>
+
+      <div class="row">
+        <div class="row-text">
+          <h3>Today's 10, then any chapter you want</h3>
+          <p>Every morning there is a fixed set of 10 questions, the same for every student in your exam. After that, practise any chapter with the answer and solution right after each question.</p>
+          <ul class="spec">
+            <li><b>5,513</b> own questions, each with a full solution</li>
+            <li><b>Class 11</b> 2,424 JEE · 2,239 NEET &nbsp;/&nbsp; <b>Class 12</b> 1,815 JEE · 1,880 NEET</li>
+            <li>Mistake book, weak chapters and a daily streak</li>
+          </ul>
+        </div>
+        <figure class="shot"><img src="/img/site/home.webp" alt="JEEForge home screen with today's practice and streak" loading="lazy" width="300" height="620"></figure>
+      </div>
+
+      <div class="row flip">
+        <div class="row-text">
+          <h3>Notes that explain the idea</h3>
+          <p>95 chapter notes open like a clean document: the concept, the derivation step by step, and one exam tip at the end. Written to be read, not a page of formulas to memorise.</p>
+          <ul class="spec"><li>Physics notes free for everyone</li><li>Chemistry, Maths and Biology with Plus and Pro</li><li>Flashcards for quick revision before a test</li></ul>
+        </div>
+        <figure class="shot"><img src="/img/site/flashcards.webp" alt="JEEForge flashcards screen" loading="lazy" width="300" height="620"></figure>
+      </div>
     </div>
   </section>
 
-  <!-- ───────── MARQUEE ───────── -->
-  <div class="marquee" aria-hidden="true"><div class="track">
-    <span>JEE Main</span><span>JEE Advanced</span><span>NEET UG</span><span>Class 11</span><span>Class 12</span><span>Dropper</span><span>Real NTA marking</span><span>Mock tests</span><span>Chapter notes</span><span>Lakshya AI chat</span><span>Works offline</span>
-    <span>JEE Main</span><span>JEE Advanced</span><span>NEET UG</span><span>Class 11</span><span>Class 12</span><span>Dropper</span><span>Real NTA marking</span><span>Mock tests</span><span>Chapter notes</span><span>Lakshya AI chat</span><span>Works offline</span>
-  </div></div>
+  <!-- 02 PAPERS & MOCKS -->
+  <section class="sec alt" id="papers">
+    <div class="wrap">
+      <header class="sec-head"><span class="mono num">02</span><h2>Real papers. Real marking.</h2><p>Previous-year questions come from the official papers and published answer keys, which we check again by solving. Mocks are marked the way the exam is.</p></header>
 
-  <!-- ───────── FEATURES ───────── -->
-  <section class="sec" id="features">
-    <div class="head up"><p class="eyebrow">Everything in one app</p><h2>Built around how toppers actually practise</h2><p class="sub">Questions, tests, notes and help, kept apart by your class so you never waste time on the wrong chapter.</p></div>
-    <div class="grid">
-      <article class="card up">
-        <div class="art art-pyq"><div class="paper"><i></i><i class="s"></i><div class="opts"><span>A</span><span class="ok">B</span><span>C</span><span>D</span></div></div></div>
-        <h3>Real previous-year questions</h3><p>10,039 questions from 116 real JEE Main, JEE Advanced and NEET papers, with answer keys checked by solving.</p>
-      </article>
-      <article class="card up">
-        <div class="art art-mock"><div class="clock"><i></i></div><div class="bars"><i style="--h:60%"></i><i style="--h:85%"></i><i style="--h:40%"></i><i style="--h:70%"></i></div></div>
-        <h3>Full mock tests, real marking</h3><p>NTA-pattern mocks with +4 / −1, JEE Advanced paper-style tests with partial marking, sectional tests and speed drills.</p>
-      </article>
-      <article class="card up">
-        <div class="art art-notes"><div class="doc"><i></i><i></i><i class="m"></i><i></i><i class="s"></i></div></div>
-        <h3>Notes that explain</h3><p>95 chapter notes that build each idea step by step, with derivations and an exam tip. Not just formula lists.</p>
-      </article>
-      <article class="card up">
-        <div class="art art-chat"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
-        <h3>Lakshya, your AI study chat</h3><p>Stuck on a question? Ask in your own words and get a clear, step-by-step answer with the chapter it comes from.</p>
-      </article>
-      <article class="card up">
-        <div class="art art-rank"><div class="podium"><i style="--h:55%"></i><i class="me" style="--h:85%"></i><i style="--h:40%"></i></div></div>
-        <h3>See where you stand</h3><p>After every full mock, see your rank among JEEForge students who took the same mock, and your weak chapters.</p>
-      </article>
-      <article class="card up">
-        <div class="art art-off"><div class="wifi"><i></i><i></i><i></i></div><div class="slash"></div></div>
-        <h3>Works offline</h3><p>Practice questions, notes and the full syllabus live inside the app. Study on the bus, in the hostel, anywhere.</p>
-      </article>
+      <div class="ledger" role="table" aria-label="Past papers in the app">
+        <div class="lr lh" role="row"><span role="columnheader">Exam</span><span role="columnheader">Years</span><span role="columnheader">Papers</span><span role="columnheader">Questions</span><span role="columnheader">Tests</span></div>
+        <div class="lr" role="row"><span role="cell"><b>JEE Main</b></span><span role="cell" class="mono">2021–2024</span><span role="cell" class="mono">91</span><span role="cell" class="mono">8,078</span><span role="cell" class="mono">234</span></div>
+        <div class="lr" role="row"><span role="cell"><b>JEE Advanced</b></span><span role="cell" class="mono">2007–2025</span><span role="cell" class="mono">19</span><span role="cell" class="mono">808</span><span role="cell" class="mono">122</span></div>
+        <div class="lr" role="row"><span role="cell"><b>NEET UG</b></span><span role="cell" class="mono">2020–2025</span><span role="cell" class="mono">6</span><span role="cell" class="mono">1,153</span><span role="cell" class="mono">169</span></div>
+        <div class="lr lt" role="row"><span role="cell">Total</span><span role="cell"></span><span role="cell" class="mono">116</span><span role="cell" class="mono">10,039</span><span role="cell" class="mono">525</span></div>
+      </div>
+
+      <div class="row">
+        <div class="row-text">
+          <h3>A 3-hour mock that feels like the hall</h3>
+          <p>Full JEE Main tests with 75 questions and +4 / −1. JEE Advanced paper-style tests with partial marking. NEET tests out of 720. Plus sectional tests, 30-minute mini mocks and speed drills.</p>
+          <ul class="spec"><li>After the test: score, accuracy, time per question</li><li>Your rank among JEEForge students who took the same mock</li><li>Weak chapters picked out for you to revise</li></ul>
+          <p class="aside">The rank is inside JEEForge only. It is not your NTA rank.</p>
+        </div>
+        <figure class="shot"><img src="/img/site/mocks.webp" alt="JEEForge mock tests list" loading="lazy" width="300" height="620"></figure>
+      </div>
     </div>
   </section>
 
-  <!-- ───────── LAKSHYA DEMO ───────── -->
-  <section class="sec split" id="lakshya">
-    <div class="split-text up">
-      <p class="eyebrow">Meet Lakshya</p>
-      <h2>Stuck at 11 pm? Ask Lakshya.</h2>
-      <p class="sub">Type your doubt the way you would ask a teacher. Lakshya names the chapter, solves step by step and gives one exam tip, so you learn the method, not just the answer.</p>
-      <ul class="ticks"><li>Clean steps and proper maths, no clutter</li><li>Tells you which chapter to revise</li><li>Free: 3 questions a day · Plus: 15 a day · Pro: unlimited</li></ul>
-    </div>
-    <div class="chat up" id="chat" aria-label="Example conversation with Lakshya">
-      <div class="chat-top"><span class="av">L</span><div><b>Lakshya</b><small>AI study chat</small></div></div>
-      <div class="msg me" data-step="0">A ball is thrown at 20 m/s at 30°. Find its range.</div>
-      <div class="msg bot typing" data-step="1"><i></i><i></i><i></i></div>
-      <div class="msg bot" data-step="2"><span class="tag">Chapter: Kinematics</span>
-        <ol><li>Split the motion: u cos θ = 17.32 m/s, u sin θ = 10 m/s</li><li>Time of flight T = 2u sin θ / g = 2.04 s</li><li>Range R = u cos θ × T</li></ol>
-        <div class="ans">Answer: R ≈ 35.3 m</div><div class="tip">Exam tip: R = u² sin 2θ / g gives it in one line.</div></div>
-      <p class="note">Example answer, shortened from the app.</p>
-    </div>
-  </section>
-
-  <!-- ───────── CLASS ───────── -->
-  <section class="sec" id="class">
-    <div class="head up"><p class="eyebrow">Made for your class</p><h2>Only the chapters you need</h2><p class="sub">Choose your class once. Chapters, notes, flashcards and weak chapters stay in your lane.</p></div>
-    <div class="tabs up" role="tablist" aria-label="Choose a class">
-      <button role="tab" aria-selected="false" data-cls="11">Class 11</button>
-      <button role="tab" aria-selected="true" data-cls="12">Class 12</button>
-      <button role="tab" aria-selected="false" data-cls="drop">Dropper</button>
-      <span class="tab-ind" aria-hidden="true"></span>
-    </div>
-    <div class="cls-panel up" id="clsPanel" aria-live="polite">
-      <div class="cls-num"><b id="clsJee">1,815</b><span>own JEE questions</span></div>
-      <div class="cls-num"><b id="clsNeet">1,880</b><span>own NEET questions</span></div>
-      <div class="cls-num"><b>10,039</b><span>past-paper questions for everyone</span></div>
-      <p class="cls-note" id="clsNote">Class 12 students see Class 12 chapters. Add Class 11 any time with the other-class add-on.</p>
+  <!-- 03 LAKSHYA -->
+  <section class="sec" id="lakshya">
+    <div class="wrap row">
+      <div class="row-text">
+        <header class="sec-head left"><span class="mono num">03</span><h2>Stuck? Ask Lakshya.</h2></header>
+        <p>Lakshya is the AI study chat inside JEEForge. Ask the way you would ask a teacher. It names the chapter, works through the steps, and ends with one tip for the exam.</p>
+        <ul class="spec"><li><b>Free</b> 3 questions a day</li><li><b>Plus</b> 15 a day</li><li><b>Pro</b> unlimited</li></ul>
+        <p class="aside">AI answers can occasionally be wrong. Check important steps with your notes or teacher.</p>
+      </div>
+      <div class="chat" id="chat" aria-label="Example conversation with Lakshya">
+        <div class="msg me" data-step="0">A ball is thrown at 20 m/s at 30°. Find its range.</div>
+        <div class="msg bot typing" data-step="1"><i></i><i></i><i></i></div>
+        <div class="msg bot" data-step="2"><span class="mono tag">Kinematics</span>
+          <ol><li>u cos θ = 17.32 m/s, u sin θ = 10 m/s</li><li>T = 2u sin θ / g = 2.04 s</li><li>R = u cos θ × T</li></ol>
+          <p class="ans">R ≈ 35.3 m</p><p class="tip">Tip: R = u² sin 2θ / g does it in one line.</p></div>
+        <p class="mono note">Example, shortened from the app</p>
+      </div>
     </div>
   </section>
 
-  <!-- ───────── EXAMS ───────── -->
-  <section class="sec" id="exams">
-    <div class="head up"><p class="eyebrow">Three exams, real patterns</p><h2>Test series for every exam</h2></div>
-    <div class="exams">
-      <article class="exam up"><h3>JEE Main</h3><p class="big-n"><b data-to="234">0</b> tests</p><ul><li>Full tests · 75 Q · 300 marks · 3 h</li><li>Real NTA question mixes from 91 papers</li><li>Sectional tests and speed drills</li><li>Mini mocks · 15 Q · 30 min</li></ul></article>
-      <article class="exam up"><h3>JEE Advanced</h3><p class="big-n"><b data-to="122">0</b> tests</p><ul><li>Paper-style full tests with partial marking</li><li>Real IIT questions from 19 papers (2007–2025)</li><li>Hard and extreme sectional tests</li><li>For Plus and Pro students</li></ul></article>
-      <article class="exam up"><h3>NEET UG</h3><p class="big-n"><b data-to="169">0</b> tests</p><ul><li>Full tests · 720 marks · 3 h</li><li>Real NEET questions from 6 papers (2020–2025)</li><li>Biology, Physics and Chemistry sectionals</li><li>Mini mocks · 15 Q · 30 min</li></ul></article>
+  <!-- 04 PLANS -->
+  <section class="sec alt" id="plans">
+    <div class="wrap">
+      <header class="sec-head"><span class="mono num">04</span><h2>Start free. Pay for your class only.</h2><p>Prices change with your class. <span class="seg" role="radiogroup" aria-label="Class">
+        <button role="radio" aria-checked="false" data-pcls="11">Class 11</button><button role="radio" aria-checked="true" data-pcls="12">Class 12</button><button role="radio" aria-checked="false" data-pcls="drop">Dropper</button></span></p></header>
+
+      <div class="plans">
+        <article class="plan">
+          <h3>Free</h3><p class="price">₹0</p><p class="per">No card needed</p>
+          <ul><li>30 practice questions a day</li><li>10 past-paper questions a day</li><li>1 full mock a month</li><li>3 Lakshya questions a day</li><li>Physics notes</li></ul>
+          <a class="btn ghost" href="#download">Start free</a>
+        </article>
+        <article class="plan">
+          <h3>Plus</h3><p class="price"><span data-price="basic">₹99</span><small>/month</small></p><p class="per" data-perday="basic">about ₹4 a day</p>
+          <ul><li>Unlimited practice and past papers</li><li>4 full mocks a month</li><li>15 Lakshya questions a day</li><li>All chapter notes and solutions</li><li>JEE Advanced section</li></ul>
+          <a class="btn ghost" href="#download">Choose Plus</a>
+        </article>
+        <article class="plan dark">
+          <h3>Pro</h3><p class="price"><span data-price="pro">₹199</span><small>/month</small></p><p class="per" data-perday="pro">about ₹7 a day</p>
+          <ul><li>Everything in Plus</li><li>Every mock test series</li><li>Unlimited Lakshya</li><li>College predictor list</li></ul>
+          <a class="btn light" href="#download">Choose Pro</a>
+        </article>
+      </div>
+      <p class="fine">Exam passes are one payment that lasts until <span data-passdate>31 May 2027</span>. Need the other class too? Add it for <span data-addon>₹49</span>/month, or pick Dropper. These are website prices in rupees. In the Android app you pay through Google Play: monthly plans renew every month until you cancel in Google Play, and Google Play's price applies. <a href="/refund">Refund &amp; Cancellation Policy</a></p>
     </div>
   </section>
 
-  <!-- ───────── HOW ───────── -->
-  <section class="sec" id="how">
-    <div class="head up"><p class="eyebrow">How it works</p><h2>Start in under a minute</h2></div>
-    <ol class="steps">
-      <li class="up"><span class="n">1</span><h3>Install and sign in</h3><p>Get JEEForge from Google Play and sign in with Google or email.</p></li>
-      <li class="up"><span class="n">2</span><h3>Pick exam and class</h3><p>JEE Main, JEE Advanced or NEET, and Class 11, Class 12 or Dropper.</p></li>
-      <li class="up"><span class="n">3</span><h3>Practise every day</h3><p>Today's 10 questions, chapter practice, mocks and notes. Track your streak and weak chapters.</p></li>
-    </ol>
-  </section>
-
-  <!-- ───────── PLANS ───────── -->
-  <section class="sec" id="plans">
-    <div class="head up"><p class="eyebrow">Simple plans</p><h2>Start free. Upgrade when you are ready.</h2><p class="sub">Prices depend on your class. Pick yours:</p></div>
-    <div class="tabs up plan-tabs" role="tablist" aria-label="Class for prices">
-      <button role="tab" aria-selected="false" data-pcls="11">Class 11</button>
-      <button role="tab" aria-selected="true" data-pcls="12">Class 12</button>
-      <button role="tab" aria-selected="false" data-pcls="drop">Dropper</button>
-      <span class="tab-ind" aria-hidden="true"></span>
-    </div>
-    <div class="plans">
-      <article class="plan up"><h3>Free</h3><p class="price">₹0<small> forever</small></p>
-        <ul><li>30 practice questions a day</li><li>10 previous-year questions a day</li><li>1 full mock test a month</li><li>3 Lakshya questions a day</li><li>Physics notes and full syllabus of your class</li></ul>
-        <a class="btn ghost" href="#download">Start free</a></article>
-      <article class="plan up"><h3>Plus</h3><p class="price"><span data-price="basic">₹99</span><small> / month</small></p><p class="per" data-perday="basic">Just ₹4 a day</p>
-        <ul><li>Unlimited practice and previous-year questions</li><li>4 full mock tests a month</li><li>15 Lakshya questions a day</li><li>All chapter notes</li><li>Full solutions and JEE Advanced section</li></ul>
-        <a class="btn" href="#download">Get Plus</a></article>
-      <article class="plan pop up"><span class="badge">Best value</span><h3>Pro</h3><p class="price"><span data-price="pro">₹199</span><small> / month</small></p><p class="per" data-perday="pro">Just ₹7 a day</p>
-        <ul><li>Everything in Plus</li><li>Every mock test series</li><li>Unlimited Lakshya AI chat</li><li>College predictor list</li></ul>
-        <a class="btn" href="#download">Get Pro</a></article>
-    </div>
-    <p class="fine up">Exam passes are also available (one payment until <span data-passdate>31 May 2027</span>). Want the other class too? Add it for <span data-addon>₹49</span> a month, or choose Dropper. Prices shown are website prices in Indian rupees. <b>In the Android app</b>, plans are bought through Google Play: monthly plans are subscriptions that renew every month until you cancel in Google Play, and the price shown by Google Play applies. See the <a href="/refund">Refund &amp; Cancellation Policy</a>.</p>
-  </section>
-
-  <!-- ───────── FAQ ───────── -->
+  <!-- 05 FAQ -->
   <section class="sec" id="faq">
-    <div class="head up"><p class="eyebrow">Questions</p><h2>Frequently asked</h2></div>
-    <div class="faq">
-      <details class="up"><summary>Is JEEForge free?</summary><p>Yes. The Free plan has daily practice, previous-year questions, one full mock a month and three Lakshya questions a day, with no card needed. Plus and Pro remove the limits.</p></details>
-      <details class="up"><summary>Are the previous-year questions real?</summary><p>Yes. They come from official JEE Main, JEE Advanced and NEET papers and published answer keys, which we cross-check by solving. JEEForge also has its own practice questions and AI-made JEE Main-style questions; those are always labelled as practice, never as past-paper questions.</p></details>
-      <details class="up"><summary>How do I cancel a monthly plan bought in the app?</summary><p>Open the Play Store app → tap your profile → Payments &amp; subscriptions → Subscriptions → JEEForge → Cancel. Your plan stays active until the end of the month you paid for, and you are not charged again.</p></details>
-      <details class="up"><summary>Does the in-app rank mean my NTA rank?</summary><p>No. It is your rank among JEEForge students who took the same mock. It shows how you compare inside the app, not a national rank.</p></details>
-      <details class="up"><summary>Does it work without internet?</summary><p>Practice questions, chapter notes and the syllabus work offline in the Android app. Mock tests, past papers and Lakshya need the internet.</p></details>
-      <details class="up"><summary>How do I delete my account and data?</summary><p>In the app go to Profile → Delete account, or follow the steps on our <a href="/delete-account">account deletion page</a>. You can also email us.</p></details>
-      <details class="up"><summary>Is JEEForge linked to NTA or the IITs?</summary><p>No. JEEForge is an independent study app. It is not affiliated with, or endorsed by, the National Testing Agency (NTA), the IITs, JoSAA or any government body.</p></details>
+    <div class="wrap faq-wrap">
+      <header class="sec-head left"><span class="mono num">05</span><h2>Questions students ask</h2><p>Something else? Write to <a href="mailto:jeeforge.support@gmail.com">jeeforge.support@gmail.com</a>.</p></header>
+      <div class="faq">
+        <details><summary>Is JEEForge free?</summary><p>Yes. The Free plan has daily practice, past-paper questions, one full mock a month and three Lakshya questions a day. Plus and Pro remove the limits.</p></details>
+        <details><summary>Are the past-paper questions real?</summary><p>Yes. They come from official JEE Main, JEE Advanced and NEET papers and published answer keys, which we cross-check by solving. JEEForge also has its own practice questions and AI-made JEE Main-style questions. Those are always labelled as practice, never as past papers.</p></details>
+        <details><summary>How do I cancel a monthly plan bought in the app?</summary><p>Play Store → your profile → Payments &amp; subscriptions → Subscriptions → JEEForge → Cancel. The plan stays active until the month you paid for ends, and you are not charged again.</p></details>
+        <details><summary>Does it work without internet?</summary><p>In the Android app, practice questions, notes and the syllabus work offline. Mock tests, past papers and Lakshya need the internet.</p></details>
+        <details><summary>How do I delete my account?</summary><p>In the app: Profile → Delete account. Or follow the steps on the <a href="/delete-account">account deletion page</a>.</p></details>
+        <details><summary>Is JEEForge connected to NTA or the IITs?</summary><p>No. JEEForge is an independent study app, not affiliated with or endorsed by the National Testing Agency, the IITs, JoSAA or any government body.</p></details>
+      </div>
     </div>
   </section>
 
-  <!-- ───────── DOWNLOAD ───────── -->
-  <section class="sec final" id="download">
-    <div class="final-in up">
-      <img src="/icons/icon-192.png" alt="" width="84" height="84" class="final-ic">
-      <h2>Your next mock starts today.</h2>
-      <p class="sub">Free to download. Android 7.0 and above.</p>
-      <div class="cta"><a class="btn big light" href="https://play.google.com/store/apps/details?id=com.jeeforge.app" rel="noopener">Get it on Google Play</a><a class="btn big ghost-light" href="/">Use it on the web</a></div>
+  <!-- DOWNLOAD -->
+  <section class="download" id="download">
+    <div class="wrap dl-in">
+      <div>
+        <p class="mono kicker light">Android 7.0 and above · Free to download</p>
+        <h2>Your next mock can start tonight.</h2>
+      </div>
+      <div class="dl-cta">
+        <a class="btn big light" href="https://play.google.com/store/apps/details?id=com.jeeforge.app" rel="noopener">Get it on Google Play</a>
+        <a class="link-arrow light" href="/">Use it on the web <span aria-hidden="true">→</span></a>
+      </div>
     </div>
   </section>
 </main>
 
 <footer class="foot">
-  <div class="foot-in">
-    <div class="foot-brand"><a class="brand" href="/home"><img src="/icons/icon-96.png" alt="" width="32" height="32"><span>JEE<b>Forge</b></span></a>
-      <p>JEE &amp; NEET practice app by JEEForge, India.</p>
-      <p>Support: <a href="mailto:jeeforge.support@gmail.com">jeeforge.support@gmail.com</a><br>Monday to Saturday. We reply as soon as we can.</p></div>
-    <div><h4>Product</h4><a href="#features">Features</a><a href="#plans">Plans</a><a href="/plans">Buy on the website</a><a href="/">Open web app</a></div>
-    <div><h4>Legal</h4><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/refund">Refund &amp; Cancellation</a><a href="/delete-account">Delete your account</a></div>
-    <div><h4>Help</h4><a href="/contact">Contact us</a><a href="#faq">FAQ</a><a href="https://play.google.com/store/apps/details?id=com.jeeforge.app" rel="noopener">Google Play</a></div>
+  <div class="wrap foot-in">
+    <div class="foot-brand"><a class="brand" href="/home"><img src="/icons/icon-96.png" alt="" width="28" height="28"><span>JEEForge</span></a>
+      <p>JEE &amp; NEET practice app, made in India.</p>
+      <p><a href="mailto:jeeforge.support@gmail.com">jeeforge.support@gmail.com</a><br>Monday to Saturday</p></div>
+    <nav aria-label="Product"><h4 class="mono">Product</h4><a href="#practice">Practice</a><a href="#papers">Papers &amp; mocks</a><a href="#plans">Plans</a><a href="/">Web app</a></nav>
+    <nav aria-label="Legal"><h4 class="mono">Legal</h4><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/refund">Refund &amp; Cancellation</a><a href="/delete-account">Delete your account</a></nav>
+    <nav aria-label="Help"><h4 class="mono">Help</h4><a href="/contact">Contact</a><a href="#faq">FAQ</a><a href="https://play.google.com/store/apps/details?id=com.jeeforge.app" rel="noopener">Google Play</a></nav>
   </div>
-  <p class="disc">JEEForge is an independent study app and is not affiliated with, or endorsed by, the National Testing Agency (NTA), the Indian Institutes of Technology, JoSAA or any government body. JEE Main, JEE Advanced and NEET are the names of exams run by those bodies. Google Play is a trademark of Google LLC.</p>
-  <p class="copy">© 2026 JEEForge · v8.2.3</p>
+  <div class="wrap disc">
+    <p>JEEForge is an independent study app and is not affiliated with, or endorsed by, the National Testing Agency (NTA), the Indian Institutes of Technology, JoSAA or any government body. JEE Main, JEE Advanced and NEET are exams conducted by those bodies. Google Play is a trademark of Google LLC.</p>
+    <p class="mono">© 2026 JEEForge · v8.2.3</p>
+  </div>
 </footer>
 <script src="/home.js"></script>
 </body>
