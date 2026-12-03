@@ -211,3 +211,35 @@ New personal developer accounts may first need a **closed test with 12 testers f
 | Pub/Sub topic name | Play Console → Monetization setup → Real-time developer notifications |
 | Redirect URI | Google Cloud → Credentials → Web client |
 | Privacy URL | Play Console → App content → Privacy policy |
+
+---
+
+## After launch: PYQs to add in a later update
+
+The app has 10,039 PYQs from 116 papers today. Counts below marked "about" are estimates from normal paper sizes.
+
+**1. Fill gaps in papers that are only partly added (about 270 questions):**
+- **JEE Main** (90 per shift, about 39 missing):
+  - 2021: Aug 31 S1, Mar 17 S1
+  - 2023: Apr 8 S1 (69 of 90), Apr 12 S1, Feb 1 S2, Jan 31 S1
+  - 2024: Apr 9 S1, Jan 30 S2
+- **JEE Advanced** (about 230 missing):
+  - 2007 Paper 1 (37 added) and Paper 2 (41)
+  - 2012 Paper 1 (60)
+  - 2013 Paper 1 (50) and Paper 2 (56)
+  - 2016 Paper 1 (53) and Paper 2 (46)
+  - 2017 Paper 2 (15)
+  - 2019 Paper 2 (18)
+  - 2020 Paper 1 (50) and Paper 2 (34)
+  - 2021 Paper 1 (17) and Paper 2 (36)
+- **NEET:** 2022 (196 of 200)
+
+**2. Whole papers or years not added yet:**
+- **JEE Main 2025:** about 20 shifts, about 1,500 questions. Biggest gain; do this first.
+- **JEE Main 2019 and 2020.**
+- **JEE Advanced:**
+  - 2008–2011, 2014, 2015, 2018, 2022 (both papers each)
+  - 2012 Paper 2, 2017 Paper 1, 2019 Paper 1
+- **NEET:** years before 2020.
+
+After adding, run `node tools/facts.js`, then update the marketing numbers.
