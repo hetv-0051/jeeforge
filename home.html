@@ -17,16 +17,19 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/vendor/fonts/fonts.css">
 <link rel="stylesheet" href="/www.css">
+<script src="/www-theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav" id="nav">
+  <div class="progress" id="progress" aria-hidden="true"></div>
   <div class="wrap nav-in">
     <a class="brand" href="/home" aria-label="JEEForge home"><img src="/icons/icon-96.png" alt="" width="30" height="30"><span>JEEForge</span></a>
     <nav class="links" aria-label="Main">
       <a href="#practice">Practice</a><a href="#papers">Papers</a><a href="#lakshya">Lakshya</a><a href="#plans">Plans</a><a href="#faq">FAQ</a>
     </nav>
+    <button class="theme" id="theme" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g><path class="moon" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
     <a class="btn small" href="#download">Get the app</a>
   </div>
 </header>
@@ -34,6 +37,7 @@
 <main id="main">
   <!-- HERO -->
   <section class="hero">
+    <div class="glyphs" aria-hidden="true"><span>∫</span><span>Δ</span><span>π</span><span>λ</span><span>√x</span><span>Σ</span><span>θ</span><span>dy/dx</span></div>
     <div class="wrap hero-in">
       <div class="hero-text">
         <p class="mono kicker"><span class="live"></span><span>For JEE Main, JEE Advanced &amp; NEET UG · Class 11, 12 &amp; Dropper</span></p>
@@ -52,11 +56,22 @@
       </div>
 
       <div class="hero-art" aria-hidden="true">
-        <div class="phone"><img src="/img/site/practice.webp" alt="" width="290" height="600"></div>
-        <div class="omr" id="omr">
-          <div class="omr-head"><span class="mono">ANSWER SHEET</span><span class="mono score">Score <b id="omrScore">0</b>/40</span></div>
-          <div class="omr-rows" id="omrRows"></div>
-          <div class="omr-foot mono">+4 correct · −1 wrong · NTA marking</div>
+        <div class="halo"></div>
+        <div class="orbit"></div>
+        <div class="stage" id="stage">
+          <div class="phone" id="phone">
+            <div class="screens" id="screens">
+              <img class="on" src="/img/site/practice.webp" alt="" width="290" height="600" data-cap="+4 · Correct answer" data-tag="ok">
+              <img src="/img/site/home.webp" alt="" width="290" height="600" data-cap="Today's 10 · same set for every student" data-tag="">
+              <img src="/img/site/mocks.webp" alt="" width="290" height="600" data-cap="75 Q · 300 marks · 3 hours" data-tag="">
+              <img src="/img/site/papers.webp" alt="" width="290" height="600" data-cap="116 real papers · 10,039 PYQs" data-tag="">
+              <img src="/img/site/flashcards.webp" alt="" width="290" height="600" data-cap="Formula cards · tap to flip" data-tag="">
+            </div>
+            <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="chip chip-timer"><span class="mono lbl">JEE Main mock</span><b class="mono" id="timer">02:59:59</b></div>
+          <div class="chip chip-cap" id="cap"><span class="tick" id="capTick">✓</span><span id="capText">+4 · Correct answer</span></div>
+          <div class="chip chip-bars"><span class="mono lbl">Weak chapters</span><div class="bars"><i style="--h:.9"></i><i style="--h:.55"></i><i style="--h:.75"></i><i style="--h:.35"></i><i style="--h:.6"></i></div></div>
         </div>
       </div>
     </div>
@@ -188,6 +203,11 @@
 
   <!-- DOWNLOAD -->
   <section class="download" id="download">
+    <svg class="curve" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+      <path class="curve-grid" d="M0 250H1200M0 175H1200M0 100H1200"/>
+      <path class="curve-line" pathLength="1" d="M0 262C90 255 150 240 230 236S360 250 430 214 540 170 620 176 760 150 840 110 980 92 1060 60 1160 34 1200 26"/>
+      <circle class="curve-dot" cx="1200" cy="26" r="6"/>
+    </svg>
     <div class="wrap dl-in">
       <div>
         <p class="mono kicker light">Android 7.0 and above · Free to download</p>

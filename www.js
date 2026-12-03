@@ -22,32 +22,102 @@
     (function step(t) { const p = Math.max(0, Math.min(1, (t - t0) / dur)); el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 4)))); if (p < 1) requestAnimationFrame(step); })(performance.now());
   });
 
-  // OMR answer sheet: 10 questions get filled in, NTA marking adds up
-  const rows = $('#omrRows'), scoreEl = $('#omrScore');
-  if (rows) {
-    const KEY = [1, 3, 0, 2, 2, 1, 0, 3, 1, 2];            // correct option per question
-    const PICK = [1, 3, 0, 1, 2, 1, 0, 3, -1, 2];          // what our "student" marks (one wrong, one skipped)
-    const L = 'ABCD';
-    rows.innerHTML = KEY.map((_, q) => '<div class="omr-row"><span>Q' + String(q + 1).padStart(2, '0') + '</span>' +
-      [0, 1, 2, 3].map((o) => '<span class="b">' + L[o] + '</span>').join('') + '<span class="m"></span></div>').join('');
-    const R = $$('.omr-row', rows);
-    const mark = (q) => {
-      const p = PICK[q], m = R[q].querySelector('.m');
-      if (p >= 0) R[q].querySelectorAll('.b')[p].classList.add('fill');
-      const d = p < 0 ? 0 : p === KEY[q] ? 4 : -1;
-      m.textContent = d > 0 ? '+4' : d < 0 ? '−1' : '0'; m.className = 'm show ' + (d > 0 ? 'p' : d < 0 ? 'n' : '');
-      return d;
-    };
-    if (reduce) { scoreEl.textContent = KEY.reduce((s, _, q) => s + mark(q), 0); }
-    else {
-      const run = () => {
-        R.forEach((r) => { r.querySelectorAll('.b').forEach((b) => b.classList.remove('fill')); const m = r.querySelector('.m'); m.className = 'm'; m.textContent = ''; });
-        let s = 0; scoreEl.textContent = '0';
-        KEY.forEach((_, q) => setTimeout(() => { s += mark(q); scoreEl.textContent = s; }, 900 + q * 520));
-        setTimeout(run, 900 + KEY.length * 520 + 4200);
-      };
-      run();
+  // Theme: follows the phone until the visitor picks; the choice is remembered
+  const root = document.documentElement, tbtn = $('#theme'), mq = matchMedia('(prefers-color-scheme: dark)');
+  let picked = null; try { picked = localStorage.getItem('jf_site_theme'); } catch (e) {}
+  const setTheme = (t) => {
+    root.dataset.theme = t;
+    if (tbtn) tbtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    $$('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', t === 'dark' ? '#11151F' : '#F4F1E8'));
+  };
+  setTheme(picked === 'light' || picked === 'dark' ? picked : (mq.matches ? 'dark' : 'light'));
+  if (mq.addEventListener) mq.addEventListener('change', (e) => { if (!picked) setTheme(e.matches ? 'dark' : 'light'); });
+  if (tbtn) tbtn.addEventListener('click', () => {
+    root.classList.add('theming');
+    picked = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('jf_site_theme', picked); } catch (e) {}
+    setTheme(picked); setTimeout(() => root.classList.toggle('theming', false), 500);
+  });
+
+  // Headline words rise one by one
+  const h1 = $('.hero h1');
+  if (h1 && !reduce) {
+    let i = 0;
+    const split = (node) => Array.from(node.childNodes).forEach((n) => {
+      if (n.nodeType === 3) {
+        const f = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((w) => {
+          if (!w) return;
+          if (/^\s+$/.test(w)) f.appendChild(document.createTextNode(w));
+          else { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i++); s.textContent = w; f.appendChild(s); }
+        });
+        n.replaceWith(f);
+      } else if (n.nodeType === 1) split(n);
+    });
+    split(h1);
+  }
+
+  // Live phone: screens change every few seconds, the caption chip follows
+  const imgs = $$('#screens img'), dots = $$('#dots i'), cap = $('#cap'), capText = $('#capText'), capTick = $('#capTick');
+  let cur = 0;
+  const go = (n) => {
+    const old = imgs[cur];
+    old.classList.toggle('on', false); old.classList.add('out');
+    setTimeout(() => old.classList.toggle('out', false), 900);
+    cur = n; imgs[cur].classList.add('on');
+    dots.forEach((d, k) => d.classList.toggle('on', k === cur));
+    if (cap) {
+      cap.classList.add('swap');
+      setTimeout(() => {
+        const ok = imgs[cur].dataset.tag === 'ok';
+        capText.textContent = imgs[cur].dataset.cap; cap.classList.toggle('ok', ok); capTick.textContent = ok ? '✓' : '→';
+        cap.classList.toggle('swap', false);
+      }, 350);
     }
+  };
+  if (imgs.length > 1 && !reduce) setInterval(() => { if (!document.hidden) go((cur + 1) % imgs.length); }, 3200);
+
+  // Mock timer ticks down like the exam clock
+  const timer = $('#timer');
+  if (timer && !reduce) {
+    let left = 3 * 3600 - 1;
+    const p2 = (x) => String(x).padStart(2, '0');
+    setInterval(() => { left = left > 0 ? left - 1 : 3 * 3600 - 1; timer.textContent = p2(Math.floor(left / 3600)) + ':' + p2(Math.floor(left / 60) % 60) + ':' + p2(left % 60); }, 1000);
+  }
+
+  // Phone leans toward the pointer and drifts on scroll
+  const stage = $('#stage'), art = $('.hero-art');
+  if (stage && !reduce) {
+    let mx = 0, my = 0, sy = 0, raf = 0;
+    const paint = () => { raf = 0; stage.style.transform = 'translateY(' + (sy * -0.08) + 'px) rotateY(' + (mx * 8) + 'deg) rotateX(' + (-my * 6) + 'deg)'; };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    art.style.perspective = '1200px';
+    if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; ask(); }, { passive: true });
+    addEventListener('scroll', () => { sy = Math.min(scrollY, 900); ask(); }, { passive: true });
+  }
+
+  // Reading-progress line under the nav
+  const bar = $('#progress');
+  if (bar) {
+    let r2 = 0;
+    const upd = () => { r2 = 0; const h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')'; };
+    addEventListener('scroll', () => { if (!r2) r2 = requestAnimationFrame(upd); }, { passive: true }); upd();
+  }
+
+  // Everything else rises in as it scrolls into view, staggered within its group
+  const groups = [['.sec-head'], ['.row-text'], ['.ledger'], ['.plans .plan', true], ['.faq details', true], ['.chat'], ['.download .dl-in > *', true], ['.foot .wrap > *', true]];
+  const rvs = [];
+  groups.forEach(([sel, stag]) => $$(sel).forEach((el, k) => { el.classList.add('rv'); if (stag) el.style.setProperty('--d', (k * 0.09) + 's'); rvs.push(el); }));
+  // Ledger bars: each exam's share of all past-paper questions
+  const ledRows = $$('.ledger .lr:not(.lh):not(.lt)');
+  const qOf = (r) => +(r.children[3].textContent.replace(/[^\d]/g, '')) || 0;
+  const tot = ledRows.reduce((a, r) => a + qOf(r), 0);
+  ledRows.forEach((r, k) => { const b = document.createElement('i'); b.className = 'bar'; b.style.setProperty('--w', tot ? qOf(r) / tot : 0); b.style.setProperty('--d', (0.2 + k * 0.15) + 's'); r.appendChild(b); });
+  const dl = $('.download');
+  if (reduce || !IO) { rvs.forEach((el) => el.classList.add('in')); if (dl) dl.classList.add('in'); }
+  else {
+    const ro = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    rvs.forEach((el) => ro.observe(el)); if (dl) ro.observe(dl);
   }
 
   // Ticker: the real list of papers in the app (data/pyq/index.json)
@@ -80,7 +150,7 @@
   const priceOf = (id, term) => { const p = cfg && cfg.plans && cfg.plans[id]; if (!p) return null; const c = cls !== '12' && p.classPrices && p.classPrices[cls]; return c && c[term] != null ? c[term] : (p.prices || {})[term]; };
   function render() {
     if (!cfg) return;
-    ['basic', 'pro'].forEach((id) => { const m = priceOf(id, 'monthly'); if (m == null) return; $('[data-price="' + id + '"]').textContent = rs(m); $('[data-perday="' + id + '"]').textContent = 'about ₹' + Math.ceil(m / 3000) + ' a day'; });
+    ['basic', 'pro'].forEach((id) => { const m = priceOf(id, 'monthly'); if (m == null) return; const pe = $('[data-price="' + id + '"]'); if (pe.textContent !== rs(m)) { pe.textContent = rs(m); pe.classList.toggle('flip-in', false); void pe.offsetWidth; pe.classList.add('flip-in'); } $('[data-perday="' + id + '"]').textContent = 'about ₹' + Math.ceil(m / 3000) + ' a day'; });
     try {
       const a = cfg.addons.otherclass.prices.monthly; if (a) $('[data-addon]').textContent = rs(a);
       $('[data-passdate]').textContent = new Date(cfg.examPassEndsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
