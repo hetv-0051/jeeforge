@@ -15,7 +15,7 @@ android {
         applicationId 'com.jeeforge.app'
         minSdk 24
         targetSdk 36
-        versionCode 10
+        versionCode 11
         versionName '8.2.3'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
@@ -63,7 +63,7 @@ dependencies {
     implementation 'androidx.core:core:1.13.1'
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.browser:browser:1.8.0'   // v8.1 Google sign-in fallback in a Chrome Custom Tab
-    implementation 'com.android.billingclient:billing:7.1.1'
+    implementation 'com.android.billingclient:billing:8.0.0'
     implementation 'androidx.credentials:credentials:1.3.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'

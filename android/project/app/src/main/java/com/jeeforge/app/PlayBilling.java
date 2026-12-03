@@ -67,7 +67,8 @@ final class PlayBilling implements PurchasesUpdatedListener, Billing {
     private void query(List<String> ids, String type, JSONArray out, Bridge.Reply r, Runnable unused) {
         List<QueryProductDetailsParams.Product> ps = new ArrayList<>();
         for (String id : ids) ps.add(QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(type).build());
-        client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(ps).build(), (res, list) -> {
+        client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(ps).build(), (res, result) -> {
+            List<ProductDetails> list = result.getProductDetailsList();
             if (res.getResponseCode() != BillingClient.BillingResponseCode.OK) { r.fail("play_error", res.getDebugMessage()); return; }
             for (ProductDetails d : list) {
                 try {
