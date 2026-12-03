@@ -38,6 +38,11 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  if (url.pathname === '/www.css' || url.pathname === '/www.js') {
+    // Website (/home) files: network first so a redesign shows at once; cached copy only offline.
+    e.respondWith(fetch(req).catch(() => caches.match(req, { ignoreSearch: true })));
+    return;
+  }
   if (url.pathname === '/data/pyq/index.json') {
     // Paper list: network first so new papers show up at once; cached copy when offline.
     e.respondWith(fetch(req).then((res) => { if (res.ok) { const c = res.clone(); caches.open(DATA_CACHE).then((k) => k.put(url.pathname, c)); } return res; })

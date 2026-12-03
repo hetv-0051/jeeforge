@@ -1,4 +1,4 @@
-/* JEEForge website (/home). Strict CSP: this file is the only script. */
+/* JEEForge website (/home, file www.js). Strict CSP: this file is the only script. */
 (function () {
   'use strict';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
